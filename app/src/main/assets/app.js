@@ -178,7 +178,8 @@
   function shiftM(k) { viewM += k; if (viewM < 1) { viewM = 12; viewY--; } if (viewM > 12) { viewM = 1; viewY++; } renderCal(); }
   $("prevM").onclick = function () { shiftM(-1); };
   $("nextM").onclick = function () { shiftM(1); };
-  $("btnToday").onclick = function () { var t = new Date(); viewY = t.getFullYear(); viewM = t.getMonth() + 1; selD = [t.getDate(), viewM, viewY]; renderCal(); };
+  function calToday() { var t = new Date(); viewY = t.getFullYear(); viewM = t.getMonth() + 1; selD = [t.getDate(), viewM, viewY]; renderCal(); }
+  $("btnToday").onclick = calToday;
   var sx = null, sy = null;
   $("calGrid").addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   $("calGrid").addEventListener("touchend", function (e) {
@@ -242,7 +243,13 @@
     if (s.tab && !s.age) history.replaceState({ tab: id }, ""); else history.pushState({ tab: id }, "");
     showTab(id);
   }
-  document.querySelectorAll("nav.bottom button").forEach(function (b) { b.onclick = function () { openTab(b.getAttribute("data-tab")); }; });
+  document.querySelectorAll("nav.bottom button").forEach(function (b) {
+    b.onclick = function () {
+      var id = b.getAttribute("data-tab");
+      if (id === "tab-cal") calToday();   // mục Lịch luôn mở ra ngày hôm nay
+      openTab(id);
+    };
+  });
 
   /* ---------- Thời tiết ---------- */
   function icon(code, isDay, cls) { return '<div class="ic ' + (cls || "") + '">' + WX.icon(code, isDay) + "</div>"; }
@@ -392,6 +399,7 @@
   }
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;
+    if (curTab !== "tab-cal") calToday();
     lastKey = ""; tick(); autoRefresh();
     if (window.applyInsets) window.applyInsets();
     if ($("tab-set").classList.contains("active")) renderSettings();

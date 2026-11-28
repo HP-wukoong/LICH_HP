@@ -109,8 +109,16 @@
     function e(x, y) {
       if (sx === null) return; var dx = x - sx, dy = y - sy, dt = Date.now() - st; sx = null;
       if (document.body.classList.contains("dragging") || dt > 700) return;
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) flip(dx < 0 ? 1 : -1);
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) { lastSwipe = Date.now(); flip(dx < 0 ? 1 : -1); }
+      else if (Math.abs(dx) > 10 || Math.abs(dy) > 10) lastSwipe = Date.now();
     }
+    var lastSwipe = 0;
+    card.addEventListener("click", function (ev) {
+      if (Date.now() - lastSwipe < 450 || document.body.classList.contains("dragging")) return;   // vừa vuốt / vừa kéo
+      if (ev.target.closest("#tlToday")) return;
+      var v = viewDate();
+      LV.gotoDate(v.getDate(), v.getMonth() + 1, v.getFullYear());
+    });
     card.addEventListener("touchstart", function (ev) { if (ev.touches.length === 1) s(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
     card.addEventListener("touchend", function (ev) { var t0 = ev.changedTouches[0]; if (t0) e(t0.clientX, t0.clientY); });
     card.addEventListener("mousedown", function (ev) { s(ev.clientX, ev.clientY); });

@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 3.5.1
+- Sửa: mục **Lịch** ở thanh dưới luôn mở ra ngày hôm nay (trước đây còn giữ tháng đã xem lần trước, vd. tháng Tết).
+- Bấm vào **tờ lịch** ở trang chủ (kiểu Tờ lịch xé) mở bảng lịch đúng ngày đang hiện trên tờ lịch (kể cả khi đã vuốt sang ngày khác). Vuốt để lật thì không mở.
+- Chỉ bấm mục **Tết Đinh Mùi** mới chuyển tới ngày Tết.
+- Mở lại app: bảng lịch tự về hôm nay.
+
 ## 3.5.0
 - **Tờ lịch xé: vuốt để lật ngày** – vuốt trái sang ngày sau, vuốt phải về ngày trước, có hiệu ứng xé tờ lịch. Hiện "Ngày mai/Hôm qua", ngày lễ của ngày đang xem; nút "Về hôm nay" trên gáy lịch. Mở lại app tự về hôm nay.
 - **Cập nhật ngay trong app**: tải bản mới, kiểm tra đúng app – mới hơn – cùng chữ ký, rồi nhờ Android cài đè (giữ dữ liệu). Lần đầu Android sẽ hỏi quyền "Cài ứng dụng không rõ nguồn" cho Lịch Việt.
