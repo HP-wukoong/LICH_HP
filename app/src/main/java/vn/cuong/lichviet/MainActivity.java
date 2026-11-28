@@ -1,0 +1,428 @@
+package vn.cuong.lichviet;
+
+import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+public class MainActivity extends Activity {
+    private static final int REQ_LOC = 101;
+    private static final int REQ_CAL = 102;
+    private static final int REQ_NOTIF = 104;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private WebView web;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        web = new WebView(this);
+        applyBars();
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(false);
+        s.setTextZoom(SettingsIO.textZoom(this));
+        web.setWebViewClient(new SafeClient());
+        web.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        setContentView(web);
+        web.loadUrl("file:///android_asset/index.html");
+        WidgetRenderer.schedulePeriodic(this);
+        Reminders.schedule(this);
+    }
+
+    private void js(final String code) {
+        main.post(() -> {
+            if (web != null) {
+                web.evaluateJavascript(code, null);
+            }
+        });
+    }
+
+    /* ======================= Cầu nối JavaScript ======================= */
+    class Bridge {
+        /* ---- thời tiết & vị trí ---- */
+        @JavascriptInterface public void requestWeather() { main.post(MainActivity.this::startLocation); }
+        @JavascriptInterface public String getCachedWeather() { return cachedPayload(); }
+        @JavascriptInterface public String getModel() { return Weather.model(MainActivity.this); }
+        @JavascriptInterface public void setModel(String m) { Weather.setModel(MainActivity.this, m); refreshInBackground(); }
+        @JavascriptInterface public int getInterval() { return Weather.interval(MainActivity.this); }
+        @JavascriptInterface public void setInterval(int m) {
+            Weather.setInterval(MainActivity.this, m);
+            WidgetRenderer.schedulePeriodic(MainActivity.this);
+        }
+        /** Giữ cho tương thích giao diện cũ: không còn xin vị trí nền. */
+        @JavascriptInterface public boolean hasBgLocation() { return true; }
+        @JavascriptInterface public void requestBgLocation() { }
+
+        @JavascriptInterface public String getLocMode() {
+            try {
+                return new JSONObject().put("fixed", Weather.isFixed(MainActivity.this)).put("place", Weather.place(MainActivity.this))
+                    .put("gps", hasLocPermission()).toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+        @JavascriptInterface public void searchPlaces(final String q) {
+            if (q == null || q.trim().length() < 2) {
+                return;
+            }
+            new Thread(() -> js("window.onPlaces && window.onPlaces(" + JSONObject.quote(Weather.searchPlaces(q)) + ")")).start();
+        }
+        @JavascriptInterface public void setFixedPlace(String name, double lat, double lon) {
+            if (Double.isNaN(lat) || Double.isNaN(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+                return;
+            }
+            Weather.setFixed(MainActivity.this, name, lat, lon);
+            refreshInBackground();
+        }
+        @JavascriptInterface public void useGps() {
+            Weather.useGps(MainActivity.this);
+            main.post(MainActivity.this::startLocation);
+        }
+
+        /* ---- lịch máy ---- */
+        @JavascriptInterface public boolean hasCalendar() { return CalendarEvents.hasPermission(MainActivity.this); }
+        @JavascriptInterface public void requestCalendar() {
+            main.post(() -> requestPermissions(new String[]{"android.permission.READ_CALENDAR"}, REQ_CAL));
+        }
+        @JavascriptInterface public String getEvents(int days) {
+            JSONArray a = new JSONArray();
+            try {
+                for (CalendarEvents.Ev e : CalendarEvents.upcoming(MainActivity.this, Math.max(1, Math.min(days, 366)))) {
+                    Calendar t = Calendar.getInstance();
+                    t.setTimeInMillis(e.start);
+                    a.put(new JSONObject().put("y", e.y).put("m", e.m).put("d", e.d).put("title", e.title).put("kind", e.kind)
+                        .put("time", e.allDay ? "" : WidgetRenderer.two(t.get(Calendar.HOUR_OF_DAY)) + ":" + WidgetRenderer.two(t.get(Calendar.MINUTE))));
+                }
+            } catch (Exception ignored) {
+            }
+            return a.toString();
+        }
+
+        /* ---- giao diện ---- */
+        @JavascriptInterface public boolean isDark() { return WidgetRenderer.isNight(MainActivity.this); }
+        @JavascriptInterface public String getInsets() { return insetsJson(); }
+        @JavascriptInterface public boolean isPowerSave() {
+            PowerManager pm = getSystemService(PowerManager.class);
+            return pm != null && pm.isPowerSaveMode();
+        }
+        @JavascriptInterface public int getTextZoom() { return SettingsIO.textZoom(MainActivity.this); }
+        @JavascriptInterface public void setTextZoom(final int z) {
+            SettingsIO.setTextZoom(MainActivity.this, z);
+            main.post(() -> web.getSettings().setTextZoom(SettingsIO.textZoom(MainActivity.this)));
+        }
+        @JavascriptInterface public String getVersion() { return BuildConfig.VERSION_NAME; }
+
+        /* ---- tuổi ---- */
+        @JavascriptInterface public String getBirth() { return Weather.birth(MainActivity.this); }
+        @JavascriptInterface public void setBirth(String b) {
+            Weather.setBirth(MainActivity.this, b);
+            main.post(() -> WidgetRenderer.updateAll(MainActivity.this));
+        }
+
+        /* ---- widget ---- */
+        @JavascriptInterface public String listWidgets() {
+            JSONArray a = new JSONArray();
+            AppWidgetManager m = AppWidgetManager.getInstance(MainActivity.this);
+            for (Class<? extends BaseWidget> cls : WidgetRenderer.PROVIDERS) {
+                for (int id : m.getAppWidgetIds(new ComponentName(MainActivity.this, cls))) {
+                    try {
+                        a.put(new JSONObject().put("id", id).put("type", WidgetRenderer.typeOf(cls)));
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+            return a.toString();
+        }
+        @JavascriptInterface public void configureWidget(int id) {
+            final Intent i = new Intent(MainActivity.this, WidgetConfigActivity.class);
+            i.putExtra("appWidgetId", id);
+            i.putExtra(WidgetConfigActivity.EXTRA_FROM_APP, true);
+            main.post(() -> startActivity(i));
+        }
+        @JavascriptInterface public boolean pinWidget(String type) {
+            AppWidgetManager m = AppWidgetManager.getInstance(MainActivity.this);
+            Class<? extends BaseWidget> cls = WidgetRenderer.classOf(type);
+            return cls != null && m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(MainActivity.this, cls), null, null);
+        }
+
+        /* ---- nhắc việc & thông báo ---- */
+        @JavascriptInterface public String getReminders() { return Reminders.raw(MainActivity.this); }
+        @JavascriptInterface public boolean saveReminders(String json) { return Reminders.save(MainActivity.this, json); }
+        @JavascriptInterface public String getNotif() { return Reminders.notifCfg(MainActivity.this).toString(); }
+        @JavascriptInterface public void setNotif(String json) { Reminders.setNotifCfg(MainActivity.this, json); }
+        @JavascriptInterface public boolean hasNotifPermission() { return Notifier.allowed(MainActivity.this); }
+        @JavascriptInterface public void requestNotifPermission() {
+            main.post(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIF);
+                } else {
+                    // đã cấp quyền nhưng tắt trong cài đặt -> mở trang cài đặt thông báo của app
+                    try {
+                        startActivity(new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName()));
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+        @JavascriptInterface public void testNotif() {
+            Notifier.post(MainActivity.this, Notifier.CH_REMIND, 2999, "Lịch Việt", "Thông báo hoạt động bình thường ✓");
+        }
+
+        /* ---- sao lưu ---- */
+        @JavascriptInterface public String exportSettings() { return SettingsIO.export(MainActivity.this); }
+        @JavascriptInterface public String importSettings(String json) {
+            String r = SettingsIO.importJson(MainActivity.this, json == null ? "" : json);
+            Reminders.schedule(MainActivity.this);
+            return r;
+        }
+        @JavascriptInterface public void shareText(final String subject, final String text) {
+            main.post(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, subject));
+            });
+        }
+
+        /* ---- cập nhật ---- */
+        @JavascriptInterface public void checkUpdate(final boolean force) {
+            new Thread(() -> js("window.onUpdate && window.onUpdate(" + JSONObject.quote(UpdateChecker.check(MainActivity.this, force)) + ")")).start();
+        }
+        @JavascriptInterface public void openUrl(final String url) {
+            if (!UpdateChecker.safeUrl(url)) {
+                return;
+            }
+            main.post(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        /* ---- nhật ký lỗi ---- */
+        @JavascriptInterface public String getCrashLog() { return CrashLog.read(); }
+        @JavascriptInterface public void clearCrashLog() { CrashLog.clear(); }
+        @JavascriptInterface public void logJsError(String msg) {
+            if (msg != null) {
+                CrashLog.note("JS " + (msg.length() > 600 ? msg.substring(0, 600) : msg));
+            }
+        }
+        @JavascriptInterface public String deviceInfo() {
+            return "Lịch Việt " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") · " + Build.MANUFACTURER + " " + Build.MODEL
+                + " · Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")";
+        }
+    }
+
+    /* ======================= Thời tiết ======================= */
+    private String cachedPayload() {
+        String raw = Weather.cachedRaw(this);
+        if (raw == null) {
+            return "";
+        }
+        try {
+            return new JSONObject().put("w", new JSONObject(raw)).put("place", Weather.place(this)).put("ts", Weather.cachedTs(this))
+                .put("model", Weather.model(this)).put("fixed", Weather.isFixed(this)).toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void refreshInBackground() {
+        new Thread(() -> {
+            boolean ok = Weather.refresh(getApplicationContext());
+            WidgetRenderer.updateAll(getApplicationContext());
+            WeatherAlerts.check(getApplicationContext());
+            String err = ok ? "null" : JSONObject.quote(Weather.hasLocation(this) ? "Không tải được thời tiết (kiểm tra mạng)" : "Chưa có vị trí");
+            js("window.onNativeWeather(" + JSONObject.quote(cachedPayload()) + "," + err + ")");
+        }, "weather-refresh").start();
+    }
+
+    private boolean hasLocPermission() {
+        return checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") == 0 || checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") == 0;
+    }
+
+    private void startLocation() {
+        if (Weather.isFixed(this)) {
+            refreshInBackground();
+            return;
+        }
+        if (!hasLocPermission()) {
+            requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"}, REQ_LOC);
+        } else {
+            fetchLocation();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_LOC) {
+            if (hasLocPermission()) {
+                fetchLocation();
+            } else {
+                sendError();
+            }
+        } else if (requestCode == REQ_CAL) {
+            WidgetRenderer.updateAll(this);
+            js("window.onCalendarChanged && window.onCalendarChanged()");
+        } else if (requestCode == REQ_NOTIF) {
+            js("window.onPermChanged && window.onPermChanged()");
+        }
+    }
+
+    private void fetchLocation() {
+        try {
+            final LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+            Location last = null;
+            for (String p : lm.getProviders(true)) {
+                Location l = lm.getLastKnownLocation(p);
+                if (l != null && (last == null || l.getTime() > last.getTime())) {
+                    last = l;
+                }
+            }
+            if (last != null && System.currentTimeMillis() - last.getTime() < 180_000 && last.getAccuracy() <= 100f) {
+                sendLocation(last);
+                return;
+            }
+            final Location fallback = last;
+            List<String> providers = new ArrayList<>();
+            if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) providers.add(LocationManager.GPS_PROVIDER);
+            if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) providers.add(LocationManager.NETWORK_PROVIDER);
+            if (providers.isEmpty()) {
+                if (fallback != null) sendLocation(fallback); else sendError();
+                return;
+            }
+            final boolean[] done = {false};
+            final Location[] best = {null};
+            final LocationListener listener = new LocationListener() {
+                @Override public void onLocationChanged(Location location) {
+                    if (done[0]) return;
+                    if (best[0] == null || location.getAccuracy() < best[0].getAccuracy()) best[0] = location;
+                    if (location.getAccuracy() <= 60f) {
+                        done[0] = true;
+                        lm.removeUpdates(this);
+                        sendLocation(location);
+                    }
+                }
+                @Override public void onStatusChanged(String p, int s, Bundle b) { }
+                @Override public void onProviderEnabled(String p) { }
+                @Override public void onProviderDisabled(String p) { }
+            };
+            for (String p : providers) {
+                lm.requestLocationUpdates(p, 0L, 0f, listener, Looper.getMainLooper());
+            }
+            main.postDelayed(() -> {
+                if (done[0]) return;
+                done[0] = true;
+                lm.removeUpdates(listener);
+                if (best[0] != null) sendLocation(best[0]);
+                else if (fallback != null) sendLocation(fallback);
+                else sendError();
+            }, 15_000);
+        } catch (Exception e) {
+            CrashLog.note("location: " + e);
+            sendError();
+        }
+    }
+
+    private void sendLocation(Location l) {
+        Weather.saveLocation(this, l.getLatitude(), l.getLongitude());
+        Weather.prefs(this).edit().putLong("loc_ts", l.getTime()).apply();
+        refreshInBackground();
+    }
+
+    private void sendError() {
+        if (Weather.hasLocation(this)) {
+            refreshInBackground();
+        } else {
+            js("window.onNativeWeather(\"\"," + JSONObject.quote("Chưa có quyền vị trí / GPS đang tắt – hoặc chọn vị trí cố định trong Cài đặt") + ")");
+        }
+    }
+
+    /* ======================= Tràn viền (edge-to-edge) ======================= */
+    private void applyBars() {
+        boolean dark = WidgetRenderer.isNight(this);
+        Window w = getWindow();
+        w.setStatusBarColor(Color.TRANSPARENT);
+        w.setNavigationBarColor(Color.TRANSPARENT);
+        int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        if (!dark) {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        w.getDecorView().setSystemUiVisibility(flags);
+        if (Build.VERSION.SDK_INT >= 29) {
+            w.setNavigationBarContrastEnforced(false);
+            w.setStatusBarContrastEnforced(false);
+        }
+        if (web != null) {
+            web.setBackgroundColor(Color.parseColor(dark ? "#0A0E19" : "#EEF2FB"));
+        }
+    }
+
+    /** Vùng an toàn theo dp (= px CSS). */
+    String insetsJson() {
+        float dens = getResources().getDisplayMetrics().density;
+        int top = 0, bottom = 0;
+        try {
+            WindowInsets in = getWindow().getDecorView().getRootWindowInsets();
+            if (in != null) {
+                top = in.getSystemWindowInsetTop();
+                bottom = in.getSystemWindowInsetBottom();
+            }
+        } catch (Throwable ignored) {
+        }
+        if (top == 0) {
+            int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+            if (id != 0) top = getResources().getDimensionPixelSize(id);
+        }
+        return "{\"top\":" + (top / dens) + ",\"bottom\":" + (bottom / dens) + "}";
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applyBars();
+        js("window.setDark && window.setDark(" + WidgetRenderer.isNight(this) + ");window.applyInsets && window.applyInsets()");
+        WidgetRenderer.updateAll(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        WidgetRenderer.updateAll(this);
+        js("window.onPermChanged && window.onPermChanged()");
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web != null && web.canGoBack()) {
+            web.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+}

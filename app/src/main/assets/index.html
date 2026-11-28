@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Lịch Việt</title>
+<link rel="stylesheet" href="style.css">
+<script>
+  // Áp sáng/tối ngay khi mở để không bị nháy
+  (function () {
+    var dark = false;
+    try { dark = window.AndroidBridge ? AndroidBridge.isDark() : matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) {}
+    document.documentElement.className = dark ? "dark-pre" : "";
+    window.__dark = dark;
+    // Vùng an toàn (thanh trạng thái / thanh điều hướng) do app gửi sang, đơn vị dp = px CSS
+    window.applyInsets = function () {
+      try {
+        if (!window.AndroidBridge || !AndroidBridge.getInsets) return;
+        var o = JSON.parse(AndroidBridge.getInsets()), s = document.documentElement.style;
+        if (o.top > 0) s.setProperty("--sat", o.top + "px");
+        s.setProperty("--sab", (o.bottom > 0 ? o.bottom : 0) + "px");
+      } catch (e) {}
+    };
+    window.applyInsets();
+  })();
+</script>
+</head>
+<body>
+<main>
+  <!-- HÔM NAY -->
+  <section id="tab-today" class="tab active">
+    <div class="updbar" id="updBanner" hidden></div>
+    <div class="head">
+      <div><div class="s" id="hWeek"></div><div class="b" id="hDate"></div></div>
+      <button class="round btnRefresh" aria-label="Cập nhật thời tiết"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+    </div>
+    <div class="tiles">
+      <div class="tile t1"><div class="l">Bây giờ</div><div class="big" id="clock">--:--</div><div class="l" id="gioCC"></div></div>
+      <div class="tile t2"><div class="l">Âm lịch</div><div class="big" id="lunarBig">--</div><div class="l" id="lunarYear"></div></div>
+    </div>
+    <button class="tet" id="tet" hidden></button>
+    <div class="wx">
+      <div class="top"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-7.6 7-12a7 7 0 1 0-14 0c0 4.4 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span id="place">Đang lấy vị trí…</span></span><span id="upd"></span></div>
+      <div class="main"><div class="ic" id="wIcon"></div><div><div class="t" id="wTemp">--°</div><div class="d" id="wDesc"></div></div><div class="hl" id="wHL"></div></div>
+    </div>
+    <div class="hint" id="hint1"></div>
+    <div class="hours5" id="hours5"></div>
+    <div class="card" id="ageCard"></div>
+    <div class="card rows" id="todayInfo"></div>
+  </section>
+
+  <!-- LỊCH -->
+  <section id="tab-cal" class="tab">
+    <div class="calhead">
+      <button class="navb" id="prevM" aria-label="Tháng trước">‹</button>
+      <div class="ttl"><b id="calTitle"></b><div id="calSub"></div></div>
+      <button class="navb" id="nextM" aria-label="Tháng sau">›</button>
+    </div>
+    <div class="card" style="padding:10px 8px 10px 4px">
+      <div class="cg wd"><span>Tuần</span><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span style="color:var(--red)">CN</span></div>
+      <div class="cg" id="calGrid"></div>
+    </div>
+    <div class="selday" id="selDay"></div>
+    <div class="card" id="selAge"></div>
+    <div class="card"><div class="sec">SẮP TỚI</div><div id="events"></div></div>
+    <button class="link" id="btnToday" style="text-align:center">Về hôm nay</button>
+    <div class="card">
+      <div class="secrow"><div class="sec">NHẮC VIỆC ÂM LỊCH</div><button class="small" id="remAdd">+ Thêm</button></div>
+      <div id="remList"></div>
+      <div class="muted" id="remHint" style="margin-top:6px;font-size:12px"></div>
+    </div>
+    <div class="card" id="convCard">
+      <div class="sec">ĐỔI NGÀY ÂM ↔ DƯƠNG</div>
+      <div class="chips" id="convMode"><button class="chp on" data-v="s2l">Dương → Âm</button><button class="chp" data-v="l2s">Âm → Dương</button></div>
+      <div id="convS2L" class="convin"><input type="date" id="convSolar" aria-label="Ngày dương lịch"></div>
+      <div id="convL2S" class="convin" hidden>
+        <input type="number" id="convLd" min="1" max="30" placeholder="Ngày" aria-label="Ngày âm">
+        <input type="number" id="convLm" min="1" max="12" placeholder="Tháng" aria-label="Tháng âm">
+        <input type="number" id="convLy" min="1900" max="2199" placeholder="Năm" aria-label="Năm âm">
+        <label class="ck"><input type="checkbox" id="convLeap"> Nhuận</label>
+      </div>
+      <div class="convres" id="convRes"></div>
+    </div>
+  </section>
+
+  <!-- THỜI TIẾT -->
+  <section id="tab-weather" class="tab">
+    <div class="head">
+      <div><div class="s" id="place2"></div><div class="b">Thời tiết</div></div>
+      <button class="round btnRefresh" aria-label="Cập nhật thời tiết"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+    </div>
+    <div class="hero">
+      <div class="main"><div class="ic" id="hIcon"></div><div><div class="t" id="hTemp">--°</div><div class="d" id="hDesc"></div></div></div>
+      <div class="met" id="hMet"></div>
+    </div>
+    <div class="hint" id="hint2"></div>
+    <div><div class="sec" style="padding-left:4px">24 GIỜ TỚI</div><div class="h24" id="h24"></div></div>
+    <div class="card"><div class="sec">7 NGÀY TỚI</div><div id="d7"></div></div>
+    <div class="src" id="src"></div>
+  </section>
+
+  <!-- CÀI ĐẶT -->
+  <section id="tab-set" class="tab">
+    <div class="head"><div><div class="s">Lịch Việt</div><div class="b">Cài đặt</div></div></div>
+    <div class="card">
+      <div class="sec">NGÀY SINH CỦA BẠN</div>
+      <label class="field">Ngày sinh (dương lịch) – dùng để xem ngày tốt xấu theo tuổi
+        <input type="date" id="birth" min="1900-01-01" max="2100-12-31"></label>
+      <div class="muted" id="birthInfo" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="sec">VỊ TRÍ THỜI TIẾT</div>
+      <div class="chips" id="locMode"><button class="chp" data-v="gps">Theo GPS</button><button class="chp" data-v="fixed">Cố định một nơi</button></div>
+      <div class="muted" id="locInfo" style="margin-top:8px"></div>
+      <div id="locSearch" hidden>
+        <div class="srch"><input type="search" id="placeQ" placeholder="Gõ tên tỉnh, thành phố, xã…" enterkeyhint="search" aria-label="Tìm địa điểm"><button class="small" id="placeGo">Tìm</button></div>
+        <div id="placeRes"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec">THÔNG BÁO</div>
+      <div id="notifPerm"></div>
+      <div class="tg">Nhắc mùng 1 âm lịch <input type="checkbox" id="nMung1" aria-label="Nhắc mùng 1"></div>
+      <div class="tg">Nhắc ngày rằm <input type="checkbox" id="nRam" aria-label="Nhắc rằm"></div>
+      <div class="tg">Cảnh báo sắp mưa <input type="checkbox" id="nRain" aria-label="Cảnh báo mưa"></div>
+      <div class="tg">Cảnh báo nắng nóng / UV <input type="checkbox" id="nHeat" aria-label="Cảnh báo nắng nóng"></div>
+      <div class="lab2">Giờ nhắc việc mỗi ngày</div>
+      <div class="chips" id="nHour"></div>
+      <button class="link" id="nTest">Gửi thông báo thử</button>
+    </div>
+    <div class="card"><div class="sec">LỊCH CỦA MÁY</div><div id="calPerm"></div></div>
+    <div class="card"><div class="sec">NGUỒN DỰ BÁO THỜI TIẾT</div><div id="models"></div></div>
+    <div class="card">
+      <div class="sec">TỰ CẬP NHẬT THỜI TIẾT (APP &amp; WIDGET)</div>
+      <div class="chips" id="interval"></div>
+    </div>
+    <div class="card">
+      <div class="sec">CỠ CHỮ TRONG APP</div>
+      <div class="chips" id="zoom"></div>
+    </div>
+    <div class="card">
+      <div class="sec">THÊM WIDGET RA MÀN HÌNH CHÍNH</div>
+      <div class="wgrid" id="addWidgets"></div>
+      <div class="muted" style="margin-top:10px">Hoặc giữ lâu màn hình chính → Tiện ích (Widget) → Lịch Việt.</div>
+    </div>
+    <div class="card"><div class="sec">WIDGET ĐANG DÙNG</div><div id="myWidgets"></div></div>
+    <div class="card">
+      <div class="sec">SAO LƯU &amp; KHÔI PHỤC</div>
+      <div class="muted" style="margin-bottom:10px">Ngày sinh, nhắc việc, thông báo, vị trí cố định, nguồn dự báo, cỡ chữ, kiểu widget.</div>
+      <div class="row2"><button class="small" id="bkExport">Xuất / gửi đi</button><button class="small" id="bkImport">Nhập từ bản sao lưu</button></div>
+      <div id="bkBox" hidden><textarea id="bkText" rows="5" placeholder="Dán nội dung sao lưu vào đây" aria-label="Nội dung sao lưu"></textarea><button class="small" id="bkApply">Khôi phục</button></div>
+    </div>
+    <div class="card">
+      <div class="sec">CẬP NHẬT ỨNG DỤNG</div>
+      <div class="secrow"><div class="muted" id="updInfo">Phiên bản …</div><button class="small" id="updCheck">Kiểm tra</button></div>
+    </div>
+    <div class="card">
+      <div class="sec">BÁO LỖI</div>
+      <div class="muted" id="logInfo"></div>
+      <div class="row2" style="margin-top:10px"><button class="small" id="logView">Xem</button><button class="small" id="logSend">Gửi đi</button><button class="small" id="logClear">Xóa</button></div>
+      <pre class="log" id="logText" hidden></pre>
+    </div>
+    <div class="note">Giao diện sáng/tối tự theo cài đặt của máy.<br>Lịch Việt <span id="verNote">3.3</span> · Liquid Glass · Âm lịch theo thuật toán thiên văn, múi giờ GMT+7<br>Mã nguồn: github.com/HP-wukoong/LICH_HP</div>
+  </section>
+</main>
+
+<!-- MÀN XEM NGÀY THEO TUỔI -->
+<div class="screen" id="scrAge">
+  <main style="display:flex;flex-direction:column;gap:12px">
+    <div class="sh"><button id="ageBack" aria-label="Quay lại">‹</button><b>Xem ngày theo tuổi</b></div>
+    <div class="card age" id="ageProfile"></div>
+    <div class="ehero" id="ageHero"></div>
+    <div class="card" id="ageWhy"></div>
+    <div class="card"><div class="sec" id="ageUpTitle">14 NGÀY TỚI</div><div id="ageUp"></div></div>
+    <div class="note">Theo lịch vạn niên truyền thống: ngày hoàng đạo – hắc đạo, 12 trực, xung – hợp tuổi.<br>Mang tính tham khảo văn hóa dân gian.</div>
+  </main>
+</div>
+
+<!-- BẢNG THÊM / SỬA NHẮC VIỆC -->
+<div class="sheet" id="remSheet" hidden>
+  <div class="sheetbox">
+    <div class="sh"><button id="remClose" aria-label="Đóng">‹</button><b id="remTitle">Thêm nhắc việc</b></div>
+    <label class="field">Nội dung<input type="text" id="remText" maxlength="80" placeholder="VD: Giỗ ông nội"></label>
+    <div class="lab2">Lặp lại</div>
+    <div class="chips" id="remEvery"><button class="chp" data-v="0">Hằng năm</button><button class="chp" data-v="1">Hằng tháng</button></div>
+    <div class="lab2">Ngày âm lịch</div>
+    <div class="row2"><select id="remD" aria-label="Ngày âm"></select><select id="remM" aria-label="Tháng âm"></select></div>
+    <div class="lab2">Báo trước</div>
+    <div class="chips" id="remBefore"><button class="chp" data-v="0">Đúng ngày</button><button class="chp" data-v="1">Trước 1 ngày</button><button class="chp" data-v="3">Trước 3 ngày</button><button class="chp" data-v="7">Trước 7 ngày</button></div>
+    <div class="muted" id="remNext" style="margin-top:10px"></div>
+    <div class="row2" style="margin-top:14px"><button class="small danger" id="remDel">Xóa</button><button class="small primary" id="remSave">Lưu</button></div>
+  </div>
+</div>
+
+<nav class="bottom">
+  <i class="pill" aria-hidden="true"></i>
+  <button data-tab="tab-today" class="active"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Hôm nay</button>
+  <button data-tab="tab-cal"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4"/></svg></span>Lịch</button>
+  <button data-tab="tab-weather"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h10a4 4 0 0 0 .4-8 6 6 0 0 0-11.3.6A3.7 3.7 0 0 0 7 19z"/></svg></span>Thời tiết</button>
+  <button data-tab="tab-set"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>Cài đặt</button>
+</nav>
+<div id="toast"></div>
+<script src="icons.js"></script>
+<script src="wx.js"></script>
+<script src="lunar.js"></script>
+<script src="app.js"></script>
+<script src="features.js"></script>
+</body>
+</html>

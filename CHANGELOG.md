@@ -1,0 +1,37 @@
+# Nhật ký thay đổi
+
+## 3.3.0
+**Bản đầu tiên phát hành từ mã nguồn trên GitHub, gộp lộ trình 3.1 – 3.3.**
+
+Cập nhật & phát hành
+- App tự kiểm tra bản mới trên GitHub Releases (tối đa 1 lần/ngày), có nút "Tải về". Cài đặt › Cập nhật ứng dụng để kiểm tra ngay.
+- Mã nguồn đầy đủ (Gradle), GitHub Actions tự kiểm thử, build và ký APK mỗi khi gắn tag `v*`.
+
+Pin & hiệu năng
+- Cập nhật thời tiết nền dùng JobScheduler, chỉ chạy khi có mạng (thay báo thức lặp).
+- Bỏ quyền "vị trí mọi lúc". Thêm chế độ **vị trí cố định** (tìm theo tên tỉnh/xã), không cần GPS.
+- Chế độ tiết kiệm pin của máy: tự tắt hiệu ứng kính mờ và chuyển động.
+- Thời tiết đã lưu hiện nhãn "Dữ liệu cũ" khi quá 3 giờ chưa cập nhật.
+
+Tính năng mới
+- **Nhắc việc âm lịch**: giỗ, sinh nhật âm…, lặp hằng năm/hằng tháng, báo trước 1/3/7 ngày. Ngày 30 ở tháng thiếu sẽ nhắc vào ngày 29; bỏ qua tháng nhuận.
+- Nhắc mùng 1, rằm (bật/tắt), chọn giờ nhắc mỗi ngày.
+- **Cảnh báo thời tiết**: sắp mưa trong 2 giờ tới, nắng nóng ≥ 37°C, UV cực cao.
+- **Đổi ngày âm ↔ dương** (có tháng nhuận) và **đếm ngược Tết**.
+- Widget mới mặc định kiểu kính mờ (Liquid Glass) và nhớ kiểu bạn chọn gần nhất.
+- **Sao lưu / khôi phục** cài đặt (gửi qua Zalo, Drive, email…).
+- Chọn **cỡ chữ** trong app (Nhỏ / Vừa / Lớn / Rất lớn).
+
+Chất lượng
+- Nhật ký lỗi lưu trên máy (app văng, lỗi giao diện), có nút gửi cho người hỗ trợ.
+- Kiểm tra dữ liệu đầu vào (ngày sinh, nguồn dự báo, nhắc việc, sao lưu).
+- Bộ kiểm thử tự động: âm lịch Java ↔ JS từng ngày 1900–2100, Tết các năm, quy tắc nhắc việc, giao diện.
+
+## 3.0
+- Giao diện Liquid Glass, tràn viền, tối ưu cho vivo X200 Pro mini.
+- Vá bảo mật (tắt debuggable, khóa điều hướng WebView), tự phục hồi khi WebView bị tắt.
+- Widget đổi ngày đúng nửa đêm kể cả khi máy ngủ, tự chạy lại sau khởi động.
+- Sửa nút Back, vuốt lịch, chu kỳ cập nhật thời tiết, lỗi dữ liệu thiếu.
+
+## 2.16
+- Bản gốc.

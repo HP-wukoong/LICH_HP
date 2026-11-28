@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'vn.cuong.lichviet'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'vn.cuong.lichviet'
+        minSdk 26
+        targetSdk 35
+        versionCode 33
+        versionName "3.3.0"
+    }
+    signingConfigs {
+        release {
+            // Lấy từ GitHub Secrets (xem README). Thiếu thì bản release không ký.
+            def ks = System.getenv('KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KEYSTORE_FILE')) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    buildFeatures { buildConfig true }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
