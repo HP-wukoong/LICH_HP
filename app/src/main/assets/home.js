@@ -71,11 +71,13 @@
     lastDay = key;
     var L = Lunar.solar2Lunar(d, m, y), sun = n.getDay() === 0, hol = LV.holidays ? LV.holidays(d, m, y, L) : [];
     $("tlMonth").textContent = "THÁNG " + m + " · " + y + " · TUẦN " + Lunar.isoWeek(d, m, y);
-    $("tlDay").textContent = d; $("tlDay").classList.toggle("sun", sun || hol.length > 0);
+    // ô lớn phía trên: ngày ÂM lịch; ô nhỏ phía dưới: ngày DƯƠNG lịch
+    $("tlDay").textContent = L.day; $("tlDay").classList.toggle("sun", sun || hol.length > 0);
     $("tlWd").textContent = (off === 0 ? "" : off === 1 ? "NGÀY MAI · " : off === -1 ? "HÔM QUA · " : "") + THU_UP[n.getDay()];
     $("tlWd").classList.toggle("sun", sun);
-    $("tlLMonth").textContent = "Tháng " + LV.THANG_AM[L.month] + (L.leap ? " nhuận" : "");
-    $("tlLDay").textContent = L.day;
+    $("tlTopSub").textContent = "Tháng " + LV.THANG_AM[L.month] + (L.leap ? " nhuận" : "") + " · Âm lịch";
+    $("tlSMonth").textContent = "Tháng " + m;
+    $("tlSDay").textContent = d;
     $("tlCanChi").innerHTML = "Năm <b>" + Lunar.canChiYear(L.year) + "</b><br>Tháng <b>" + Lunar.canChiMonth(L.month, L.year) + "</b><br>Ngày <b>" + Lunar.canChiDay(L.jd) + "</b>";
     var hd = Lunar.danhGia(d, m, y, null).hoangDao;
     $("tlTiet").innerHTML = "Tiết<br><b>" + Lunar.tietKhi(L.jd) + "</b><br>" + (hd ? '<span class="hd">Hoàng đạo</span>' : '<span class="hk">Hắc đạo</span>');

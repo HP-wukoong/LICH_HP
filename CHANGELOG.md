@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 3.6.1
+- Trang chủ kiểu Tờ lịch xé: **ngày âm lịch lên ô số lớn** phía trên (kèm "Tháng … · Âm lịch"), **ngày dương lịch xuống ô nhỏ** bên dưới. Các phần khác giữ nguyên.
+
 ## 3.6.0
 - **Phát hành tự động**: mỗi phiên bản mới đẩy lên GitHub được tự kiểm thử, build, ký và tạo Release kèm APK.
 - **Tự báo bản mới**: app kiểm tra khi mở (vài giờ một lần) và chạy nền mỗi ngày; có bản mới thì hiện thông báo – chạm vào là mở thẳng bảng cập nhật, bấm "Cập nhật ngay" để tải và cài.
