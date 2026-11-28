@@ -50,8 +50,11 @@ with sync_playwright() as p:
 
     for dark in (False, True):
         for width in (393, 360):
-            ctx, pg, tag = page(dark, width)
-            for tab in ("tab-today", "tab-cal", "tab-weather", "tab-set"):
+          for mode in ("A", "B"):
+            ctx, pg, tag = page(dark, width, {"home": json.dumps({"mode": mode, "tip": True})})
+            tag += mode
+            tabs = ("tab-today", "tab-cal", "tab-weather", "tab-set") if mode == "A" else ("tab-today",)
+            for tab in tabs:
                 pg.click(f'nav.bottom button[data-tab="{tab}"]'); pg.wait_for_timeout(500)
                 check_overflow(pg, tag, tab)
                 pg.screenshot(path=f"{OUT}/{tag}_{tab}.png")
@@ -113,6 +116,71 @@ with sync_playwright() as p:
     expect("undefinedFn" in pg.inner_text("#logText"), "Lỗi JS không được ghi vào nhật ký")
     pg.screenshot(path=f"{OUT}/flow_settings.png", full_page=True)
     errors[:] = [e for e in errors if "undefinedFn" not in e]   # lỗi cố ý ở trên
+    ctx.close()
+
+    # ---- trang chủ: hoán đổi kiểu + kéo thả ----
+    ctx, pg, tag = page()
+    pg.evaluate("sessionStorage.removeItem('mockHome')"); pg.reload(); pg.wait_for_timeout(800)
+    expect(pg.is_visible("#dragTip"), "Lần đầu không hiện mẹo kéo thả")
+    expect(pg.is_visible(".dateA") and not pg.is_visible(".dateB"), "Mặc định phải là kiểu A")
+    pg.click("#btnLayout"); pg.wait_for_timeout(500)
+    expect(pg.is_visible(".dateB") and not pg.is_visible(".dateA"), "Nút hoán đổi không chuyển sang kiểu B")
+    expect(pg.inner_text("#tlDay") == str(datetime.date.today().day), "Tờ lịch hiện sai ngày")
+    expect("mài sắt" in pg.inner_text("#tlQuote"), "Tờ lịch không có châm ngôn")
+    pg.screenshot(path=f"{OUT}/flow_homeB.png")
+    def order(): return pg.evaluate("[...document.querySelectorAll('#homeList > .hitem')].map(e=>e.dataset.k)")
+    def drag(src, dst_y_offset):
+        pg.evaluate(f"document.querySelector('#homeList > .hitem[data-k=\"{src}\"]').scrollIntoView({{block:'center'}})"); pg.wait_for_timeout(150)
+        box = pg.locator(f'#homeList > .hitem[data-k="{src}"]').bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + 20
+        pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(600)
+        for i in range(1, 16): pg.mouse.move(x, y + dst_y_offset * i / 15); pg.wait_for_timeout(16)
+        pg.mouse.up(); pg.wait_for_timeout(400)
+    before = order()
+    info_y = pg.locator('#homeList > .hitem[data-k="info"]').bounding_box()["y"]
+    age_y = pg.locator('#homeList > .hitem[data-k="age"]').bounding_box()["y"]
+    drag("info", age_y - info_y - 30)                       # kéo "Thông tin ngày" lên trên thẻ tuổi
+    after = order()
+    expect(after.index("info") < after.index("age"), f"Kéo thả không đổi thứ tự: {before} -> {after}")
+    saved = json.loads(pg.evaluate("AndroidBridge.getHomeCfg()"))
+    expect(saved["mode"] == "B" and saved["order"]["B"] == after, f"Không lưu thứ tự kiểu B: {saved}")
+    expect(saved["order"]["A"] == ["date", "tet", "wx", "hint", "hours", "age", "info"], "Kéo ở kiểu B làm đổi thứ tự kiểu A")
+    expect(not pg.is_visible("#dragTip"), "Mẹo không ẩn sau lần kéo đầu")
+    # nhấn nhanh không được tính là kéo
+    pg.click('#homeList > .hitem[data-k="wx"]'); pg.wait_for_timeout(200)
+    expect(order() == after, "Nhấn nhanh làm đổi thứ tự")
+    # thả xong không mở màn tuổi ngoài ý muốn
+    drag("age", -40); expect(not pg.is_visible("#scrAge"), "Thả mục tuổi lại mở màn chi tiết")
+    # tải lại vẫn giữ
+    o2 = order(); pg.reload(); pg.wait_for_timeout(800)
+    expect(order() == o2 and pg.is_visible(".dateB"), "Tải lại không giữ kiểu/thứ tự trang chủ")
+    # về A: thứ tự A giữ nguyên, rồi đặt lại B
+    pg.click("#btnLayout"); pg.wait_for_timeout(300)
+    expect(order() == ["date", "tet", "wx", "hint", "hours", "age", "info"], "Kiểu A bị đổi thứ tự")
+    pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
+    pg.click('#homeMode .chp[data-v="B"]'); pg.click("#homeReset"); pg.wait_for_timeout(200)
+    expect(json.loads(pg.evaluate("AndroidBridge.getHomeCfg()"))["order"]["B"] == ["date", "tet", "wx", "hint", "age", "hours", "info"], "Đặt lại thứ tự không đúng")
+    # cảm ứng thật (CDP): giữ 0,6 s rồi kéo; trang không được cuộn theo
+    pg.click('nav.bottom button[data-tab="tab-today"]'); pg.wait_for_timeout(400)
+    cdp = ctx.new_cdp_session(pg)
+    def touch_drag(src, dy, hold=600):
+        pg.evaluate(f"document.querySelector('#homeList > .hitem[data-k=\"{src}\"]').scrollIntoView({{block:'center'}})"); pg.wait_for_timeout(150)
+        bb = pg.locator(f'#homeList > .hitem[data-k="{src}"]').bounding_box(); x, y = bb["x"] + 40, bb["y"] + 20
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]}); pg.wait_for_timeout(hold)
+        for i in range(1, 16):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y + dy * i / 15}]}); pg.wait_for_timeout(16)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); pg.wait_for_timeout(400)
+    o_t = order(); sy = pg.evaluate("scrollY")
+    tet_wx = pg.locator('#homeList > .hitem[data-k="wx"]').bounding_box()["height"]
+    touch_drag("tet", tet_wx + 40)
+    o_t2 = order()
+    expect(o_t2.index("tet") > o_t2.index("wx"), f"Kéo bằng cảm ứng không đổi chỗ: {o_t} -> {o_t2}")
+    touch_drag("info", -300, hold=100)            # vuốt nhanh = cuộn, không được kéo
+    expect(order() == o_t2, "Vuốt nhanh (cuộn) lại làm đổi thứ tự")
+
+    # cấu hình hỏng không làm sập
+    pg.evaluate("sessionStorage.setItem('mockHome', '{\"mode\":\"X\",\"order\":{\"A\":[\"zzz\",\"wx\",\"wx\"]}}')"); pg.reload(); pg.wait_for_timeout(700)
+    expect(sorted(order()) == sorted(["date", "tet", "wx", "hint", "hours", "age", "info"]) and pg.is_visible(".dateA"), "Cấu hình hỏng làm lỗi trang chủ")
     ctx.close()
 
     # chế độ tiết kiệm pin

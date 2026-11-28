@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector android:height="108.0dip" android:width="108.0dip" android:viewportWidth="108.0" android:viewportHeight="108.0"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <path android:fillColor="#ffffffff" android:pathData="M32,36h44a4,4 0 0 1 4,4v32a4,4 0 0 1 -4,4h-44a4,4 0 0 1 -4,-4v-32a4,4 0 0 1 4,-4z" />
-    <path android:fillColor="#ffff6b6b" android:pathData="M32,36h44a4,4 0 0 1 4,4v8h-52v-8a4,4 0 0 1 4,-4z" />
-    <path android:fillColor="#ff24406b" android:pathData="M39,31h4v10h-4z M65,31h4v10h-4z" />
-    <path android:fillColor="#ffffb547" android:pathData="M58,52a11,11 0 1 0 8,18a9,9 0 1 1 -8,-18z" />
+<!-- Icon "Tờ lịch xé": giấy kem, gáy đỏ, trăng đỏ. Thiết kế trên khung 100, thu 0,8 vào vùng an toàn 108dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="14" android:translateY="12.4" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:fillColor="#33A0602A" android:pathData="M29,23h44a8,8 0 0 1 8,8v48a8,8 0 0 1 -8,8h-44a8,8 0 0 1 -8,-8v-48a8,8 0 0 1 8,-8z" />
+        <path android:fillColor="#FFFFFBF5" android:pathData="M28,20h44a8,8 0 0 1 8,8v48a8,8 0 0 1 -8,8h-44a8,8 0 0 1 -8,-8v-48a8,8 0 0 1 8,-8z" />
+        <path android:fillColor="#FFC8372B" android:pathData="M20,28a8,8 0 0 1 8,-8h44a8,8 0 0 1 8,8v8h-60z" />
+        <path android:fillColor="#FFF4E6D4" android:pathData="M35,28a3,3 0 1,0 6,0a3,3 0 1,0 -6,0zM59,28a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z" />
+        <path android:fillColor="#FFC8372B" android:pathData="M55,46a14,14 0 1,0 7,22a11,11 0 0,1 -7,-22z" />
+        <path android:strokeColor="#FFE3CDB6" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M29,78h5M38,78h5M47,78h5M56,78h5M65,78h5" />
+    </group>
 </vector>

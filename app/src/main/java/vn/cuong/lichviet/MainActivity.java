@@ -135,6 +135,15 @@ public class MainActivity extends Activity {
             main.post(() -> web.getSettings().setTextZoom(SettingsIO.textZoom(MainActivity.this)));
         }
         @JavascriptInterface public String getVersion() { return BuildConfig.VERSION_NAME; }
+        @JavascriptInterface public String getHomeCfg() { return Weather.prefs(MainActivity.this).getString("home", ""); }
+        @JavascriptInterface public void setHomeCfg(String json) { SettingsIO.setHome(MainActivity.this, json); }
+        @JavascriptInterface public String getQuote() {
+            try {
+                return Quotes.today(MainActivity.this);
+            } catch (Exception e) {
+                return "";
+            }
+        }
 
         /* ---- tuổi ---- */
         @JavascriptInterface public String getBirth() { return Weather.birth(MainActivity.this); }

@@ -10,7 +10,7 @@
     isDark: function () { return !!M.dark; },
     getInsets: function () { return JSON.stringify({ top: 38.5, bottom: 16 }); },
     isPowerSave: function () { return !!M.lite; },
-    getVersion: function () { return "3.3.0"; },
+    getVersion: function () { return "3.4.0"; },
     getCachedWeather: function () { return M.payload || ""; },
     requestWeather: function () { L("req"); setTimeout(function () { window.onNativeWeather(M.payload || "", M.payload ? null : "Chưa có vị trí"); }, 200); },
     getModel: function () { return store.model; }, setModel: function (m) { store.model = m; },
@@ -36,6 +36,9 @@
     openUrl: function (u) { L("open:" + u); },
     getCrashLog: function () { return store.log; }, clearCrashLog: function () { store.log = ""; },
     logJsError: function (m) { store.log += "2026-11-28 22:00:00  JS " + m + "\n"; L("jserr:" + m); },
-    deviceInfo: function () { return "Lịch Việt 3.3.0 · test"; }
+    deviceInfo: function () { return "Lịch Việt 3.4.0 · test"; },
+    getHomeCfg: function () { return sessionStorage.getItem("mockHome") || M.home || ""; },
+    setHomeCfg: function (s) { sessionStorage.setItem("mockHome", s); L("home"); },
+    getQuote: function () { return "Có công mài sắt, có ngày nên kim."; }
   };
 })();

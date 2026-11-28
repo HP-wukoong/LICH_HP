@@ -1,6 +1,6 @@
 # Lịch Việt (LICH_HP)
 
-Lịch âm dương Việt Nam cho Android: âm lịch theo thuật toán thiên văn (UTC+7), xem ngày tốt xấu theo tuổi, thời tiết (Open-Meteo), nhắc việc âm lịch, 6 widget màn hình chính. Giao diện **Liquid Glass**, tối ưu cho vivo X200 Pro mini (chạy được Android 8.0+).
+Lịch âm dương Việt Nam cho Android: âm lịch theo thuật toán thiên văn (UTC+7), xem ngày tốt xấu theo tuổi, thời tiết (Open-Meteo), nhắc việc âm lịch, 6 widget màn hình chính. Hai kiểu trang chủ (**Kính lỏng** / **Tờ lịch xé**), tự sắp xếp bằng nhấn giữ & kéo; tối ưu cho vivo X200 Pro mini (chạy được Android 8.0+).
 
 ## Cài đặt / cập nhật
 1. Tải `LichViet-x.y.z.apk` ở [Releases](https://github.com/HP-wukoong/LICH_HP/releases/latest).
@@ -23,7 +23,7 @@ app/src/main/
     SettingsIO, CrashLog    Sao lưu/khôi phục, nhật ký lỗi
     WidgetRenderer, *Widget 6 widget màn hình chính
   assets/                   Giao diện (HTML/CSS/JS) – sửa giao diện chỉ cần sửa ở đây
-    index.html, style.css, app.js, features.js, lunar.js, wx.js, widget-config.html
+    index.html, style.css, app.js, features.js, home.js, lunar.js, wx.js, widget-config.html
 tests/                      Kiểm thử (node + Java + Playwright)
 tools/offline-build.sh      Build không cần Gradle (kiểm tra nhanh)
 ```

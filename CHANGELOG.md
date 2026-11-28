@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 3.4.0
+- **Hai kiểu trang chủ**: *Kính lỏng* (A) và *Tờ lịch xé* (B: giấy kem, gáy đỏ, số ngày lớn, can chi, tiết khí, hoàng đạo/hắc đạo, châm ngôn mỗi ngày). Nút ⇆ trên trang chủ để hoán đổi; cũng chọn được trong Cài đặt › Trang chủ.
+- **Tự sắp xếp trang chủ**: nhấn giữ một mục ~0,4 giây rồi kéo tới chỗ muốn đặt (có rung nhẹ, tự cuộn khi kéo gần mép). Mỗi kiểu nhớ thứ tự riêng; có nút "Đặt lại thứ tự mặc định". Bố cục được đưa vào sao lưu/khôi phục.
+- **Icon mới "Tờ lịch xé"** (adaptive icon, có lớp đơn sắc cho icon theo chủ đề Android 13+).
+- Kiểu B đổi tông màu toàn app sang đỏ – kem (sáng) / nâu trầm (tối).
+
 ## 3.3.0
 **Bản đầu tiên phát hành từ mã nguồn trên GitHub, gộp lộ trình 3.1 – 3.3.**
 

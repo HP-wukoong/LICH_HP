@@ -32,22 +32,46 @@
   <section id="tab-today" class="tab active">
     <div class="updbar" id="updBanner" hidden></div>
     <div class="head">
-      <div><div class="s" id="hWeek"></div><div class="b" id="hDate"></div></div>
-      <button class="round btnRefresh" aria-label="Cập nhật thời tiết"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      <div class="headA"><div class="s" id="hWeek"></div><div class="b" id="hDate"></div></div>
+      <div class="headB"><div class="s" id="hbSub"></div><div class="b">Lịch Việt</div></div>
+      <div class="hbtns">
+        <button class="round" id="btnLayout" aria-label="Đổi kiểu trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg></button>
+        <button class="round btnRefresh" aria-label="Cập nhật thời tiết"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      </div>
     </div>
-    <div class="tiles">
-      <div class="tile t1"><div class="l">Bây giờ</div><div class="big" id="clock">--:--</div><div class="l" id="gioCC"></div></div>
-      <div class="tile t2"><div class="l">Âm lịch</div><div class="big" id="lunarBig">--</div><div class="l" id="lunarYear"></div></div>
+    <!-- Các mục kéo-thả được: nhấn giữ ~0,4 giây rồi kéo -->
+    <div id="homeList">
+      <div class="hitem" data-k="date">
+        <div class="tiles dateA">
+          <div class="tile t1"><div class="l">Bây giờ</div><div class="big" id="clock">--:--</div><div class="l" id="gioCC"></div></div>
+          <div class="tile t2"><div class="l">Âm lịch</div><div class="big" id="lunarBig">--</div><div class="l" id="lunarYear"></div></div>
+        </div>
+        <div class="tolich dateB">
+          <div class="tl-band"><span id="tlMonth"></span><span id="tlClock"></span></div>
+          <div class="tl-rings" aria-hidden="true"><i></i><i></i></div>
+          <div class="tl-day" id="tlDay">--</div>
+          <div class="tl-wd" id="tlWd"></div>
+          <div class="tl-grid">
+            <div><small id="tlLMonth"></small><b class="tl-big" id="tlLDay">--</b><small>Âm lịch</small></div>
+            <div class="tl-mid" id="tlCanChi"></div>
+            <div class="tl-right" id="tlTiet"></div>
+          </div>
+          <div class="tl-quote" id="tlQuote"></div>
+        </div>
+      </div>
+      <div class="hitem" data-k="tet"><button class="tet" id="tet" hidden></button></div>
+      <div class="hitem" data-k="wx">
+        <div class="wx">
+          <div class="top"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-7.6 7-12a7 7 0 1 0-14 0c0 4.4 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span id="place">Đang lấy vị trí…</span></span><span id="upd"></span></div>
+          <div class="main"><div class="ic" id="wIcon"></div><div><div class="t" id="wTemp">--°</div><div class="d" id="wDesc"></div></div><div class="hl" id="wHL"></div></div>
+        </div>
+      </div>
+      <div class="hitem" data-k="hint"><div class="hint" id="hint1"></div></div>
+      <div class="hitem" data-k="hours"><div class="hours5" id="hours5"></div></div>
+      <div class="hitem" data-k="age"><div class="card" id="ageCard"></div></div>
+      <div class="hitem" data-k="info"><div class="card rows" id="todayInfo"></div></div>
     </div>
-    <button class="tet" id="tet" hidden></button>
-    <div class="wx">
-      <div class="top"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-7.6 7-12a7 7 0 1 0-14 0c0 4.4 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span id="place">Đang lấy vị trí…</span></span><span id="upd"></span></div>
-      <div class="main"><div class="ic" id="wIcon"></div><div><div class="t" id="wTemp">--°</div><div class="d" id="wDesc"></div></div><div class="hl" id="wHL"></div></div>
-    </div>
-    <div class="hint" id="hint1"></div>
-    <div class="hours5" id="hours5"></div>
-    <div class="card" id="ageCard"></div>
-    <div class="card rows" id="todayInfo"></div>
+    <div class="dragtip" id="dragTip" hidden>Mẹo: nhấn giữ một mục rồi kéo để đổi chỗ · <button class="link" id="dragTipOk">Đã hiểu</button></div>
   </section>
 
   <!-- LỊCH -->
@@ -136,6 +160,12 @@
       <div class="chips" id="interval"></div>
     </div>
     <div class="card">
+      <div class="sec">TRANG CHỦ</div>
+      <div class="chips" id="homeMode"><button class="chp" data-v="A">Kính lỏng</button><button class="chp" data-v="B">Tờ lịch xé</button></div>
+      <div class="muted" style="margin:8px 0">Nhấn giữ một mục ở trang chủ rồi kéo để sắp xếp. Mỗi kiểu nhớ thứ tự riêng.</div>
+      <button class="small" id="homeReset">Đặt lại thứ tự mặc định</button>
+    </div>
+    <div class="card">
       <div class="sec">CỠ CHỮ TRONG APP</div>
       <div class="chips" id="zoom"></div>
     </div>
@@ -206,5 +236,6 @@
 <script src="lunar.js"></script>
 <script src="app.js"></script>
 <script src="features.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

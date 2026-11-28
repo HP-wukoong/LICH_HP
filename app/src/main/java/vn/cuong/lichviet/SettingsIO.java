@@ -19,6 +19,10 @@ public final class SettingsIO {
             o.put("model", Weather.model(c));
             o.put("interval", Weather.interval(c));
             o.put("textZoom", p.getInt("textZoom", 100));
+            String home = p.getString("home", null);
+            if (home != null) {
+                o.put("home", new JSONObject(home));
+            }
             o.put("notif", Reminders.notifCfg(c));
             o.put("reminders", new JSONArray(Reminders.raw(c)));
             if (Weather.isFixed(c)) {
@@ -49,6 +53,7 @@ public final class SettingsIO {
             if (o.has("model")) { Weather.setModel(c, o.optString("model")); n++; }
             if (o.has("interval")) { Weather.setInterval(c, o.optInt("interval", 30)); n++; }
             if (o.has("textZoom")) { setTextZoom(c, o.optInt("textZoom", 100)); n++; }
+            if (o.optJSONObject("home") != null) { setHome(c, o.getJSONObject("home").toString()); n++; }
             if (o.has("notif")) { Reminders.setNotifCfg(c, o.getJSONObject("notif").toString()); n++; }
             if (o.has("reminders")) { Reminders.save(c, o.getJSONArray("reminders").toString()); n++; }
             JSONObject fp = o.optJSONObject("fixedPlace");
@@ -68,6 +73,23 @@ public final class SettingsIO {
             return "Đã khôi phục " + n + " mục cài đặt";
         } catch (Exception e) {
             return "Dữ liệu không hợp lệ";
+        }
+    }
+
+    /** Cấu hình trang chủ (kiểu A/B + thứ tự mục). Chỉ lưu JSON hợp lệ, nhỏ. */
+    static void setHome(Context c, String json) {
+        try {
+            if (json == null || json.length() > 4000) {
+                return;
+            }
+            JSONObject o = new JSONObject(json);
+            String m = o.optString("mode", "A");
+            if (!"A".equals(m) && !"B".equals(m)) {
+                o.put("mode", "A");
+            }
+            Weather.prefs(c).edit().putString("home", o.toString()).apply();
+        } catch (Exception e) {
+            CrashLog.note("setHome: " + e);
         }
     }
 
