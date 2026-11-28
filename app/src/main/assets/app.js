@@ -71,28 +71,41 @@
     $("gioCC").textContent = "Giờ " + Lunar.canChiHour(L.jd, n.getHours());
     $("lunarBig").innerHTML = L.day + "<small>/" + L.month + (L.leap ? "N" : "") + "</small>";
     $("lunarYear").textContent = "Năm " + Lunar.canChiYear(L.year);
-    var hol = holidays(d, m, y, L);
+    renderDayInfo();
+    if (viewY === null) { viewY = y; viewM = m; selD = [d, m, y]; }
+    renderCal();
+  }
+
+  /* Ngày đang xem ở trang chủ: hôm nay, hoặc ngày đã vuốt tới trên tờ lịch (kiểu B) */
+  function focusDate() { try { if (window.LV && LV.homeDate) return LV.homeDate(); } catch (e) {} return new Date(); }
+  function dayLabel(n) {
+    var t = new Date(); t.setHours(0, 0, 0, 0); var x = new Date(n); x.setHours(0, 0, 0, 0);
+    var k = Math.round((x - t) / 864e5);
+    return k === 0 ? "Hôm nay" : k === 1 ? "Ngày mai" : k === -1 ? "Hôm qua" : THU_N[n.getDay()] + " " + pad(n.getDate()) + "/" + pad(n.getMonth() + 1);
+  }
+  function renderDayInfo() {
+    var n = focusDate(), d = n.getDate(), m = n.getMonth() + 1, y = n.getFullYear(), L = Lunar.solar2Lunar(d, m, y);
+    var hol = holidays(d, m, y, L), lbl = dayLabel(n);
     var rows = [
       ["Ngày", Lunar.canChiDay(L.jd) + " · tháng " + Lunar.canChiMonth(L.month, L.year)],
       ["Tiết khí", Lunar.tietKhi(L.jd)],
       ["Giờ hoàng đạo", Lunar.gioHoangDao(L.jd).map(function (g) { return g.split(" ")[0]; }).join(", ")]
     ];
     if (hol.length) rows.unshift(["Sự kiện", hol.join(", "), "hol"]);
+    if (lbl !== "Hôm nay") rows.unshift(["Đang xem", (lbl === "Ngày mai" || lbl === "Hôm qua" ? lbl + " · " : "") + THU_N[n.getDay()] + " " + pad(d) + "/" + pad(m) + "/" + y +
+      " · ÂL " + L.day + "/" + L.month + (L.leap ? "N" : ""), "viewing"]);
     $("todayInfo").innerHTML = rows.map(function (r) { return '<div class="r"><span>' + r[0] + '</span><b class="' + (r[2] || "") + '">' + esc(r[1]) + "</b></div>"; }).join("");
     renderAgeCard();
-    if (viewY === null) { viewY = y; viewM = m; selD = [d, m, y]; }
-    renderCal();
   }
-
   function renderAgeCard() {
-    var t = tuoiInfo(), n = new Date();
+    var t = tuoiInfo(), n = focusDate();
     if (!t) {
       $("ageCard").innerHTML = '<div class="age"><div class="av">?</div><div class="m"><b>Xem ngày tốt xấu theo tuổi</b><div class="s">Nhập ngày sinh một lần trong Cài đặt</div></div><button class="small">Nhập</button></div>';
       $("ageCard").onclick = function () { openTab("tab-set"); setTimeout(function () { $("birth").focus(); }, 200); };
       return;
     }
     var r = Lunar.danhGia(n.getDate(), n.getMonth() + 1, n.getFullYear(), t.chi);
-    $("ageCard").innerHTML = '<div class="age"><div class="av">' + t.chiName + '</div><div class="m"><div class="s">Hôm nay với tuổi ' + t.canChi +
+    $("ageCard").innerHTML = '<div class="age"><div class="av">' + t.chiName + '</div><div class="m"><div class="s">' + dayLabel(n) + " với tuổi " + t.canChi +
       '</div><b>' + r.muc + "</b> " + dots(r.diem) + '<div class="s">Giờ tốt: ' + r.gioTot.slice(0, 4).map(function (g) { return g.split(" ")[0]; }).join(", ") +
       '</div></div><span class="chip c' + r.diem + '">Chi tiết ›</span></div>';
     $("ageCard").onclick = openAge;
@@ -190,17 +203,17 @@
   /* ---------- Màn xem ngày theo tuổi ---------- */
   function openAge() {
     var t = tuoiInfo(); if (!t) return;
-    var n = new Date(), r = Lunar.danhGia(n.getDate(), n.getMonth() + 1, n.getFullYear(), t.chi);
+    var n = focusDate(), r = Lunar.danhGia(n.getDate(), n.getMonth() + 1, n.getFullYear(), t.chi);
     $("ageProfile").innerHTML = '<div class="av">' + t.chiName + '</div><div class="m"><div class="s">Ngày sinh ' + t.birth + " · ÂL " + t.birthLunar +
       "</div><b>Tuổi " + t.canChi + '</b><div class="s">Mệnh ' + t.menh + '</div></div><button class="small" id="ageEdit">Sửa</button>';
     $("ageEdit").onclick = function () { closeAge(); history.replaceState({ tab: "tab-set" }, ""); showTab("tab-set"); };
     var L = r.L;
-    $("ageHero").innerHTML = '<div class="s">Hôm nay · ' + THU_N[n.getDay()] + " " + pad(n.getDate()) + "/" + pad(n.getMonth() + 1) + " · ÂL " + amText(L) +
+    $("ageHero").innerHTML = '<div class="s">' + dayLabel(n) + " · " + THU_N[n.getDay()] + " " + pad(n.getDate()) + "/" + pad(n.getMonth() + 1) + " · ÂL " + amText(L) +
       " · ngày " + r.canChiNgay + '</div><div class="m"><b>' + r.muc + "</b>" + dots(r.diem) + '</div><div class="g">Giờ tốt cho bạn: ' + r.gioTot.join(", ") + "</div>";
     $("ageWhy").innerHTML = r.lyDo.map(function (x) {
       return '<div class="why"><span class="k ' + (x.ok > 0 ? "p" : x.ok < 0 ? "n" : "z") + '">' + (x.ok > 0 ? "✓" : x.ok < 0 ? "✕" : "–") + "</span><div><b>" + esc(x.t) + "</b><small>" + esc(x.n) + "</small></div></div>";
     }).join("");
-    $("ageUpTitle").textContent = "14 NGÀY TỚI CHO TUỔI " + t.canChi.toUpperCase();
+    $("ageUpTitle").textContent = "14 NGÀY TIẾP THEO CHO TUỔI " + t.canChi.toUpperCase();
     var up = "";
     for (var k = 1; k <= 14; k++) {
       var dt = new Date(n.getFullYear(), n.getMonth(), n.getDate() + k), d = dt.getDate(), m = dt.getMonth() + 1, y = dt.getFullYear();
@@ -418,6 +431,7 @@
   LV.curTab = function () { return curTab; };
   LV.gotoDate = function (d, m, y) { viewY = y; viewM = m; selD = [d, m, y]; openTab("tab-cal"); renderCal(); };
   LV.refreshWeather = refresh;
+  LV.refreshDay = renderDayInfo;
   LV.holidays = holidays;
 
   tick(); setInterval(tick, 1000);

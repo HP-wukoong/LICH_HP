@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 3.6.2
+- Vuốt lật tờ lịch: **thẻ tốt/xấu theo tuổi** và **bảng thông tin ngày** (can chi, tiết khí, giờ hoàng đạo, sự kiện) tính lại theo đúng ngày đang xem, có dòng "Đang xem …". Bấm "Chi tiết" mở phân tích của ngày đó và 14 ngày tiếp theo. Về hôm nay thì tự trở lại.
+
 ## 3.6.1
 - Trang chủ kiểu Tờ lịch xé: **ngày âm lịch lên ô số lớn** phía trên (kèm "Tháng … · Âm lịch"), **ngày dương lịch xuống ô nhỏ** bên dưới. Các phần khác giữ nguyên.
 

@@ -44,7 +44,7 @@
     document.querySelectorAll("#homeMode .chp").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === cfg.mode); });
     if (animate) { list.classList.remove("swap"); void list.offsetWidth; list.classList.add("swap"); }
   }
-  function setMode(m) { if (m === cfg.mode) return; cfg.mode = m; off = 0; lastDay = ""; save(); apply(true); LV.toast(m === "B" ? "Trang chủ: Tờ lịch xé" : "Trang chủ: Kính lỏng"); }
+  function setMode(m) { if (m === cfg.mode) return; cfg.mode = m; off = 0; lastDay = ""; save(); apply(true); syncDay(); LV.toast(m === "B" ? "Trang chủ: Tờ lịch xé" : "Trang chủ: Kính lỏng"); }
   $("btnLayout").onclick = function () { setMode(cfg.mode === "A" ? "B" : "A"); };
   $("homeMode").onclick = function (e) { var b = e.target.closest(".chp"); if (b) setMode(b.getAttribute("data-v")); };
   $("homeReset").onclick = function () { cfg.order[cfg.mode] = DEF[cfg.mode].slice(); save(); apply(false); LV.toast("Đã đặt lại thứ tự"); };
@@ -96,7 +96,7 @@
     ghost.className = "tl-sheet tl-ghost " + (dir > 0 ? "tear-next" : "tear-prev");
     ghost.setAttribute("aria-hidden", "true");
     sheet.parentNode.insertBefore(ghost, sheet.nextSibling);
-    off += dir; lastDay = ""; renderB();
+    off += dir; lastDay = ""; renderB(); syncDay();
     sheet.classList.remove("enter-next", "enter-prev"); void sheet.offsetWidth; sheet.classList.add(dir > 0 ? "enter-next" : "enter-prev");
     setTimeout(function () { ghost.remove(); }, 520);
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
@@ -127,8 +127,10 @@
     document.addEventListener("mouseup", function (ev) { e(ev.clientX, ev.clientY); });
   })();
   LV.flipDay = flip; LV.dayOffset = function () { return off; };
+  LV.homeDate = function () { return cfg.mode === "B" ? viewDate() : new Date(); };
+  function syncDay() { if (LV.refreshDay) LV.refreshDay(); }
   setInterval(renderB, 1000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) { off = 0; lastDay = ""; renderB(); } });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { off = 0; lastDay = ""; renderB(); syncDay(); } });
 
   /* ---------- nhấn giữ & kéo để sắp xếp ---------- */
   var HOLD = 420, drag = null, holdT = 0, startX = 0, startY = 0, cand = null, justDragged = 0, scrollRaf = 0, lastY = 0;

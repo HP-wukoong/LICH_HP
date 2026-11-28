@@ -207,8 +207,22 @@ with sync_playwright() as p:
     swipe(160)
     expect(pg.inner_text("#tlSDay") == str((today + datetime.timedelta(days=2)).day), "Vuốt phải không lùi ngày")
     pg.screenshot(path=f"{OUT}/flow_flip.png")
+    # thẻ tuổi + thông tin ngày phải tính theo ngày đang xem (+2 ngày)
+    d2 = today + datetime.timedelta(days=2)
+    exp = pg.evaluate(f"""(()=>{{const b=AndroidBridge.getBirth().split('-').map(Number);
+      const L=Lunar.solar2Lunar(b[2],b[1],b[0]); const chi=(L.year+8)%12;
+      const r=Lunar.danhGia({d2.day},{d2.month},{d2.year},chi); const D=Lunar.solar2Lunar({d2.day},{d2.month},{d2.year});
+      return {{muc:r.muc, ngay:Lunar.canChiDay(D.jd), gio:Lunar.gioHoangDao(D.jd).map(g=>g.split(' ')[0]).join(', ')}};}})()""")
+    age_t = pg.inner_text("#ageCard"); info_t = pg.inner_text("#todayInfo")
+    expect(f"{d2.day:02d}/{d2.month:02d}" in age_t and exp["muc"] in age_t, f"Thẻ tuổi không theo ngày đang xem: {age_t!r} / {exp}")
+    expect(exp["ngay"] in info_t and exp["gio"] in info_t and "Đang xem" in info_t, f"Thông tin ngày không theo ngày đang xem: {info_t!r} / {exp}")
+    pg.evaluate("document.getElementById('ageCard').scrollIntoView({block:'center'})"); pg.click("#ageCard"); pg.wait_for_timeout(500)
+    hero = pg.inner_text("#ageHero")
+    expect(f"{d2.day:02d}/{d2.month:02d}" in hero and exp["muc"] in hero, f"Màn Chi tiết không theo ngày đang xem: {hero!r}")
+    pg.go_back(); pg.wait_for_timeout(400); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(200)
     pg.click("#tlToday"); pg.wait_for_timeout(600)
     expect(pg.inner_text("#tlSDay") == str(today.day) and not pg.is_visible("#tlToday"), "Nút 'Về hôm nay' không đúng")
+    expect("Hôm nay với tuổi" in pg.inner_text("#ageCard") and "Đang xem" not in pg.inner_text("#todayInfo"), "Về hôm nay mà thẻ tuổi/thông tin chưa trở lại hôm nay")
     swipe(140); swipe(140)
     expect(pg.inner_text("#tlSDay") == str((today - datetime.timedelta(days=2)).day), "Lùi 2 ngày sai")
     swipe(40)   # vuốt quá ngắn: không lật
