@@ -28,6 +28,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
+    static final String EXTRA_ACTION = "lv_action";
+    private volatile String launchAction = null;
     private static final int REQ_LOC = 101;
     private static final int REQ_CAL = 102;
     private static final int REQ_NOTIF = 104;
@@ -42,6 +44,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        launchAction = getIntent() != null ? getIntent().getStringExtra(EXTRA_ACTION) : null;
         web = new WebView(this);
         applyBars();
         WebSettings s = web.getSettings();
@@ -140,6 +143,12 @@ public class MainActivity extends Activity {
             main.post(() -> web.getSettings().setTextZoom(SettingsIO.textZoom(MainActivity.this)));
         }
         @JavascriptInterface public String getVersion() { return BuildConfig.VERSION_NAME; }
+        /** Việc cần làm ngay khi mở app (vd từ thông báo "Có bản mới"); chỉ trả về 1 lần. */
+        @JavascriptInterface public String takeLaunchAction() {
+            String a = launchAction;
+            launchAction = null;
+            return a == null ? "" : a;
+        }
         @JavascriptInterface public String getHomeCfg() { return Weather.prefs(MainActivity.this).getString("home", ""); }
         @JavascriptInterface public void setHomeCfg(String json) { SettingsIO.setHome(MainActivity.this, json); }
         @JavascriptInterface public String getQuote() {
@@ -473,6 +482,15 @@ public class MainActivity extends Activity {
         super.onResume();
         WidgetRenderer.updateAll(this);
         js("window.onPermChanged && window.onPermChanged()");
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String a = intent.getStringExtra(EXTRA_ACTION);
+        if (a != null) {
+            js("window.onLaunchAction && window.onLaunchAction(" + JSONObject.quote(a) + ")");
+        }
     }
 
     @Override

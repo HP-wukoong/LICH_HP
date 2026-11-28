@@ -44,6 +44,7 @@ public class WeatherJob extends JobService {
                 Weather.tryUpdateLocation(app);
                 Weather.refresh(app);
                 WeatherAlerts.check(app);
+                UpdateChecker.background(app);
             } catch (Throwable e) {
                 CrashLog.note("job: " + e);
             } finally {

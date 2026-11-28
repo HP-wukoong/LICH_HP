@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 3.6.0
+- **Phát hành tự động**: mỗi phiên bản mới đẩy lên GitHub được tự kiểm thử, build, ký và tạo Release kèm APK.
+- **Tự báo bản mới**: app kiểm tra khi mở (vài giờ một lần) và chạy nền mỗi ngày; có bản mới thì hiện thông báo – chạm vào là mở thẳng bảng cập nhật, bấm "Cập nhật ngay" để tải và cài.
+- Kênh thông báo riêng "Bản cập nhật" (tắt được trong cài đặt thông báo của Android).
+
 ## 3.5.1
 - Sửa: mục **Lịch** ở thanh dưới luôn mở ra ngày hôm nay (trước đây còn giữ tháng đã xem lần trước, vd. tháng Tết).
 - Bấm vào **tờ lịch** ở trang chủ (kiểu Tờ lịch xé) mở bảng lịch đúng ngày đang hiện trên tờ lịch (kể cả khi đã vuốt sang ngày khác). Vuốt để lật thì không mở.

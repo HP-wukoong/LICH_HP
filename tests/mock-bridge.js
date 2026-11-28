@@ -45,6 +45,7 @@
     canInstall: function () { return !!M.canInstall; }, hasDownloadedUpdate: function () { return !!window.__dl; },
     installUpdate: function () { L("install"); setTimeout(function () { window.onUpdateState("installing", "Xác nhận cài đặt"); }, 30); },
     openInstallSettings: function () { L("openInstallSettings"); M.canInstall = true; },
-    takeInstallError: function () { return ""; }
+    takeInstallError: function () { return ""; },
+    takeLaunchAction: function () { var a = M.launch || ""; M.launch = ""; return a; }
   };
 })();

@@ -79,7 +79,7 @@ public final class UpdateChecker {
             long last = Weather.prefs(c).getLong("upd_ts", 0);
             String cached = Weather.prefs(c).getString("upd_res", null);
             JSONObject o = cached != null ? new JSONObject(cached) : null;
-            long ttl = o != null && o.optBoolean("none") ? 2 * 3600_000L : 20 * 3600_000L; // chưa có bản: hỏi lại sớm hơn
+            long ttl = o != null && o.optBoolean("none") ? 2 * 3600_000L : 6 * 3600_000L; // chưa có bản: hỏi lại sớm hơn
             if (!force && o != null && System.currentTimeMillis() - last < ttl) {
                 o.put("current", BuildConfig.VERSION_NAME);
                 o.put("has", o.optBoolean("ok") && UpdateRules.compare(o.optString("version", "0"), BuildConfig.VERSION_NAME) > 0);
@@ -154,6 +154,23 @@ public final class UpdateChecker {
             }
         }
         return r.toString();
+    }
+
+    /** Chạy nền (WeatherJob): tối đa 1 lần/ngày; có bản mới thì báo 1 lần cho mỗi phiên bản. */
+    static void background(Context c) {
+        try {
+            if (System.currentTimeMillis() - Weather.prefs(c).getLong("upd_ts", 0) < 6 * 3600_000L) {
+                return;
+            }
+            JSONObject r = new JSONObject(check(c, true));
+            String v = r.optString("version", "");
+            if (r.optBoolean("has") && !v.equals(Weather.prefs(c).getString("upd_notified", ""))) {
+                Notifier.post(c, Notifier.CH_UPDATE, 4002, "Có bản Lịch Việt " + v, "Chạm để xem thay đổi và cập nhật ngay trong app.", "update");
+                Weather.prefs(c).edit().putString("upd_notified", v).apply();
+            }
+        } catch (Exception e) {
+            CrashLog.note("update bg: " + e);
+        }
     }
 
     private static void save(Context c, JSONObject r) {

@@ -28,14 +28,13 @@ tests/                      Kiểm thử (node + Java + Playwright)
 tools/offline-build.sh      Build không cần Gradle (kiểm tra nhanh)
 ```
 
-## Phát hành bản mới
+## Phát hành bản mới (tự động)
 1. Sửa code, tăng `versionCode` và `versionName` trong `app/build.gradle`.
-2. Ghi thay đổi vào `CHANGELOG.md` (mục `## x.y.z`).
-3. Commit, rồi gắn tag và đẩy lên:
-   ```
-   git tag v3.4.0 && git push origin main --tags
-   ```
-4. GitHub Actions tự chạy kiểm thử → build → ký → tạo Release kèm APK. App của mọi người sẽ tự báo có bản mới.
+2. Ghi thay đổi vào `CHANGELOG.md` (mục `## x.y.z` – thành ghi chú phát hành).
+3. Đẩy lên `main`. GitHub Actions tự: kiểm thử → build → ký → nếu `vX.Y.Z` chưa có thì **tạo Release** kèm `LichViet-X.Y.Z.apk`.
+4. App trên điện thoại tự thấy bản mới (khi mở app, hoặc thông báo chạy nền mỗi ngày) → **Cập nhật ngay** → Android hỏi xác nhận → xong.
+
+Chạy lại bằng tay: tab **Actions › Kiểm thử, build & phát hành › Run workflow**.
 
 ### Ký APK (làm 1 lần)
 Vào **Settings › Secrets and variables › Actions › New repository secret** và tạo 4 secret:

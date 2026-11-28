@@ -276,6 +276,12 @@ with sync_playwright() as p:
     pg.screenshot(path=f"{OUT}/flow_anime_settings.png", full_page=True)
     ctx.close()
 
+    # mở app từ thông báo "Có bản mới" -> mở ngay bảng cập nhật
+    ctx, pg, tag = page(extra={"update": upd, "launch": "update"})
+    pg.wait_for_timeout(500)
+    expect(pg.is_visible("#updSheet") and "3.6.0" in pg.inner_text("#updVer"), "Mở từ thông báo không hiện bảng cập nhật")
+    ctx.close()
+
     # chế độ tiết kiệm pin
     ctx, pg, tag = page(extra={"lite": True})
     expect(pg.evaluate("document.body.classList.contains('lite')"), "Không bật chế độ nhẹ khi tiết kiệm pin")

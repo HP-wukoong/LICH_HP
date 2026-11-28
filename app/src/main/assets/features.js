@@ -19,7 +19,7 @@
   }
 
   /* ---------------- Cập nhật ứng dụng ---------------- */
-  var lastUpd = null, updForced = false, updStateNow = "idle";
+  var lastUpd = null, updForced = false, updStateNow = "idle", openWhenHas = false;
   var RELEASES = "https://github.com/HP-wukoong/LICH_HP/releases/latest";
   window.onUpdate = function (s) {
     var u = json(s, null); lastUpd = u;
@@ -35,6 +35,7 @@
       (u.error ? '<br><span style="color:var(--bad)">' + esc(u.error) + "</span>"
         : u.none ? "<br>Chưa có bản phát hành nào trên GitHub"
         : u.has ? " · có bản <b>" + esc(u.version) + "</b>" : " · đã là bản mới nhất");
+    if (openWhenHas) { openWhenHas = false; if (u.has) { openUpd(); return; } }
     if (updForced) {
       updForced = false;
       toast(u.error ? u.error : u.none ? "Chưa có bản phát hành nào trên GitHub" : u.has ? "Có bản mới " + u.version : "Bạn đang dùng bản mới nhất");
@@ -290,6 +291,10 @@
   var ver = call("getVersion", ""); if (ver) { $("verNote").textContent = ver; $("updInfo").textContent = "Đang dùng " + ver; }
   loadRems(); renderRems(); renderTet();
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { renderTet(); renderRems(); } });
-  // kiểm tra bản mới (tối đa 1 lần/ngày, phía Android tự giới hạn)
-  setTimeout(function () { call("checkUpdate", null, false); }, 2500);
+  // mở từ thông báo "Có bản mới" -> mở thẳng bảng cập nhật
+  window.onLaunchAction = function (a) { if (a === "update") { openWhenHas = true; call("checkUpdate", null, false); } };
+  var la = call("takeLaunchAction", "");
+  if (la) window.onLaunchAction(la);
+  // kiểm tra bản mới khi mở app (kết quả được nhớ, hỏi GitHub tối đa vài lần/ngày)
+  else setTimeout(function () { call("checkUpdate", null, false); }, 2500);
 })();
