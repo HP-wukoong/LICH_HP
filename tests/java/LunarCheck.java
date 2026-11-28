@@ -6,6 +6,7 @@ import java.util.List;
 import vn.cuong.lichviet.Lunar;
 import vn.cuong.lichviet.ReminderRules;
 import vn.cuong.lichviet.ReminderRules.Rule;
+import vn.cuong.lichviet.UpdateRules;
 
 /** 1) So âm lịch Java (widget/thông báo) với lunar.js từng ngày (đọc từ stdin).
  *  2) Kiểm thử quy tắc nhắc việc âm lịch. */
@@ -58,6 +59,18 @@ public class LunarCheck {
             if (cnt != 1) bad++;
         }
         eq(bad, 0, "giỗ hằng năm khớp đúng 1 lần/năm dương");
+        // --- cập nhật ---
+        eq(UpdateRules.compare("3.10.0", "3.9.2"), 1, "3.10 > 3.9");
+        eq(UpdateRules.compare("v3.4.0", "3.4.0"), 0, "bỏ tiền tố v");
+        eq(UpdateRules.compare("3.4", "3.4.1"), -1, "3.4 < 3.4.1");
+        eq(UpdateRules.tagFromLocation("https://github.com/HP-wukoong/LICH_HP/releases/tag/v3.5.0"), "v3.5.0", "tag từ chuyển hướng");
+        eq(UpdateRules.tagFromLocation("https://github.com/HP-wukoong/LICH_HP/releases"), null, "chưa có bản phát hành");
+        eq(UpdateRules.tagFromLocation("https://github.com/x/y/releases/tag/../../evil"), null, "tag lạ bị từ chối");
+        eq(UpdateRules.assetUrl("v3.5.0"), "https://github.com/HP-wukoong/LICH_HP/releases/download/v3.5.0/LichViet-3.5.0.apk", "link APK");
+        eq(UpdateRules.safeUrl("https://github.com/HP-wukoong/LICH_HP/releases/download/v1/a.apk"), true, "link đúng repo");
+        eq(UpdateRules.safeUrl("https://github.com/hp-wukoong/lich_hp/releases/download/v1/a.apk"), true, "không phân biệt hoa thường");
+        eq(UpdateRules.safeUrl("https://github.com/HP-wukoong/LICH_HP.evil.com/x.apk"), false, "chặn tên miền giả");
+        eq(UpdateRules.safeUrl("http://github.com/HP-wukoong/LICH_HP/x.apk"), false, "chặn http");
         if (fail > 0) { System.err.println(fail + " lỗi"); System.exit(1); }
         System.out.println("Java Lunar + ReminderRules OK (" + n + " ngày so khớp)");
     }

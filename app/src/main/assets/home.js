@@ -15,7 +15,7 @@
     if (o) {
       if (o.mode === "A" || o.mode === "B") cfg.mode = o.mode;
       ["A", "B"].forEach(function (m) { if (o.order && Array.isArray(o.order[m])) cfg.order[m] = clean(o.order[m], DEF[m]); });
-      cfg.tip = !!o.tip;
+      cfg.tip = !!o.tip; cfg.flipTip = !!o.flipTip;
     }
   } catch (e) {}
   function clean(arr, def) { // bỏ khóa lạ / trùng, thêm khóa mới (khi app có mục mới)
@@ -44,7 +44,7 @@
     document.querySelectorAll("#homeMode .chp").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === cfg.mode); });
     if (animate) { list.classList.remove("swap"); void list.offsetWidth; list.classList.add("swap"); }
   }
-  function setMode(m) { if (m === cfg.mode) return; cfg.mode = m; save(); apply(true); LV.toast(m === "B" ? "Trang chủ: Tờ lịch xé" : "Trang chủ: Kính lỏng"); }
+  function setMode(m) { if (m === cfg.mode) return; cfg.mode = m; off = 0; lastDay = ""; save(); apply(true); LV.toast(m === "B" ? "Trang chủ: Tờ lịch xé" : "Trang chủ: Kính lỏng"); }
   $("btnLayout").onclick = function () { setMode(cfg.mode === "A" ? "B" : "A"); };
   $("homeMode").onclick = function (e) { var b = e.target.closest(".chp"); if (b) setMode(b.getAttribute("data-v")); };
   $("homeReset").onclick = function () { cfg.order[cfg.mode] = DEF[cfg.mode].slice(); save(); apply(false); LV.toast("Đã đặt lại thứ tự"); };
@@ -59,26 +59,66 @@
     var n = new Date(); return QUOTES[(n.getFullYear() * 400 + n.getMonth() * 31 + n.getDate()) % QUOTES.length];
   }
   function greet(h) { return h < 5 ? "Khuya rồi" : h < 11 ? "Chào buổi sáng" : h < 13 ? "Chào buổi trưa" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối"; }
+  var off = 0; // số ngày đang lật so với hôm nay (kiểu B)
+  function viewDate() { var n = new Date(); n.setHours(12, 0, 0, 0); n.setDate(n.getDate() + off); return n; }
   function renderB() {
-    var n = new Date(), d = n.getDate(), m = n.getMonth() + 1, y = n.getFullYear();
-    $("tlClock").textContent = pad(n.getHours()) + ":" + pad(n.getMinutes());
-    $("hbSub").textContent = greet(n.getHours()) + " · " + LV.THU[n.getDay()];
+    var now = new Date(), n = viewDate(), d = n.getDate(), m = n.getMonth() + 1, y = n.getFullYear();
+    $("tlClock").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    $("tlClock").hidden = off !== 0; $("tlToday").hidden = off === 0;
+    $("hbSub").textContent = greet(now.getHours()) + " · " + LV.THU[now.getDay()];
     var key = d + "/" + m + "/" + y;
     if (key === lastDay) return;
     lastDay = key;
-    var L = Lunar.solar2Lunar(d, m, y), sun = n.getDay() === 0;
+    var L = Lunar.solar2Lunar(d, m, y), sun = n.getDay() === 0, hol = LV.holidays ? LV.holidays(d, m, y, L) : [];
     $("tlMonth").textContent = "THÁNG " + m + " · " + y + " · TUẦN " + Lunar.isoWeek(d, m, y);
-    $("tlDay").textContent = d; $("tlDay").classList.toggle("sun", sun);
-    $("tlWd").textContent = THU_UP[n.getDay()]; $("tlWd").classList.toggle("sun", sun);
+    $("tlDay").textContent = d; $("tlDay").classList.toggle("sun", sun || hol.length > 0);
+    $("tlWd").textContent = (off === 0 ? "" : off === 1 ? "NGÀY MAI · " : off === -1 ? "HÔM QUA · " : "") + THU_UP[n.getDay()];
+    $("tlWd").classList.toggle("sun", sun);
     $("tlLMonth").textContent = "Tháng " + LV.THANG_AM[L.month] + (L.leap ? " nhuận" : "");
     $("tlLDay").textContent = L.day;
     $("tlCanChi").innerHTML = "Năm <b>" + Lunar.canChiYear(L.year) + "</b><br>Tháng <b>" + Lunar.canChiMonth(L.month, L.year) + "</b><br>Ngày <b>" + Lunar.canChiDay(L.jd) + "</b>";
     var hd = Lunar.danhGia(d, m, y, null).hoangDao;
     $("tlTiet").innerHTML = "Tiết<br><b>" + Lunar.tietKhi(L.jd) + "</b><br>" + (hd ? '<span class="hd">Hoàng đạo</span>' : '<span class="hk">Hắc đạo</span>');
-    $("tlQuote").textContent = "“" + quote().replace(/^["“]|["”]$/g, "") + "”";
+    var q = $("tlQuote");
+    if (hol.length) { q.classList.add("hol"); q.textContent = hol.join(" · "); }
+    else {
+      q.classList.remove("hol");
+      var text = off === 0 ? quote() : QUOTES[((y * 372 + m * 31 + d) % QUOTES.length + QUOTES.length) % QUOTES.length];
+      q.textContent = "“" + text.replace(/^["“]|["”]$/g, "") + "”";
+    }
   }
+  /* lật tờ lịch: dir = +1 ngày sau (vuốt trái), -1 ngày trước (vuốt phải) */
+  function flip(dir) {
+    var sheet = $("tlSheet"), ghost = sheet.cloneNode(true);
+    ghost.removeAttribute("id"); ghost.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); });
+    ghost.className = "tl-sheet tl-ghost " + (dir > 0 ? "tear-next" : "tear-prev");
+    ghost.setAttribute("aria-hidden", "true");
+    sheet.parentNode.insertBefore(ghost, sheet.nextSibling);
+    off += dir; lastDay = ""; renderB();
+    sheet.classList.remove("enter-next", "enter-prev"); void sheet.offsetWidth; sheet.classList.add(dir > 0 ? "enter-next" : "enter-prev");
+    setTimeout(function () { ghost.remove(); }, 520);
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    if (LV.fx && LV.fx.flip) LV.fx.flip(dir, $("tlDay"));
+    if (!cfg.flipTip) { cfg.flipTip = true; save(); $("tlHint").hidden = true; }
+  }
+  function goToday() { if (off === 0) return; var dir = off > 0 ? -1 : 1; off = dir > 0 ? -1 : 1; flip(dir); }
+  $("tlToday").onclick = function (e) { e.stopPropagation(); goToday(); };
+  (function () { // nhận vuốt ngang trên tờ lịch (không đụng tới nhấn giữ để kéo)
+    var card = document.querySelector(".tolich"), sx = null, sy = 0, st = 0;
+    function s(x, y) { sx = x; sy = y; st = Date.now(); }
+    function e(x, y) {
+      if (sx === null) return; var dx = x - sx, dy = y - sy, dt = Date.now() - st; sx = null;
+      if (document.body.classList.contains("dragging") || dt > 700) return;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) flip(dx < 0 ? 1 : -1);
+    }
+    card.addEventListener("touchstart", function (ev) { if (ev.touches.length === 1) s(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
+    card.addEventListener("touchend", function (ev) { var t0 = ev.changedTouches[0]; if (t0) e(t0.clientX, t0.clientY); });
+    card.addEventListener("mousedown", function (ev) { s(ev.clientX, ev.clientY); });
+    document.addEventListener("mouseup", function (ev) { e(ev.clientX, ev.clientY); });
+  })();
+  LV.flipDay = flip; LV.dayOffset = function () { return off; };
   setInterval(renderB, 1000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) { lastDay = ""; renderB(); } });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { off = 0; lastDay = ""; renderB(); } });
 
   /* ---------- nhấn giữ & kéo để sắp xếp ---------- */
   var HOLD = 420, drag = null, holdT = 0, startX = 0, startY = 0, cand = null, justDragged = 0, scrollRaf = 0, lastY = 0;
@@ -88,6 +128,7 @@
     el.classList.remove("pressing", "settle"); el.classList.add("lifted");
     document.body.classList.add("dragging");
     try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    if (LV.fx) LV.fx.lift(el);
     lastY = clientY; autoScroll();
   }
   function move(clientY) {
@@ -112,6 +153,7 @@
     cfg.order[cfg.mode] = [].map.call(list.children, function (x) { return x.getAttribute("data-k"); });
     if (!cfg.tip) { cfg.tip = true; $("dragTip").hidden = true; }
     save(); justDragged = Date.now();
+    setTimeout(function () { if (LV.fx) LV.fx.drop(el); }, 200);
   }
   function autoScroll() { // gần mép màn hình thì tự cuộn
     if (!drag) return;
@@ -146,6 +188,7 @@
 
   /* ---------- mẹo lần đầu ---------- */
   $("dragTip").hidden = cfg.tip;
+  $("tlHint").hidden = !!cfg.flipTip;
   $("dragTipOk").onclick = function () { cfg.tip = true; save(); $("dragTip").hidden = true; };
 
   LV.homeCfg = function () { return JSON.parse(JSON.stringify(cfg)); };

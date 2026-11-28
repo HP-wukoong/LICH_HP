@@ -33,6 +33,11 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIF = 104;
     private final Handler main = new Handler(Looper.getMainLooper());
     private WebView web;
+    private volatile boolean updating = false;
+
+    private void updState(String state, String msg) {
+        js("window.onUpdateState && window.onUpdateState(" + JSONObject.quote(state) + "," + JSONObject.quote(msg == null ? "" : msg) + ")");
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -220,8 +225,52 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void checkUpdate(final boolean force) {
             new Thread(() -> js("window.onUpdate && window.onUpdate(" + JSONObject.quote(UpdateChecker.check(MainActivity.this, force)) + ")")).start();
         }
+        /** Tải bản mới + kiểm tra + cài. Tiến độ/trạng thái báo qua window.onUpdateProgress(p) và window.onUpdateState(state, msg). */
+        @JavascriptInterface public void startUpdate(final String url) {
+            if (updating) {
+                return;
+            }
+            updating = true;
+            new Thread(() -> {
+                try {
+                    String err = Updater.download(MainActivity.this, url, p -> js("window.onUpdateProgress && window.onUpdateProgress(" + p + ")"));
+                    if (err != null) {
+                        updState("error", err);
+                    } else if (!Updater.canInstall(MainActivity.this)) {
+                        updState("need_permission", "Cho phép Lịch Việt cài ứng dụng, rồi quay lại bấm Cài đặt");
+                    } else {
+                        String e2 = Updater.install(MainActivity.this);
+                        updState(e2 == null ? "installing" : "error", e2 == null ? "Xác nhận cài đặt trong hộp thoại của Android" : e2);
+                    }
+                } finally {
+                    updating = false;
+                }
+            }, "update").start();
+        }
+        @JavascriptInterface public boolean canInstall() { return Updater.canInstall(MainActivity.this); }
+        @JavascriptInterface public boolean hasDownloadedUpdate() { return Updater.apkFile(MainActivity.this).exists(); }
+        @JavascriptInterface public void installUpdate() {
+            new Thread(() -> {
+                String e = Updater.install(MainActivity.this);
+                updState(e == null ? "installing" : "error", e == null ? "Xác nhận cài đặt trong hộp thoại của Android" : e);
+            }, "install").start();
+        }
+        @JavascriptInterface public void openInstallSettings() {
+            main.post(() -> {
+                try {
+                    startActivity(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) {
+                    CrashLog.note("unknown sources: " + e);
+                }
+            });
+        }
+        @JavascriptInterface public String takeInstallError() {
+            String s = Weather.prefs(MainActivity.this).getString("install_err", "");
+            Weather.prefs(MainActivity.this).edit().remove("install_err").apply();
+            return s;
+        }
         @JavascriptInterface public void openUrl(final String url) {
-            if (!UpdateChecker.safeUrl(url)) {
+            if (!UpdateRules.safeUrl(url)) {
                 return;
             }
             main.post(() -> {

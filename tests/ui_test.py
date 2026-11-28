@@ -62,10 +62,13 @@ with sync_playwright() as p:
             ctx.close()
 
     # ---- luồng chức năng ----
-    ctx, pg, tag = page(extra={"update": {"ok": True, "has": True, "current": "3.3.0", "version": "3.4.0", "url": "https://github.com/HP-wukoong/LICH_HP/releases/download/v3.4.0/a.apk"}})
+    ctx, pg, tag = page(extra={"update": {"ok": True, "has": True, "current": "3.5.0", "version": "3.6.0", "url": "https://github.com/HP-wukoong/LICH_HP/releases/download/v3.4.0/a.apk"}})
     pg.wait_for_timeout(2800)
     expect(pg.is_visible("#updBanner"), "Banner cập nhật không hiện")
-    pg.click("#updGo"); expect(any(x.startswith("open:https://github.com/HP-wukoong") for x in pg.evaluate("__log")), "Nút tải bản mới không mở link")
+    pg.click("#updGo"); pg.wait_for_timeout(300)
+    expect(pg.is_visible("#updSheet"), "Nút Cập nhật không mở bảng cập nhật")
+    pg.click("#updBrowser"); expect(any(x.startswith("open:https://github.com/HP-wukoong") for x in pg.evaluate("__log")), "Nút tải bằng trình duyệt không mở link")
+    pg.click("#updClose"); pg.wait_for_timeout(300)
     expect(pg.is_visible("#tet"), "Không hiện đếm ngược Tết")
     pg.click("#tet"); pg.wait_for_timeout(300)
     expect(pg.evaluate("document.querySelector('.tab.active').id") == "tab-cal", "Bấm Tết không mở lịch")
@@ -181,6 +184,80 @@ with sync_playwright() as p:
     # cấu hình hỏng không làm sập
     pg.evaluate("sessionStorage.setItem('mockHome', '{\"mode\":\"X\",\"order\":{\"A\":[\"zzz\",\"wx\",\"wx\"]}}')"); pg.reload(); pg.wait_for_timeout(700)
     expect(sorted(order()) == sorted(["date", "tet", "wx", "hint", "hours", "age", "info"]) and pg.is_visible(".dateA"), "Cấu hình hỏng làm lỗi trang chủ")
+    ctx.close()
+
+    # ---- tờ lịch: vuốt lật ngày ----
+    ctx, pg, tag = page(extra={"home": json.dumps({"mode": "B", "tip": True})})
+    today = datetime.date.today()
+    def swipe(dx):
+        bb = pg.locator(".tolich").bounding_box(); x, y = bb["x"] + bb["width"] / 2, bb["y"] + 200
+        pg.mouse.move(x, y); pg.mouse.down()
+        for i in range(1, 7): pg.mouse.move(x + dx * i / 6, y + 4); pg.wait_for_timeout(12)
+        pg.mouse.up(); pg.wait_for_timeout(600)
+    expect(pg.is_visible("#tlHint"), "Lần đầu không có gợi ý vuốt")
+    swipe(-160)
+    expect(pg.inner_text("#tlDay") == str((today + datetime.timedelta(days=1)).day), "Vuốt trái không sang ngày mai: " + pg.inner_text("#tlDay"))
+    expect("NGÀY MAI" in pg.inner_text("#tlWd") and pg.is_visible("#tlToday"), "Không hiện 'Ngày mai'/'Về hôm nay'")
+    expect(not pg.is_visible("#tlHint"), "Gợi ý vuốt không ẩn sau lần lật đầu")
+    swipe(-160); swipe(-160)
+    expect(pg.inner_text("#tlDay") == str((today + datetime.timedelta(days=3)).day), "Vuốt 3 lần không tới +3 ngày")
+    swipe(160)
+    expect(pg.inner_text("#tlDay") == str((today + datetime.timedelta(days=2)).day), "Vuốt phải không lùi ngày")
+    pg.screenshot(path=f"{OUT}/flow_flip.png")
+    pg.click("#tlToday"); pg.wait_for_timeout(600)
+    expect(pg.inner_text("#tlDay") == str(today.day) and not pg.is_visible("#tlToday"), "Nút 'Về hôm nay' không đúng")
+    swipe(140); swipe(140)
+    expect(pg.inner_text("#tlDay") == str((today - datetime.timedelta(days=2)).day), "Lùi 2 ngày sai")
+    swipe(40)   # vuốt quá ngắn: không lật
+    expect(pg.inner_text("#tlDay") == str((today - datetime.timedelta(days=2)).day), "Vuốt ngắn cũng lật")
+    expect(pg.evaluate("document.querySelectorAll('.tl-ghost').length") == 0, "Còn sót lớp tờ lịch cũ sau hiệu ứng")
+    # cảm ứng thật
+    cdp = ctx.new_cdp_session(pg); pg.click("#tlToday"); pg.wait_for_timeout(600)
+    bb = pg.locator(".tolich").bounding_box(); x, y = bb["x"] + bb["width"] / 2, bb["y"] + 220
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    for i in range(1, 8): cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x - 20 * i, "y": y + 2}]}); pg.wait_for_timeout(12)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); pg.wait_for_timeout(600)
+    expect(pg.inner_text("#tlDay") == str((today + datetime.timedelta(days=1)).day), "Vuốt cảm ứng không lật ngày")
+    order0 = pg.evaluate("[...document.querySelectorAll('#homeList > .hitem')].map(e=>e.dataset.k)")
+    expect(order0[0] == "date", "Vuốt lịch làm xáo thứ tự trang chủ")
+    ctx.close()
+
+    # ---- cập nhật trong app ----
+    upd = {"ok": True, "has": True, "current": "3.5.0", "version": "3.6.0", "notes": "- Sửa lỗi\n- Thêm tính năng", "url": "https://github.com/HP-wukoong/LICH_HP/releases/download/v3.6.0/LichViet-3.6.0.apk"}
+    ctx, pg, tag = page(extra={"update": upd, "canInstall": False})
+    pg.wait_for_timeout(2800)
+    pg.click("#updGo"); pg.wait_for_timeout(400)
+    expect(pg.is_visible("#updSheet") and "3.6.0" in pg.inner_text("#updVer"), "Không mở bảng cập nhật")
+    pg.click("#updGoBtn"); pg.wait_for_timeout(900)
+    log = pg.evaluate("__log")
+    expect(any(x.startswith("startUpdate:https://github.com/HP-wukoong") for x in log), "Không bắt đầu tải bản cập nhật")
+    expect("Cho phép" in pg.inner_text("#updGoBtn"), "Không yêu cầu quyền cài khi chưa được phép: " + pg.inner_text("#updGoBtn"))
+    pg.screenshot(path=f"{OUT}/flow_update.png")
+    pg.click("#updGoBtn"); pg.wait_for_timeout(200)       # mở cài đặt quyền (mock cấp quyền)
+    expect("openInstallSettings" in pg.evaluate("__log"), "Không mở trang cấp quyền cài")
+    pg.evaluate("window.onPermChanged()"); pg.wait_for_timeout(200)   # quay lại app
+    expect("install" in pg.evaluate("__log"), "Quay lại app không tự cài")
+    pg.go_back(); pg.wait_for_timeout(300)
+    expect(not pg.is_visible("#updSheet"), "Back không đóng bảng cập nhật")
+    # chưa có bản phát hành
+    pg.evaluate("window.onUpdate(JSON.stringify({ok:true,none:true,has:false,current:'3.5.0'}))")
+    pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
+    expect("Chưa có bản phát hành" in pg.inner_text("#updInfo"), "Không báo 'chưa có bản phát hành': " + pg.inner_text("#updInfo"))
+    pg.evaluate("window.onUpdate(JSON.stringify({ok:false,has:false,current:'3.5.0',error:'Không có kết nối mạng'}))")
+    expect("Không có kết nối mạng" in pg.inner_text("#updInfo"), "Không hiện lỗi mạng")
+    # anime bật/tắt + hiệu ứng không gây lỗi
+    expect(pg.evaluate("document.body.classList.contains('anime') && !!window.SakugaFX"), "Chưa bật kiểu anime / chưa nạp Sakuga")
+    pg.click("#updCheck"); pg.wait_for_timeout(300)
+    expect(pg.is_visible("#updSheet"), "Kiểm tra thấy bản mới mà không mở bảng cập nhật")
+    pg.click("#updClose"); pg.wait_for_timeout(300)
+    for sel in ('#zoom .chp[data-v="100"]', "#nTest", "#btnLayout"):
+        if sel == "#btnLayout": pg.click('nav.bottom button[data-tab="tab-today"]'); pg.wait_for_timeout(300)
+        pg.click(sel); pg.wait_for_timeout(150)
+    pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
+    pg.click("#animeOn"); pg.wait_for_timeout(100)
+    expect(not pg.evaluate("document.body.classList.contains('anime')"), "Tắt hiệu ứng anime không có tác dụng")
+    pg.click("#animeOn")
+    pg.screenshot(path=f"{OUT}/flow_anime_settings.png", full_page=True)
     ctx.close()
 
     # chế độ tiết kiệm pin

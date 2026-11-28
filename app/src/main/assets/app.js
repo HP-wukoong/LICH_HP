@@ -410,6 +410,7 @@
   LV.curTab = function () { return curTab; };
   LV.gotoDate = function (d, m, y) { viewY = y; viewM = m; selD = [d, m, y]; openTab("tab-cal"); renderCal(); };
   LV.refreshWeather = refresh;
+  LV.holidays = holidays;
 
   tick(); setInterval(tick, 1000);
   showTab("tab-today");

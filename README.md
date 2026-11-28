@@ -47,6 +47,8 @@ Vào **Settings › Secrets and variables › Actions › New repository secret*
 | `KEY_ALIAS` | `lichviet` |
 | `KEY_PASSWORD` | mật khẩu khóa |
 
+File APK đính kèm Release phải tên `LichViet-<phiên bản>.apk` (workflow tự đặt đúng) – app dựa vào tên này khi API GitHub bị giới hạn.
+
 Luôn dùng **đúng một** khóa ký; mất khóa thì người dùng phải gỡ app để cài bản mới. **Không** đưa file `.jks` vào repo (repo công khai).
 
 ## Build trên máy
@@ -54,6 +56,9 @@ Luôn dùng **đúng một** khóa ký; mất khóa thì người dùng phải g
 - Dòng lệnh: `gradle :app:assembleRelease` (JDK 17, Android SDK 35).
 - Kiểm thử: `tests/run-tests.sh` (node + JDK) và `python3 tests/ui_test.py` (Playwright + Chrome).
 
+## Mã nguồn bên thứ ba
+- [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx) © Justin Finkelman – giấy phép MIT (`app/src/main/assets/vendor/sakuga/LICENSE.txt`): hiệu ứng nút kiểu anime.
+
 ## Quyền ứng dụng
-Internet (thời tiết, kiểm tra cập nhật) · Vị trí khi dùng app (có thể thay bằng vị trí cố định) · Đọc lịch máy (hiện sự kiện) · Thông báo (nhắc việc, cảnh báo thời tiết) · Chạy sau khởi động (hẹn lại nhắc việc/widget).
+Internet (thời tiết, kiểm tra cập nhật) · Vị trí khi dùng app (có thể thay bằng vị trí cố định) · Đọc lịch máy (hiện sự kiện) · Thông báo (nhắc việc, cảnh báo thời tiết) · Chạy sau khởi động (hẹn lại nhắc việc/widget) · Cài gói ứng dụng (tự cập nhật – Android luôn hỏi xác nhận) · Rung (phản hồi khi kéo thả).
 Ứng dụng không thu thập dữ liệu; chỉ gửi tọa độ tới Open-Meteo/OpenStreetMap để lấy thời tiết và tên địa điểm.

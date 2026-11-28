@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 3.5.0
+- **Tờ lịch xé: vuốt để lật ngày** – vuốt trái sang ngày sau, vuốt phải về ngày trước, có hiệu ứng xé tờ lịch. Hiện "Ngày mai/Hôm qua", ngày lễ của ngày đang xem; nút "Về hôm nay" trên gáy lịch. Mở lại app tự về hôm nay.
+- **Cập nhật ngay trong app**: tải bản mới, kiểm tra đúng app – mới hơn – cùng chữ ký, rồi nhờ Android cài đè (giữ dữ liệu). Lần đầu Android sẽ hỏi quyền "Cài ứng dụng không rõ nguồn" cho Lịch Việt.
+- **Sửa kiểm tra cập nhật**: trước đây repo chưa có bản phát hành (GitHub trả 404) bị báo nhầm là "không có mạng". Nay phân biệt rõ: không có mạng / chưa có bản phát hành / GitHub lỗi; tự dùng đường dự phòng khi API GitHub giới hạn lượt gọi (hay gặp với mạng di động dùng chung IP).
+- **Nút & hiệu ứng anime** (Sakuga VFX, MIT): nút viền mực, bóng lệch, nhấn nén – thả bật nảy; hiệu ứng nổ, mây, chém, chữ ドン!/シュッ… theo từng loại nút; thanh tiến trình mây giông khi tải bản cập nhật. Bật/tắt ở Cài đặt › Trang chủ; tự tắt khi máy tiết kiệm pin.
+
 ## 3.4.0
 - **Hai kiểu trang chủ**: *Kính lỏng* (A) và *Tờ lịch xé* (B: giấy kem, gáy đỏ, số ngày lớn, can chi, tiết khí, hoàng đạo/hắc đạo, châm ngôn mỗi ngày). Nút ⇆ trên trang chủ để hoán đổi; cũng chọn được trong Cài đặt › Trang chủ.
 - **Tự sắp xếp trang chủ**: nhấn giữ một mục ~0,4 giây rồi kéo tới chỗ muốn đặt (có rung nhẹ, tự cuộn khi kéo gần mép). Mỗi kiểu nhớ thứ tự riêng; có nút "Đặt lại thứ tự mặc định". Bố cục được đưa vào sao lưu/khôi phục.

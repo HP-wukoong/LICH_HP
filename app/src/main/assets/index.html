@@ -47,7 +47,8 @@
           <div class="tile t2"><div class="l">Âm lịch</div><div class="big" id="lunarBig">--</div><div class="l" id="lunarYear"></div></div>
         </div>
         <div class="tolich dateB">
-          <div class="tl-band"><span id="tlMonth"></span><span id="tlClock"></span></div>
+          <div class="tl-band"><span id="tlMonth"></span><span id="tlClock"></span><button class="tl-today" id="tlToday" hidden>Về hôm nay</button></div>
+          <div class="tl-sheet" id="tlSheet">
           <div class="tl-rings" aria-hidden="true"><i></i><i></i></div>
           <div class="tl-day" id="tlDay">--</div>
           <div class="tl-wd" id="tlWd"></div>
@@ -57,6 +58,8 @@
             <div class="tl-right" id="tlTiet"></div>
           </div>
           <div class="tl-quote" id="tlQuote"></div>
+          </div>
+          <div class="tl-hint" id="tlHint">‹ vuốt để lật ngày ›</div>
         </div>
       </div>
       <div class="hitem" data-k="tet"><button class="tet" id="tet" hidden></button></div>
@@ -164,6 +167,7 @@
       <div class="chips" id="homeMode"><button class="chp" data-v="A">Kính lỏng</button><button class="chp" data-v="B">Tờ lịch xé</button></div>
       <div class="muted" style="margin:8px 0">Nhấn giữ một mục ở trang chủ rồi kéo để sắp xếp. Mỗi kiểu nhớ thứ tự riêng.</div>
       <button class="small" id="homeReset">Đặt lại thứ tự mặc định</button>
+      <div class="tg" style="margin-top:6px">Nút &amp; hiệu ứng anime <input type="checkbox" id="animeOn" aria-label="Nút và hiệu ứng anime"></div>
     </div>
     <div class="card">
       <div class="sec">CỠ CHỮ TRONG APP</div>
@@ -184,6 +188,7 @@
     <div class="card">
       <div class="sec">CẬP NHẬT ỨNG DỤNG</div>
       <div class="secrow"><div class="muted" id="updInfo">Phiên bản …</div><button class="small" id="updCheck">Kiểm tra</button></div>
+      <button class="small primary" id="updOpen" hidden>Xem &amp; cập nhật</button>
     </div>
     <div class="card">
       <div class="sec">BÁO LỖI</div>
@@ -191,7 +196,7 @@
       <div class="row2" style="margin-top:10px"><button class="small" id="logView">Xem</button><button class="small" id="logSend">Gửi đi</button><button class="small" id="logClear">Xóa</button></div>
       <pre class="log" id="logText" hidden></pre>
     </div>
-    <div class="note">Giao diện sáng/tối tự theo cài đặt của máy.<br>Lịch Việt <span id="verNote">3.3</span> · Liquid Glass · Âm lịch theo thuật toán thiên văn, múi giờ GMT+7<br>Mã nguồn: github.com/HP-wukoong/LICH_HP</div>
+    <div class="note">Giao diện sáng/tối tự theo cài đặt của máy.<br>Lịch Việt <span id="verNote">3.3</span> · Liquid Glass · Âm lịch theo thuật toán thiên văn, múi giờ GMT+7<br>Mã nguồn: github.com/HP-wukoong/LICH_HP<br>Hiệu ứng nút: Sakuga VFX © Justin Finkelman (giấy phép MIT)</div>
   </section>
 </main>
 
@@ -205,6 +210,21 @@
     <div class="card"><div class="sec" id="ageUpTitle">14 NGÀY TỚI</div><div id="ageUp"></div></div>
     <div class="note">Theo lịch vạn niên truyền thống: ngày hoàng đạo – hắc đạo, 12 trực, xung – hợp tuổi.<br>Mang tính tham khảo văn hóa dân gian.</div>
   </main>
+</div>
+
+<!-- BẢNG CẬP NHẬT ỨNG DỤNG -->
+<div class="sheet" id="updSheet" hidden>
+  <div class="sheetbox">
+    <div class="sh"><button id="updClose" aria-label="Đóng">‹</button><b id="updTitle">Cập nhật Lịch Việt</b></div>
+    <div class="muted" id="updVer"></div>
+    <pre class="updnotes" id="updNotes"></pre>
+    <div class="updprog" id="updProgWrap" hidden><sakuga-progress id="updProg" label="Đang tải bản cập nhật" done-label="Đã tải xong ✓"></sakuga-progress></div>
+    <div class="updstate" id="updState"></div>
+    <div class="row2" style="margin-top:12px">
+      <button class="small" id="updBrowser">Tải bằng trình duyệt</button>
+      <sakuga-button id="updGoBtn">Cập nhật ngay</sakuga-button>
+    </div>
+  </div>
 </div>
 
 <!-- BẢNG THÊM / SỬA NHẮC VIỆC -->
@@ -231,11 +251,15 @@
   <button data-tab="tab-set"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>Cài đặt</button>
 </nav>
 <div id="toast"></div>
+<script src="vendor/sakuga/core.js"></script>
+<script src="vendor/sakuga/button.js"></script>
+<script src="vendor/sakuga/progress.js"></script>
 <script src="icons.js"></script>
 <script src="wx.js"></script>
 <script src="lunar.js"></script>
 <script src="app.js"></script>
 <script src="features.js"></script>
 <script src="home.js"></script>
+<script src="anime.js"></script>
 </body>
 </html>

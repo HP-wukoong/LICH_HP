@@ -10,7 +10,7 @@
     isDark: function () { return !!M.dark; },
     getInsets: function () { return JSON.stringify({ top: 38.5, bottom: 16 }); },
     isPowerSave: function () { return !!M.lite; },
-    getVersion: function () { return "3.4.0"; },
+    getVersion: function () { return "3.5.0"; },
     getCachedWeather: function () { return M.payload || ""; },
     requestWeather: function () { L("req"); setTimeout(function () { window.onNativeWeather(M.payload || "", M.payload ? null : "Chưa có vị trí"); }, 200); },
     getModel: function () { return store.model; }, setModel: function (m) { store.model = m; },
@@ -39,6 +39,12 @@
     deviceInfo: function () { return "Lịch Việt 3.4.0 · test"; },
     getHomeCfg: function () { return sessionStorage.getItem("mockHome") || M.home || ""; },
     setHomeCfg: function (s) { sessionStorage.setItem("mockHome", s); L("home"); },
-    getQuote: function () { return "Có công mài sắt, có ngày nên kim."; }
+    getQuote: function () { return "Có công mài sắt, có ngày nên kim."; },
+    startUpdate: function (u) { L("startUpdate:" + u); var p = 0; var iv = setInterval(function () { p += 25; window.onUpdateProgress(p);
+      if (p >= 100) { clearInterval(iv); window.__dl = true; if (M.canInstall) window.onUpdateState("installing", "Xác nhận cài đặt"); else window.onUpdateState("need_permission", "Cho phép Lịch Việt cài ứng dụng"); } }, 60); },
+    canInstall: function () { return !!M.canInstall; }, hasDownloadedUpdate: function () { return !!window.__dl; },
+    installUpdate: function () { L("install"); setTimeout(function () { window.onUpdateState("installing", "Xác nhận cài đặt"); }, 30); },
+    openInstallSettings: function () { L("openInstallSettings"); M.canInstall = true; },
+    takeInstallError: function () { return ""; }
   };
 })();

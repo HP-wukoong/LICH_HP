@@ -19,25 +19,79 @@
   }
 
   /* ---------------- Cập nhật ứng dụng ---------------- */
-  var lastUpd = null;
+  var lastUpd = null, updForced = false, updStateNow = "idle";
+  var RELEASES = "https://github.com/HP-wukoong/LICH_HP/releases/latest";
   window.onUpdate = function (s) {
     var u = json(s, null); lastUpd = u;
     var info = $("updInfo"), ban = $("updBanner");
     if (!u) return;
     if (u.has) {
       ban.hidden = false;
-      ban.innerHTML = "<span>Có bản mới <b>" + esc(u.version) + "</b></span><button id=\"updGo\">Tải về</button>";
-      $("updGo").onclick = function () { call("openUrl", null, u.url); };
+      ban.innerHTML = "<span>Có bản mới <b>" + esc(u.version) + "</b></span><button id=\"updGo\">Cập nhật</button>";
+      $("updGo").onclick = function () { openUpd(); };
     } else ban.hidden = true;
+    $("updOpen").hidden = !u.has;
     if (info) info.innerHTML = "Đang dùng <b>" + esc(u.current || "") + "</b>" +
-      (u.error ? " · " + esc(u.error) : u.has ? " · có bản <b>" + esc(u.version) + "</b>" : " · đã là bản mới nhất");
-    if (updForced) { updForced = false; toast(u.error ? u.error : u.has ? "Có bản mới " + u.version : "Bạn đang dùng bản mới nhất"); }
+      (u.error ? '<br><span style="color:var(--bad)">' + esc(u.error) + "</span>"
+        : u.none ? "<br>Chưa có bản phát hành nào trên GitHub"
+        : u.has ? " · có bản <b>" + esc(u.version) + "</b>" : " · đã là bản mới nhất");
+    if (updForced) {
+      updForced = false;
+      toast(u.error ? u.error : u.none ? "Chưa có bản phát hành nào trên GitHub" : u.has ? "Có bản mới " + u.version : "Bạn đang dùng bản mới nhất");
+      if (u.has) openUpd();
+    }
   };
-  var updForced = false;
   $("updCheck").onclick = function () {
     if (!NB) return toast("Chỉ kiểm tra được trong app");
     updForced = true; $("updInfo").textContent = "Đang kiểm tra…"; call("checkUpdate", null, true);
   };
+  $("updOpen").onclick = function () { openUpd(); };
+  function setUpdState(st, msg) {
+    updStateNow = st;
+    var el = $("updState"), btn = $("updGoBtn");
+    el.className = "updstate" + (st === "error" ? " err" : "");
+    el.textContent = msg || "";
+    btn.textContent = st === "need_permission" ? (call("canInstall", false) ? "Cài đặt" : "Cho phép cài đặt")
+      : st === "error" ? "Thử lại" : st === "installing" ? "Mở lại trình cài" : st === "downloading" ? "Đang tải…" : "Cập nhật ngay";
+    btn.disabled = st === "downloading";
+  }
+  function openUpd() {
+    var u = lastUpd; if (!u || !u.has) return;
+    $("updVer").innerHTML = "Bản mới <b>" + esc(u.version) + "</b> · đang dùng " + esc(u.current);
+    $("updNotes").textContent = u.notes || "";
+    $("updNotes").hidden = !u.notes;
+    if (updStateNow === "idle" || updStateNow === "error") setUpdState("idle", "App tải bản mới về, kiểm tra chữ ký rồi nhờ Android cài đè – dữ liệu được giữ nguyên.");
+    $("updSheet").hidden = false;
+    history.pushState({ sheet: 1, tab: LV.curTab() }, "");
+  }
+  $("updClose").onclick = function () { if (history.state && history.state.sheet) history.back(); else $("updSheet").hidden = true; };
+  $("updSheet").onclick = function (e) { if (e.target === this) $("updClose").onclick(); };
+  $("updBrowser").onclick = function () { call("openUrl", null, (lastUpd && lastUpd.url) || RELEASES); };
+  $("updGoBtn").addEventListener("click", function () {
+    var u = lastUpd; if (!u || !NB) return;
+    if (updStateNow === "need_permission") {
+      if (call("canInstall", false)) { setUpdState("installing", "Đang mở trình cài đặt…"); call("installUpdate"); }
+      else call("openInstallSettings");
+      return;
+    }
+    if (updStateNow === "installing" && call("hasDownloadedUpdate", false)) { call("installUpdate"); return; }
+    $("updProgWrap").hidden = false; try { $("updProg").reset(); } catch (e) {}
+    setUpdState("downloading", "Đang tải bản " + u.version + "…");
+    call("startUpdate", null, u.url);
+  });
+  window.onUpdateProgress = function (p) { try { if (p >= 0) $("updProg").set(p / 100); } catch (e) {} };
+  window.onUpdateState = function (st, msg) {
+    if (st === "error") { try { $("updProg").reset(); } catch (e) {} $("updProgWrap").hidden = true; }
+    if (st !== "error") { try { $("updProg").set(1); } catch (e) {} }
+    setUpdState(st, msg);
+    if (st === "installing") { try { $("updGoBtn").done(); } catch (e) {} }
+  };
+  function updResume() {
+    var e = call("takeInstallError", ""); if (e) { setUpdState("error", e); toast(e); }
+    if (!$("updSheet").hidden && updStateNow === "need_permission" && call("canInstall", false)) {
+      setUpdState("installing", "Đang mở trình cài đặt…"); call("installUpdate");
+    }
+  }
 
   /* ---------------- Nhắc việc âm lịch ---------------- */
   var rems = [];
@@ -103,7 +157,7 @@
     history.pushState({ sheet: 1, tab: LV.curTab() }, "");
     setTimeout(function () { if (i < 0) $("remText").focus(); }, 300);
   }
-  LV.closeSheet = function () { $("remSheet").hidden = true; };
+  LV.closeSheet = function () { $("remSheet").hidden = true; $("updSheet").hidden = true; };
   function closeSheet() { if (history.state && history.state.sheet) history.back(); else LV.closeSheet(); }
   $("remAdd").onclick = function () { openSheet(-1); };
   $("remClose").onclick = closeSheet;
@@ -197,7 +251,7 @@
   });
   $("nHour").onclick = function (e) { var b = e.target.closest(".chp"); if (b) setNotif({ hour: +b.getAttribute("data-v") }); };
   $("nTest").onclick = function () { if (!call("hasNotifPermission", false)) { call("requestNotifPermission"); return; } call("testNotif"); toast("Đã gửi thông báo thử"); };
-  window.onPermChanged = function () { if (LV.curTab() === "tab-set") { renderNotif(); renderLoc(); } renderRems(); };
+  window.onPermChanged = function () { if (LV.curTab() === "tab-set") { renderNotif(); renderLoc(); } renderRems(); updResume(); };
 
   /* ---------------- Cài đặt: cỡ chữ ---------------- */
   function renderZoom() {

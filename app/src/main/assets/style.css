@@ -288,3 +288,47 @@ body.dark .tl-right .hd{color:#86DDB6}
 .tl-quote{background:#FBF1E4;padding:12px 18px;font-size:13px;line-height:1.5;text-align:center;font-style:italic;color:#6B4A36}
 body.dark .tl-quote{background:#2D221D;color:#D9C2B0}
 .tl-quote:empty{display:none}
+
+/* ===== 3.5: lật tờ lịch ===== */
+.tolich{position:relative}
+.tl-sheet{position:relative;background:inherit;transform-origin:50% 0}
+.tl-ghost{position:absolute;left:0;right:0;top:0;pointer-events:none;z-index:2;background:#FFFBF5;box-shadow:0 10px 30px -10px rgba(120,60,20,.4)}
+body.dark .tl-ghost{background:#241B17}
+.tear-next{transform-origin:100% 0;animation:tearNext .5s cubic-bezier(.4,.1,.6,1) forwards}
+.tear-prev{transform-origin:0 0;animation:tearPrev .5s cubic-bezier(.4,.1,.6,1) forwards}
+@keyframes tearNext{0%{transform:none;opacity:1}25%{transform:rotate(-3deg) translateY(4px)}100%{transform:translate(-110%,-40px) rotate(-16deg);opacity:0}}
+@keyframes tearPrev{0%{transform:none;opacity:1}100%{transform:translate(110%,30px) rotate(12deg);opacity:0}}
+.enter-next{animation:enterNext .45s var(--ease) backwards}.enter-prev{animation:enterPrev .5s var(--ease) backwards}
+@keyframes enterNext{from{transform:scale(.96);opacity:.4}}
+@keyframes enterPrev{from{transform:translateY(-36px) rotate(-2deg);opacity:0}}
+.tl-band{position:relative}
+.tl-today{border:0;border-radius:12px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;background:#FFF4E6;color:#A82A20}
+.tl-hint{text-align:center;font-size:11px;color:#A08670;padding:0 0 10px;background:#FBF1E4}
+body.dark .tl-hint{background:#2D221D;color:#9C8574}
+.tl-quote.hol{font-style:normal;font-weight:700;color:#C8372B}body.dark .tl-quote.hol{color:#FF8E7E}
+/* ===== bảng cập nhật ===== */
+.updnotes{white-space:pre-wrap;font:inherit;font-size:12.5px;line-height:1.5;max-height:180px;overflow:auto;background:var(--g-fill2);border:1px solid var(--g-brd);border-radius:14px;padding:10px;margin:10px 0}
+.updprog{display:flex;justify-content:center;padding-top:60px;--sk-progress-width:280px}
+.updstate{font-size:13px;color:var(--tx2);margin-top:8px;min-height:18px}.updstate.err{color:var(--bad);font-weight:600}
+#updGoBtn{flex:1}#updGoBtn::part(button){width:100%}
+
+/* ===== 3.5: nút kiểu anime (viền mực + bóng lệch, theo Sakuga VFX) ===== */
+body{--sk-card:#fff;--sk-ink:#1d1a4a;--sk-dim:#8580b0;--sk-soft:#b8b3ff;--sk-pri:#8f8df7;--sk-acc:#ff5fa8;--sk-track:#c9cbe0;--sk-on-pri:#fff;
+  --ink:#1d1a4a;--inkSoft:#b8b3ff;--inkPri:#8f8df7}
+body.dark{--sk-card:#262a44;--sk-ink:#e9e6ff;--sk-dim:#a7a3cf;--sk-soft:#4a4590;--sk-pri:#7a77e8;--sk-track:#3a3e5c;--ink:#e9e6ff;--inkSoft:rgba(0,0,0,.55);--inkPri:#7a77e8}
+body.home-b{--sk-ink:#3A1A12;--sk-soft:#E8B9A6;--sk-pri:#E0604F;--sk-acc:#C8372B;--sk-card:#FFFBF5;--ink:#3A1A12;--inkSoft:#E8B9A6;--inkPri:#D2463A}
+body.home-b.dark{--sk-ink:#FFE3DA;--sk-soft:#5A2A20;--sk-pri:#C8372B;--sk-card:#2D221D;--ink:#FFE3DA;--inkSoft:rgba(0,0,0,.55);--inkPri:#C8372B}
+body.anime button.small,body.anime .chp,body.anime .wbtn,body.anime .round,body.anime .navb,body.anime .sh button,body.anime .updbar button,body.anime .tet{
+  border:2.5px solid var(--ink)!important;box-shadow:4px 4px 0 var(--inkSoft)!important;font-weight:700;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.anime button.small,body.anime .wbtn,body.anime .chp{background:var(--sk-card);color:var(--ink);border-radius:14px}
+body.anime .chp.on,body.anime .small.primary{background:var(--inkPri)!important;color:#fff!important}
+body.anime .small.danger{background:#ffd9e8;color:#a3134f}body.dark.anime .small.danger{background:#5a2036;color:#ffc2da}
+body.anime .round,body.anime .navb,body.anime .sh button{background:var(--sk-card);color:var(--ink)}
+body.anime .tet{border-radius:20px}
+body.anime nav.bottom .pill{border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--inkSoft);background:var(--sk-card)}
+body.anime nav.bottom button.active{color:var(--ink)}
+body.anime button:active{transform:none}   /* lò xo của anime.js thay cho thu nhỏ mặc định */
+body.anime .tg input{border:2.5px solid var(--ink);height:30px;width:52px}
+body.anime .tg input:checked{background:var(--inkPri)}
+body.anime .tg input::after{top:3px;left:3px;box-shadow:none;border:2px solid var(--ink)}body.anime .tg input:checked::after{left:23px}
+body.anime .tl-today{border:2px solid #3A1A12;box-shadow:2px 2px 0 #E8B9A6}
