@@ -15,10 +15,12 @@ android {
             // Lấy từ GitHub Secrets (xem README). Thiếu thì bản release không ký.
             def ks = System.getenv('KEYSTORE_FILE')
             if (ks) {
+                def storePw = System.getenv('KEYSTORE_PASSWORD')
                 storeFile file(ks)
-                storePassword System.getenv('KEYSTORE_PASSWORD')
-                keyAlias System.getenv('KEY_ALIAS')
-                keyPassword System.getenv('KEY_PASSWORD')
+                storePassword storePw
+                // Kho khóa PKCS12: mật khẩu khóa = mật khẩu kho -> KEY_PASSWORD / KEY_ALIAS không bắt buộc
+                keyAlias System.getenv('KEY_ALIAS') ?: 'lichviet'
+                keyPassword System.getenv('KEY_PASSWORD') ?: storePw
             }
         }
     }

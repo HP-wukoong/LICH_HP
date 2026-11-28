@@ -37,14 +37,14 @@ tools/offline-build.sh      Build không cần Gradle (kiểm tra nhanh)
 Chạy lại bằng tay: tab **Actions › Kiểm thử, build & phát hành › Run workflow**.
 
 ### Ký APK (làm 1 lần)
-Vào **Settings › Secrets and variables › Actions › New repository secret** và tạo 4 secret:
+Vào **Settings › Secrets and variables › Actions › New repository secret**. Bắt buộc 2 secret đầu:
 
 | Tên | Giá trị |
 |---|---|
 | `KEYSTORE_BASE64` | nội dung file `lichviet-release.jks` mã hóa base64 |
 | `KEYSTORE_PASSWORD` | mật khẩu kho khóa |
-| `KEY_ALIAS` | `lichviet` |
-| `KEY_PASSWORD` | mật khẩu khóa |
+| `KEY_ALIAS` | `lichviet` (không bắt buộc) |
+| `KEY_PASSWORD` | không bắt buộc – để trống thì dùng `KEYSTORE_PASSWORD` |
 
 File APK đính kèm Release phải tên `LichViet-<phiên bản>.apk` (workflow tự đặt đúng) – app dựa vào tên này khi API GitHub bị giới hạn.
 

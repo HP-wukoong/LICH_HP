@@ -58,11 +58,18 @@ jobs:
       - name: Khóa ký từ GitHub Secrets
         env:
           KS: ${{ secrets.KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
+          if [ -n "$KS" ] && [ -z "$KSP" ]; then
+            echo "::error::Có KEYSTORE_BASE64 nhưng thiếu secret KEYSTORE_PASSWORD."; exit 1
+          fi
           if [ -n "$KS" ]; then
             echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
             echo "SIGNED=1" >> "$GITHUB_ENV"
+            # kiểm tra sớm: giải mã đúng & mật khẩu mở được kho khóa
+            keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KSP" >/dev/null \
+              || { echo "::error::KEYSTORE_BASE64 hoặc KEYSTORE_PASSWORD không đúng (không mở được kho khóa)."; exit 1; }
           else
             echo "::warning::Chưa có secret KEYSTORE_BASE64 – APK không được ký nên KHÔNG phát hành. Xem README › Ký APK."
           fi
