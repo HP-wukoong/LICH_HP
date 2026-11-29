@@ -425,6 +425,7 @@
 
   /* ---------- Cài đặt ---------- */
   var WTYPES = [
+    { id: "tolich", name: "Tờ lịch xé (lật ngày)", size: "3×3" },
     { id: "clock", name: "Đồng hồ & Lịch", size: "4×2" }, { id: "date", name: "Ngày · Tuần · Âm lịch", size: "4×2" },
     
     

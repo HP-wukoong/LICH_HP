@@ -197,6 +197,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean pinWidget(String type) {
             AppWidgetManager m = AppWidgetManager.getInstance(MainActivity.this);
+            if ("tolich".equals(type)) return m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(MainActivity.this, ToLichWidget.class), null, null);
             Class<? extends BaseWidget> cls = WidgetRenderer.classOf(type);
             return cls != null && m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(MainActivity.this, cls), null, null);
         }

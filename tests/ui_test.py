@@ -395,6 +395,12 @@ with sync_playwright() as p:
     expect([p["name"] for p in json.loads(pg.evaluate("AndroidBridge.getPeople()"))] == ["Bé Na"], "Xóa thành viên không được")
     ctx.close()
 
+    # ---- widget Tờ lịch xé: chạm -> mở đúng ngày ----
+    ctx, pg, tag = page()
+    pg.evaluate("window.onLaunchAction('date:2027-02-06')"); pg.wait_for_timeout(300)
+    expect(pg.is_visible("#tab-cal") and "Tháng 2" in pg.inner_text("#calTitle") and "2027" in pg.inner_text("#calTitle"), "Launch action date: không mở đúng tháng: " + pg.inner_text("#calTitle"))
+    ctx.close()
+
     # ---- chia sẻ ảnh, .ics, văn khấn ----
     ctx, pg, tag = page(extra={"home": json.dumps({"mode": "B", "tip": True, "flipTip": True})})
     pg.click("#btnShare"); pg.wait_for_timeout(500)

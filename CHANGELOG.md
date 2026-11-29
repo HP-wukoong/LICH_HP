@@ -1,5 +1,18 @@
 # Nhật ký thay đổi
 
+## 3.7.0
+- **Châm ngôn mới, có tác giả và nguồn**: Bác Hồ, Đại tướng Võ Nguyên Giáp, Binh pháp Tôn Tử, cổ nhân phương Đông và Việt Nam, vĩ nhân thế giới, góc tích cực. Vuốt lật tờ lịch thì châm ngôn đổi theo ngày.
+- **Widget mới "Tờ lịch xé"** (3×3): ngày âm lớn, ‹ › để lật ngày ngay trên màn hình chính, chạm mở lịch đúng ngày đó; sang ngày mới tự về hôm nay; có màu ban đêm.
+- **Xem ngày tốt theo việc**: cưới hỏi, động thổ, nhập trạch, khai trương, xuất hành, mua xe, ký hợp đồng, cầu an – gợi ý các ngày tốt trong tháng theo tuổi.
+- **Gia đình nhiều hồ sơ tuổi**: thêm vợ/chồng, con, bố mẹ; thẻ tuổi trên trang chủ chọn được người để xem.
+- **Chia sẻ tờ lịch thành ảnh** (nút chia sẻ ở trang chủ) – gửi Zalo, Facebook…
+- **Đưa nhắc việc âm lịch vào Google Lịch / lịch máy**: xuất file .ics cho 10 năm tới (đã đổi sang ngày dương, có báo trước).
+- **Văn khấn**: Mùng 1 & Rằm, ngày giỗ, ông Công ông Táo, Giao thừa – tự điền ngày âm lịch, can chi, tên và địa chỉ tín chủ; gửi/sao chép được.
+- Thời tiết trên trang chủ đổi theo ngày đang lật (trong 7 ngày dự báo).
+- Cỡ chữ lớn (115–130%): số ngày, giờ, nhiệt độ tự co cho vừa, không bị cắt.
+- Nhắc việc dùng báo thức chính xác, kèm hướng dẫn tắt tối ưu pin trên vivo; "báo bù" chỉ khi thật sự bị lỡ.
+- Sắp xếp trang chủ thêm cách dùng nút ↑↓ trong Cài đặt (ngoài nhấn giữ & kéo).
+
 ## 3.6.3
 - **Tự kiểm tra cập nhật mỗi khi mở app** (và khi quay lại app từ nền; hỏi GitHub tối đa 30 phút/lần). Có bản mới thì **tự bật bảng "Cập nhật ngay"** – bấm là tải, kiểm tra chữ ký và cài.
 - Nút **"Để sau"**: tạm không nhắc lại phiên bản đó trong 12 giờ (vẫn còn banner trên trang chủ để cập nhật bất cứ lúc nào).

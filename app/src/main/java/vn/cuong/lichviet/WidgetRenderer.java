@@ -288,6 +288,7 @@ public final class WidgetRenderer {
                 }
             }
         }
+        ToLichWidget.updateAll(c);
     }
 
     public static String typeOf(Class<?> cls) {

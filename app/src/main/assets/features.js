@@ -305,7 +305,11 @@
   loadRems(); renderRems(); renderTet();
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { renderTet(); renderRems(); } });
   // mở từ thông báo "Có bản mới" -> mở thẳng bảng cập nhật
-  window.onLaunchAction = function (a) { if (a === "update") { openWhenHas = true; call("checkUpdate", null, false); } };
+  window.onLaunchAction = function (a) {
+    if (a === "update") { openWhenHas = true; call("checkUpdate", null, false); return; }
+    var md = /^date:(\d{4})-(\d{2})-(\d{2})$/.exec(a || ""); // từ widget Tờ lịch xé
+    if (md) LV.gotoDate(+md[3], +md[2], +md[1]);
+  };
   var la = call("takeLaunchAction", "");
   if (la) window.onLaunchAction(la);
   // kiểm tra bản mới khi mở app (kết quả được nhớ, hỏi GitHub tối đa vài lần/ngày)
