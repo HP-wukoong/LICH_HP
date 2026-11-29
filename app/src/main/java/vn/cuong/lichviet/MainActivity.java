@@ -149,6 +149,8 @@ public class MainActivity extends Activity {
             launchAction = null;
             return a == null ? "" : a;
         }
+        @JavascriptInterface public String getPeople() { return Weather.prefs(MainActivity.this).getString("people", "[]"); }
+        @JavascriptInterface public boolean setPeople(String json) { return SettingsIO.setPeople(MainActivity.this, json); }
         @JavascriptInterface public String getHomeCfg() { return Weather.prefs(MainActivity.this).getString("home", ""); }
         @JavascriptInterface public void setHomeCfg(String json) { SettingsIO.setHome(MainActivity.this, json); }
         @JavascriptInterface public String getQuoteFor(int d, int m, int y) {

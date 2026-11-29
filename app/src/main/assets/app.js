@@ -48,12 +48,35 @@
   function setBirth(v) {
     try { if (NB) NB.setBirth(v); else localStorage.setItem("birth", v); } catch (e) {}
   }
+  function tuoiOf(b) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(b || "")) return null;
+    var p = b.split("-").map(Number), t = Lunar.tuoi(p[2], p[1], p[0]);
+    t.birth = pad(p[2]) + "/" + pad(p[1]) + "/" + p[0];
+    t.birthLunar = amText(t.lunar) + " năm " + t.canChi;
+    return t;
+  }
+  /* Danh sách người xem tuổi: "Tôi" (ngày sinh chính) + các thành viên gia đình (giadinh.js) */
+  function people() {
+    var out = [], me = tuoiOf(getBirth());
+    if (me) { me.name = "Tôi"; out.push(me); }
+    var ex = []; try { ex = window.LV && LV.extraPeople ? LV.extraPeople() : []; } catch (e) {}
+    ex.forEach(function (p) { var t = tuoiOf(p.birth); if (t) { t.name = p.name; out.push(t); } });
+    return out;
+  }
   function tuoiInfo() {
     var b = getBirth(); if (!/^\d{4}-\d{2}-\d{2}$/.test(b)) return null;
     var p = b.split("-").map(Number), t = Lunar.tuoi(p[2], p[1], p[0]);
     t.birth = pad(p[2]) + "/" + pad(p[1]) + "/" + p[0];
     t.birthLunar = amText(t.lunar) + " năm " + t.canChi;
     return t;
+  }
+  function familyRows(n) {
+    var ps = people().slice(1); if (!ps.length) return "";
+    return '<div class="fam">' + ps.slice(0, 6).map(function (p, i) {
+      var e = Lunar.danhGia(n.getDate(), n.getMonth() + 1, n.getFullYear(), p.chi);
+      return '<div class="famrow" data-p="' + (i + 1) + '"><b>' + esc(p.name) + "</b><span>" + p.canChi + (e.xung ? " · xung" : "") + "</span>" + dots(e.diem) +
+        '<span class="chip c' + e.diem + '">' + e.muc + "</span></div>";
+    }).join("") + "</div>";
   }
   function dots(n) { var s = '<span class="dots">'; for (var i = 1; i <= 5; i++) s += '<i class="' + (i <= n ? "f" : "") + '"></i>'; return s + "</span>"; }
 
@@ -108,8 +131,8 @@
     var r = Lunar.danhGia(n.getDate(), n.getMonth() + 1, n.getFullYear(), t.chi);
     $("ageCard").innerHTML = '<div class="age"><div class="av">' + t.chiName + '</div><div class="m"><div class="s">' + dayLabel(n) + " với tuổi " + t.canChi +
       '</div><b>' + r.muc + "</b> " + dots(r.diem) + '<div class="s">Giờ tốt: ' + r.gioTot.slice(0, 4).map(function (g) { return g.split(" ")[0]; }).join(", ") +
-      '</div></div><span class="chip c' + r.diem + '">Chi tiết ›</span></div>';
-    $("ageCard").onclick = openAge;
+      '</div></div><span class="chip c' + r.diem + '">Chi tiết ›</span></div>' + familyRows(n);
+    $("ageCard").onclick = function (e) { var row = e.target.closest("[data-p]"); openAge(row ? +row.getAttribute("data-p") : 0); };
   }
 
   /* ---------- Lịch tháng ---------- */
@@ -202,11 +225,16 @@
   }, { passive: true });
 
   /* ---------- Màn xem ngày theo tuổi ---------- */
-  function openAge() {
-    var t = tuoiInfo(); if (!t) return;
+  var ageIdx = 0;
+  function openAge(idx) {
+    var ps = people(); if (!ps.length) return;
+    ageIdx = typeof idx === "number" && idx >= 0 && idx < ps.length ? idx : 0;
+    var t = ps[ageIdx];
+    $("agePeople").innerHTML = ps.length > 1 ? ps.map(function (p, i) { return '<button class="chp' + (i === ageIdx ? " on" : "") + '" data-i="' + i + '">' + esc(p.name) + "</button>"; }).join("") : "";
+    $("agePeople").onclick = function (e) { var b = e.target.closest("[data-i]"); if (b) openAge(+b.getAttribute("data-i")); };
     var n = focusDate(), r = Lunar.danhGia(n.getDate(), n.getMonth() + 1, n.getFullYear(), t.chi);
     $("ageProfile").innerHTML = '<div class="av">' + t.chiName + '</div><div class="m"><div class="s">Ngày sinh ' + t.birth + " · ÂL " + t.birthLunar +
-      "</div><b>Tuổi " + t.canChi + '</b><div class="s">Mệnh ' + t.menh + '</div></div><button class="small" id="ageEdit">Sửa</button>';
+      "</div><b>" + (t.name && t.name !== "Tôi" ? esc(t.name) + " · " : "") + "Tuổi " + t.canChi + '</b><div class="s">Mệnh ' + t.menh + '</div></div><button class="small" id="ageEdit">Sửa</button>';
     $("ageEdit").onclick = function () { closeAge(); history.replaceState({ tab: "tab-set" }, ""); showTab("tab-set"); };
     var L = r.L;
     $("ageHero").innerHTML = '<div class="s">' + dayLabel(n) + " · " + THU_N[n.getDay()] + " " + pad(n.getDate()) + "/" + pad(n.getMonth() + 1) + " · ÂL " + amText(L) +
@@ -248,6 +276,7 @@
       if (changed) { pill.classList.remove("squish"); void pill.offsetWidth; pill.classList.add("squish"); }
     }
     if (id === "tab-set") renderSettings();
+    if (id === "tab-cal" && window.LV && LV.renderViec) LV.renderViec();
     if (changed) window.scrollTo(0, 0);
   }
   function openTab(id) {
@@ -486,6 +515,7 @@
   LV.gotoDate = function (d, m, y) { viewY = y; viewM = m; selD = [d, m, y]; openTab("tab-cal"); renderCal(); };
   LV.refreshWeather = refresh;
   LV.refreshDay = renderDayInfo;
+  LV.people = people;
   LV.fitText = fitText;
   LV.holidays = holidays;
 

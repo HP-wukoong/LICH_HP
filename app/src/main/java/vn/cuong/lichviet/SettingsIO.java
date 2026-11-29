@@ -19,6 +19,7 @@ public final class SettingsIO {
             o.put("model", Weather.model(c));
             o.put("interval", Weather.interval(c));
             o.put("textZoom", p.getInt("textZoom", 100));
+            o.put("people", new JSONArray(p.getString("people", "[]")));
             String home = p.getString("home", null);
             if (home != null) {
                 o.put("home", new JSONObject(home));
@@ -53,6 +54,7 @@ public final class SettingsIO {
             if (o.has("model")) { Weather.setModel(c, o.optString("model")); n++; }
             if (o.has("interval")) { Weather.setInterval(c, o.optInt("interval", 30)); n++; }
             if (o.has("textZoom")) { setTextZoom(c, o.optInt("textZoom", 100)); n++; }
+            if (o.optJSONArray("people") != null) { setPeople(c, o.getJSONArray("people").toString()); n++; }
             if (o.optJSONObject("home") != null) { setHome(c, o.getJSONObject("home").toString()); n++; }
             if (o.has("notif")) { Reminders.setNotifCfg(c, o.getJSONObject("notif").toString()); n++; }
             if (o.has("reminders")) { Reminders.save(c, o.getJSONArray("reminders").toString()); n++; }
@@ -73,6 +75,25 @@ public final class SettingsIO {
             return "Đã khôi phục " + n + " mục cài đặt";
         } catch (Exception e) {
             return "Dữ liệu không hợp lệ";
+        }
+    }
+
+    /** Danh sách gia đình: [{name, birth:yyyy-mm-dd}], tối đa 12 người. */
+    static boolean setPeople(Context c, String json) {
+        try {
+            JSONArray in = new JSONArray(json), out = new JSONArray();
+            for (int i = 0; i < in.length() && out.length() < 12; i++) {
+                JSONObject p = in.optJSONObject(i);
+                if (p == null) continue;
+                String name = p.optString("name", "").trim(), birth = p.optString("birth", "");
+                if (name.isEmpty() || name.length() > 24 || !birth.matches("\\d{4}-\\d{2}-\\d{2}")) continue;
+                out.put(new JSONObject().put("name", name).put("birth", birth));
+            }
+            Weather.prefs(c).edit().putString("people", out.toString()).apply();
+            return true;
+        } catch (Exception e) {
+            CrashLog.note("setPeople: " + e);
+            return false;
         }
     }
 

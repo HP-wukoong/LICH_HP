@@ -98,6 +98,16 @@
       <div id="remList"></div>
       <div class="muted" id="remHint" style="margin-top:6px;font-size:12px"></div>
     </div>
+    <div class="card" id="viecCard">
+      <div class="sec">XEM NGÀY TỐT THEO VIỆC</div>
+      <div class="chips" id="viecList"></div>
+      <div class="viecbar"><button class="navb" id="viecPrev" aria-label="Tháng trước">‹</button><b id="viecMonth"></b><button class="navb" id="viecNext" aria-label="Tháng sau">›</button></div>
+      <div class="lab2" id="viecPeopleLab">Xét tuổi của</div>
+      <div class="chips" id="viecPeople"></div>
+      <div id="viecRes"></div>
+      <button class="link" id="viecAll">Xem cả tháng</button>
+      <div class="note" style="text-align:left;padding:4px 0 0">Tham khảo theo lịch pháp dân gian: hoàng đạo – hắc đạo, 12 trực, xung tuổi, Tam nương, Nguyệt kỵ.</div>
+    </div>
     <div class="card" id="convCard">
       <div class="sec">ĐỔI NGÀY ÂM ↔ DƯƠNG</div>
       <div class="chips" id="convMode"><button class="chp on" data-v="s2l">Dương → Âm</button><button class="chp" data-v="l2s">Âm → Dương</button></div>
@@ -136,6 +146,15 @@
       <label class="field">Ngày sinh (dương lịch) – dùng để xem ngày tốt xấu theo tuổi
         <input type="date" id="birth" min="1900-01-01" max="2100-12-31"></label>
       <div class="muted" id="birthInfo" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="secrow"><div class="sec">GIA ĐÌNH (XEM THEO TUỔI)</div><button class="small" id="pplAdd">+ Thêm người</button></div>
+      <div id="pplList"></div>
+      <div id="pplForm" hidden>
+        <label class="field">Tên gọi<input type="text" id="pplName" maxlength="24" placeholder="VD: Bố, Mẹ, Vợ, Bé Na"></label>
+        <label class="field" style="margin-top:8px">Ngày sinh (dương lịch)<input type="date" id="pplBirth" min="1900-01-01" max="2100-12-31"></label>
+        <div class="row2" style="margin-top:10px"><button class="small" id="pplCancel">Hủy</button><button class="small primary" id="pplSave">Lưu</button></div>
+      </div>
     </div>
     <div class="card">
       <div class="sec">VỊ TRÍ THỜI TIẾT</div>
@@ -208,6 +227,7 @@
 <div class="screen" id="scrAge">
   <main style="display:flex;flex-direction:column;gap:12px">
     <div class="sh"><button id="ageBack" aria-label="Quay lại">‹</button><b>Xem ngày theo tuổi</b></div>
+    <div class="chips" id="agePeople"></div>
     <div class="card age" id="ageProfile"></div>
     <div class="ehero" id="ageHero"></div>
     <div class="card" id="ageWhy"></div>
@@ -262,9 +282,11 @@
 <script src="icons.js"></script>
 <script src="wx.js"></script>
 <script src="lunar.js"></script>
+<script src="viec.js"></script>
 <script src="app.js"></script>
 <script src="features.js"></script>
 <script src="home.js"></script>
+<script src="giadinh.js"></script>
 <script src="anime.js"></script>
 </body>
 </html>

@@ -343,3 +343,14 @@ body.anime .tl-today{border:2px solid #3A1A12;box-shadow:2px 2px 0 #E8B9A6}
 #upd .viewing{font-weight:700}
 .ord{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.ord span{flex:1}.ord .small{padding:6px 12px;min-width:44px;min-height:36px}.ord .small:disabled{opacity:.35}
 .warnbox{background:var(--warnC);color:var(--warn);border-radius:16px;padding:10px 12px;font-size:13px;margin:8px 0}.warnbox .small{margin-top:8px}
+/* gia đình trên thẻ tuổi */
+.fam{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.famrow{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0}.famrow b{min-width:52px}.famrow span:nth-child(2){flex:1;color:var(--tx2);font-size:12px}
+.famrow .chip{font-size:11px;padding:3px 8px}
+/* xem ngày theo việc */
+.viecbar{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px}.viecbar b{font-size:16px}
+.vday{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px 0;border-bottom:1px solid var(--line);font:inherit;color:inherit}
+.vday.past{opacity:.45}.vday .vd{width:78px;flex:none}.vday .vd b{display:block;font-size:16px}.vday .vd small{font-size:11px;color:var(--tx2)}
+.vday .vw{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}.vday .vw i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:9px;background:var(--surf2);color:var(--tx2)}
+.vday .vw i.p{background:var(--goodC);color:var(--good)}.vday .vw i.n{background:var(--badC);color:var(--bad)}
+#agePeople{margin-bottom:-2px}
