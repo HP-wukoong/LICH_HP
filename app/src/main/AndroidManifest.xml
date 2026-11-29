@@ -88,6 +88,8 @@
         <!-- Báo thức nội bộ (nửa đêm, nhắc việc âm lịch): không cho app khác gọi -->
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".InstallReceiver" android:exported="false" />
+        <provider android:name=".ShareProvider" android:authorities="vn.cuong.lichviet.share"
+            android:exported="false" android:grantUriPermissions="true" />
 
         <service
             android:name=".WeatherJob"

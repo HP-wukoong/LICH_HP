@@ -395,6 +395,33 @@ with sync_playwright() as p:
     expect([p["name"] for p in json.loads(pg.evaluate("AndroidBridge.getPeople()"))] == ["Bé Na"], "Xóa thành viên không được")
     ctx.close()
 
+    # ---- chia sẻ ảnh, .ics, văn khấn ----
+    ctx, pg, tag = page(extra={"home": json.dumps({"mode": "B", "tip": True, "flipTip": True})})
+    pg.click("#btnShare"); pg.wait_for_timeout(500)
+    sh = pg.evaluate("window.__shared")
+    expect(sh and sh["mime"] == "image/png" and sh["b64"] and sh["name"].startswith("to-lich-") and len(sh["data"]) > 50000, f"Chia sẻ ảnh tờ lịch lỗi: {sh and sh['name']}")
+    import base64 as _b
+    open(f"{OUT}/share_tolich.png", "wb").write(_b.b64decode(sh["data"]))
+    pg.evaluate("AndroidBridge.saveReminders(JSON.stringify([{id:'a',title:'Giỗ Tổ',d:10,m:3,every:0,before:1},{id:'b',title:'Tất niên',d:30,m:12,every:0,before:0}]))")
+    ics = pg.evaluate("LV.buildIcs(JSON.parse(AndroidBridge.getReminders()), 2026, 2)")
+    expect("DTSTART;VALUE=DATE:20260426" in ics and "DTSTART;VALUE=DATE:20270205" in ics, "File .ics sai ngày (Giỗ Tổ 26/4/2026, Tất niên 05/02/2027)")
+    expect(ics.count("BEGIN:VEVENT") == 4 and "TRIGGER:-P1D" in ics and ics.endswith("END:VCALENDAR\r\n"), f"File .ics sai cấu trúc ({ics.count('BEGIN:VEVENT')} sự kiện)")
+    pg.click('nav.bottom button[data-tab="tab-cal"]'); pg.wait_for_timeout(300)
+    pg.evaluate("document.getElementById('remIcs').scrollIntoView({block:'center'})"); pg.click("#remIcs"); pg.wait_for_timeout(300)
+    expect(pg.evaluate("window.__shared.mime") == "text/calendar", "Nút xuất .ics không gửi file lịch")
+    pg.evaluate("document.getElementById('vkOpen').scrollIntoView({block:'center'})"); pg.click("#vkOpen"); pg.wait_for_timeout(400)
+    pg.fill("#vkName", "Nguyễn Văn A"); pg.dispatch_event("#vkName", "change")
+    pg.fill("#vkDate", "2026-12-23"); pg.wait_for_timeout(100)
+    vk = pg.inner_text("#vkText")
+    expect("Rằm tháng Một năm Bính Ngọ" in vk and "23/12/2026" in vk and "Tín chủ con là: Nguyễn Văn A" in vk, "Văn khấn Rằm không tự điền đúng: " + vk[:200])
+    pg.click('#vkList .chp[data-v="gio"]'); pg.fill("#vkAsk", "Hiển khảo Nguyễn Văn B"); pg.wait_for_timeout(100)
+    expect(pg.inner_text("#vkText").count("Hiển khảo Nguyễn Văn B") >= 2, "Văn khấn giỗ không điền tên người được giỗ")
+    expect(json.loads(pg.evaluate("AndroidBridge.getTinChu()"))["name"] == "Nguyễn Văn A", "Không lưu tên tín chủ")
+    pg.screenshot(path=f"{OUT}/flow_vankhan.png")
+    pg.go_back(); pg.wait_for_timeout(300)
+    expect(not pg.is_visible("#vkSheet"), "Back không đóng bảng văn khấn")
+    ctx.close()
+
     # chế độ tiết kiệm pin
     ctx, pg, tag = page(extra={"lite": True})
     expect(pg.evaluate("document.body.classList.contains('lite')"), "Không bật chế độ nhẹ khi tiết kiệm pin")

@@ -354,3 +354,5 @@ body.anime .tl-today{border:2px solid #3A1A12;box-shadow:2px 2px 0 #E8B9A6}
 .vday .vw{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}.vday .vw i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:9px;background:var(--surf2);color:var(--tx2)}
 .vday .vw i.p{background:var(--goodC);color:var(--good)}.vday .vw i.n{background:var(--badC);color:var(--bad)}
 #agePeople{margin-bottom:-2px}
+.vktext{white-space:pre-wrap;font:inherit;font-size:15px;line-height:1.65;background:var(--g-fill2);border:1px solid var(--g-brd);border-radius:16px;padding:14px;margin:12px 0 4px;max-height:46vh;overflow:auto;-webkit-user-select:text;user-select:text}
+#vkSheet .row2 .field{flex:1;min-width:140px}

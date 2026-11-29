@@ -35,6 +35,7 @@
       <div class="headA"><div class="s" id="hWeek"></div><div class="b" id="hDate"></div></div>
       <div class="headB"><div class="s" id="hbSub"></div><div class="b">Lịch Việt</div></div>
       <div class="hbtns">
+        <button class="round" id="btnShare" aria-label="Chia sẻ tờ lịch thành ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
         <button class="round" id="btnLayout" aria-label="Đổi kiểu trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg></button>
         <button class="round btnRefresh" aria-label="Cập nhật thời tiết"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
       </div>
@@ -97,6 +98,7 @@
       <div class="secrow"><div class="sec">NHẮC VIỆC ÂM LỊCH</div><button class="small" id="remAdd">+ Thêm</button></div>
       <div id="remList"></div>
       <div class="muted" id="remHint" style="margin-top:6px;font-size:12px"></div>
+      <button class="link" id="remIcs">Thêm vào Google Lịch / lịch máy (.ics, 10 năm)</button>
     </div>
     <div class="card" id="viecCard">
       <div class="sec">XEM NGÀY TỐT THEO VIỆC</div>
@@ -107,6 +109,10 @@
       <div id="viecRes"></div>
       <button class="link" id="viecAll">Xem cả tháng</button>
       <div class="note" style="text-align:left;padding:4px 0 0">Tham khảo theo lịch pháp dân gian: hoàng đạo – hắc đạo, 12 trực, xung tuổi, Tam nương, Nguyệt kỵ.</div>
+    </div>
+    <div class="card">
+      <div class="secrow"><div class="sec">VĂN KHẤN</div><button class="small" id="vkOpen">Mở văn khấn</button></div>
+      <div class="muted">Mùng 1 &amp; Rằm, ngày giỗ, ông Công ông Táo, Giao thừa – tự điền ngày âm lịch và tên tín chủ.</div>
     </div>
     <div class="card" id="convCard">
       <div class="sec">ĐỔI NGÀY ÂM ↔ DƯƠNG</div>
@@ -252,6 +258,25 @@
   </div>
 </div>
 
+<!-- BẢNG VĂN KHẤN -->
+<div class="sheet" id="vkSheet" hidden>
+  <div class="sheetbox">
+    <div class="sh"><button id="vkClose" aria-label="Đóng">‹</button><b>Văn khấn</b></div>
+    <div class="chips" id="vkList"></div>
+    <div class="row2" style="margin-top:10px">
+      <label class="field">Ngày cúng<input type="date" id="vkDate"></label>
+    </div>
+    <div id="vkAskWrap" hidden><label class="field" style="margin-top:8px"><span id="vkAskLab"></span><input type="text" id="vkAsk" maxlength="80"></label></div>
+    <div class="row2" style="margin-top:8px">
+      <label class="field">Tín chủ<input type="text" id="vkName" maxlength="60" placeholder="Họ tên người khấn"></label>
+      <label class="field">Địa chỉ<input type="text" id="vkAddr" maxlength="160" placeholder="Số nhà, xã/phường, tỉnh"></label>
+    </div>
+    <pre class="vktext" id="vkText"></pre>
+    <div class="note" style="text-align:left">Bài khấn soạn theo khung truyền thống phổ biến, mang tính tham khảo – mỗi vùng, mỗi nhà có thể khác. Lòng thành là chính.</div>
+    <div class="row2" style="margin-top:10px"><button class="small primary" id="vkShare">Gửi / sao chép</button></div>
+  </div>
+</div>
+
 <!-- BẢNG THÊM / SỬA NHẮC VIỆC -->
 <div class="sheet" id="remSheet" hidden>
   <div class="sheetbox">
@@ -287,6 +312,7 @@
 <script src="features.js"></script>
 <script src="home.js"></script>
 <script src="giadinh.js"></script>
+<script src="chiase.js"></script>
 <script src="anime.js"></script>
 </body>
 </html>

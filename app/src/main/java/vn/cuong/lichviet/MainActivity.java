@@ -251,6 +251,39 @@ public class MainActivity extends Activity {
             Reminders.schedule(MainActivity.this);
             return r;
         }
+        /** Chia sẻ file do JS tạo: base64=true thì data là base64 (ảnh PNG), ngược lại là văn bản UTF-8 (.ics) */
+        @JavascriptInterface public boolean shareFile(final String name, final String mime, final String data, final boolean base64, final String title) {
+            try {
+                if (name == null || !name.matches("[A-Za-z0-9._-]{1,80}") || data == null || data.length() > 12_000_000) return false;
+                java.io.File f = new java.io.File(ShareProvider.dir(MainActivity.this), name);
+                byte[] bytes = base64 ? android.util.Base64.decode(data, android.util.Base64.DEFAULT) : data.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) {
+                    o.write(bytes);
+                }
+                final android.net.Uri u = ShareProvider.uriFor(name);
+                main.post(() -> {
+                    Intent i = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    i.setClipData(android.content.ClipData.newRawUri(name, u));
+                    startActivity(Intent.createChooser(i, title == null ? "Chia sẻ" : title).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                });
+                return true;
+            } catch (Exception e) {
+                CrashLog.note("shareFile: " + e);
+                return false;
+            }
+        }
+        /** Thông tin tín chủ cho văn khấn {name, addr} */
+        @JavascriptInterface public String getTinChu() { return Weather.prefs(MainActivity.this).getString("tinchu", "{}"); }
+        @JavascriptInterface public void setTinChu(String json) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(json);
+                String n = o.optString("name", ""), a = o.optString("addr", "");
+                Weather.prefs(MainActivity.this).edit().putString("tinchu", new org.json.JSONObject()
+                    .put("name", n.length() > 60 ? n.substring(0, 60) : n).put("addr", a.length() > 160 ? a.substring(0, 160) : a).toString()).apply();
+            } catch (Exception ignored) {
+            }
+        }
         @JavascriptInterface public void shareText(final String subject, final String text) {
             main.post(() -> {
                 Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain")

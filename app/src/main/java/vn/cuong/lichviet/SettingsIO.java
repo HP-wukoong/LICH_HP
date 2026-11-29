@@ -20,6 +20,7 @@ public final class SettingsIO {
             o.put("interval", Weather.interval(c));
             o.put("textZoom", p.getInt("textZoom", 100));
             o.put("people", new JSONArray(p.getString("people", "[]")));
+            o.put("tinchu", new JSONObject(p.getString("tinchu", "{}")));
             String home = p.getString("home", null);
             if (home != null) {
                 o.put("home", new JSONObject(home));
@@ -54,6 +55,7 @@ public final class SettingsIO {
             if (o.has("model")) { Weather.setModel(c, o.optString("model")); n++; }
             if (o.has("interval")) { Weather.setInterval(c, o.optInt("interval", 30)); n++; }
             if (o.has("textZoom")) { setTextZoom(c, o.optInt("textZoom", 100)); n++; }
+            if (o.optJSONObject("tinchu") != null) { Weather.prefs(c).edit().putString("tinchu", o.getJSONObject("tinchu").toString()).apply(); n++; }
             if (o.optJSONArray("people") != null) { setPeople(c, o.getJSONArray("people").toString()); n++; }
             if (o.optJSONObject("home") != null) { setHome(c, o.getJSONObject("home").toString()); n++; }
             if (o.has("notif")) { Reminders.setNotifCfg(c, o.getJSONObject("notif").toString()); n++; }

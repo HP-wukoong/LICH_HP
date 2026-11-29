@@ -38,6 +38,8 @@
     getCrashLog: function () { return store.log; }, clearCrashLog: function () { store.log = ""; },
     logJsError: function (m) { store.log += "2026-11-28 22:00:00  JS " + m + "\n"; L("jserr:" + m); },
     deviceInfo: function () { return "Lịch Việt 3.4.0 · test"; },
+    shareFile: function (name, mime, data, b64, title) { window.__shared = { name: name, mime: mime, data: data, b64: b64 }; L("shareFile:" + name); return true; },
+    getTinChu: function () { return sessionStorage.getItem("mockTC") || "{}"; }, setTinChu: function (s) { sessionStorage.setItem("mockTC", s); },
     getPeople: function () { return sessionStorage.getItem("mockPeople") || "[]"; },
     setPeople: function (s) { sessionStorage.setItem("mockPeople", s); L("people"); return true; },
     getHomeCfg: function () { return sessionStorage.getItem("mockHome") || M.home || ""; },
