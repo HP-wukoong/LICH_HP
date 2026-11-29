@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 3.6.3
+- **Tự kiểm tra cập nhật mỗi khi mở app** (và khi quay lại app từ nền; hỏi GitHub tối đa 30 phút/lần). Có bản mới thì **tự bật bảng "Cập nhật ngay"** – bấm là tải, kiểm tra chữ ký và cài.
+- Nút **"Để sau"**: tạm không nhắc lại phiên bản đó trong 12 giờ (vẫn còn banner trên trang chủ để cập nhật bất cứ lúc nào).
+
 ## 3.6.2
 - Vuốt lật tờ lịch: **thẻ tốt/xấu theo tuổi** và **bảng thông tin ngày** (can chi, tiết khí, giờ hoàng đạo, sự kiện) tính lại theo đúng ngày đang xem, có dòng "Đang xem …". Bấm "Chi tiết" mở phân tích của ngày đó và 14 ngày tiếp theo. Về hôm nay thì tự trở lại.
 

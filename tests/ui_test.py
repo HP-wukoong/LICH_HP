@@ -65,6 +65,7 @@ with sync_playwright() as p:
     ctx, pg, tag = page(extra={"update": {"ok": True, "has": True, "current": "3.5.0", "version": "3.6.0", "url": "https://github.com/HP-wukoong/LICH_HP/releases/download/v3.4.0/a.apk"}})
     pg.wait_for_timeout(2800)
     expect(pg.is_visible("#updBanner"), "Banner cập nhật không hiện")
+    if pg.is_visible("#updSheet"): pg.click("#updLater"); pg.wait_for_timeout(400)   # bảng tự nhắc khi mở app
     pg.click("#updGo"); pg.wait_for_timeout(300)
     expect(pg.is_visible("#updSheet"), "Nút Cập nhật không mở bảng cập nhật")
     pg.click("#updBrowser"); expect(any(x.startswith("open:https://github.com/HP-wukoong") for x in pg.evaluate("__log")), "Nút tải bằng trình duyệt không mở link")
@@ -259,7 +260,7 @@ with sync_playwright() as p:
     upd = {"ok": True, "has": True, "current": "3.5.0", "version": "3.6.0", "notes": "- Sửa lỗi\n- Thêm tính năng", "url": "https://github.com/HP-wukoong/LICH_HP/releases/download/v3.6.0/LichViet-3.6.0.apk"}
     ctx, pg, tag = page(extra={"update": upd, "canInstall": False})
     pg.wait_for_timeout(2800)
-    pg.click("#updGo"); pg.wait_for_timeout(400)
+    if not pg.is_visible("#updSheet"): pg.click("#updGo"); pg.wait_for_timeout(400)
     expect(pg.is_visible("#updSheet") and "3.6.0" in pg.inner_text("#updVer"), "Không mở bảng cập nhật")
     pg.click("#updGoBtn"); pg.wait_for_timeout(900)
     log = pg.evaluate("__log")
@@ -291,6 +292,24 @@ with sync_playwright() as p:
     expect(not pg.evaluate("document.body.classList.contains('anime')"), "Tắt hiệu ứng anime không có tác dụng")
     pg.click("#animeOn")
     pg.screenshot(path=f"{OUT}/flow_anime_settings.png", full_page=True)
+    ctx.close()
+
+    # mở app có bản mới -> tự bật bảng cập nhật; "Để sau" -> không làm phiền lại khi mở lại
+    ctx, pg, tag = page(extra={"update": upd})
+    pg.wait_for_timeout(2200)
+    expect(pg.is_visible("#updSheet") and "3.6.0" in pg.inner_text("#updVer"), "Mở app có bản mới mà không tự nhắc cập nhật")
+    pg.click("#updLater"); pg.wait_for_timeout(400)
+    expect(not pg.is_visible("#updSheet"), "Để sau không đóng bảng")
+    pg.reload(); pg.wait_for_timeout(2200)
+    expect(not pg.is_visible("#updSheet") and pg.is_visible("#updBanner"), "Đã bấm Để sau mà mở lại app vẫn bật bảng (hoặc mất banner)")
+    pg.evaluate("localStorage.removeItem('updSnooze')")
+    pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(1200)
+    expect(pg.is_visible("#updSheet"), "Quay lại app không kiểm tra/nhắc lại")
+    ctx.close()
+    # không có bản mới -> không bật gì
+    ctx, pg, tag = page()
+    pg.wait_for_timeout(2200)
+    expect(not pg.is_visible("#updSheet") and "checkOnOpen" in pg.evaluate("__log"), "Mở app không kiểm tra cập nhật / bật bảng nhầm")
     ctx.close()
 
     # mở app từ thông báo "Có bản mới" -> mở ngay bảng cập nhật

@@ -21,7 +21,10 @@
   /* ---------------- Cập nhật ứng dụng ---------------- */
   var lastUpd = null, updForced = false, updStateNow = "idle", openWhenHas = false;
   var RELEASES = "https://github.com/HP-wukoong/LICH_HP/releases/latest";
-  window.onUpdate = function (s) {
+  /* "Để sau": không tự bật lại bảng cập nhật cho phiên bản đó trong 12 giờ */
+  function snoozed(v) { try { var o = JSON.parse(localStorage.getItem("updSnooze") || "{}"); return o.v === v && Date.now() < o.until; } catch (e) { return false; } }
+  function snooze(v) { try { localStorage.setItem("updSnooze", JSON.stringify({ v: v, until: Date.now() + 12 * 3600e3 })); } catch (e) {} }
+  window.onUpdate = function (s, auto) {
     var u = json(s, null); lastUpd = u;
     var info = $("updInfo"), ban = $("updBanner");
     if (!u) return;
@@ -36,6 +39,8 @@
         : u.none ? "<br>Chưa có bản phát hành nào trên GitHub"
         : u.has ? " · có bản <b>" + esc(u.version) + "</b>" : " · đã là bản mới nhất");
     if (openWhenHas) { openWhenHas = false; if (u.has) { openUpd(); return; } }
+    // mở app / quay lại app: có bản mới thì tự nhắc cài (trừ khi vừa bấm "Để sau", hoặc đang dở thao tác khác)
+    if (auto && u.has && !snoozed(u.version) && $("updSheet").hidden && $("remSheet").hidden && !document.getElementById("scrAge").classList.contains("show")) { openUpd(); return; }
     if (updForced) {
       updForced = false;
       toast(u.error ? u.error : u.none ? "Chưa có bản phát hành nào trên GitHub" : u.has ? "Có bản mới " + u.version : "Bạn đang dùng bản mới nhất");
@@ -67,6 +72,7 @@
   }
   $("updClose").onclick = function () { if (history.state && history.state.sheet) history.back(); else $("updSheet").hidden = true; };
   $("updSheet").onclick = function (e) { if (e.target === this) $("updClose").onclick(); };
+  $("updLater").onclick = function () { if (lastUpd && lastUpd.version) snooze(lastUpd.version); $("updClose").onclick(); toast("Sẽ nhắc lại sau"); };
   $("updBrowser").onclick = function () { call("openUrl", null, (lastUpd && lastUpd.url) || RELEASES); };
   $("updGoBtn").addEventListener("click", function () {
     var u = lastUpd; if (!u || !NB) return;
@@ -296,5 +302,7 @@
   var la = call("takeLaunchAction", "");
   if (la) window.onLaunchAction(la);
   // kiểm tra bản mới khi mở app (kết quả được nhớ, hỏi GitHub tối đa vài lần/ngày)
-  else setTimeout(function () { call("checkUpdate", null, false); }, 2500);
+  else setTimeout(function () { call("checkUpdateOnOpen"); }, 1500);
+  // quay lại app từ nền: kiểm tra lại (phía Android tự giới hạn 30 phút/lần hỏi GitHub)
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && NB) setTimeout(function () { call("checkUpdateOnOpen"); }, 800); });
 })();

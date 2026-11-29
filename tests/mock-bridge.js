@@ -32,6 +32,7 @@
     exportSettings: function () { return JSON.stringify({ app: "LichViet", birth: store.birth, reminders: JSON.parse(store.rems) }); },
     importSettings: function (s) { try { var o = JSON.parse(s); if (o.app !== "LichViet") return "Không phải dữ liệu sao lưu của Lịch Việt"; store.rems = JSON.stringify(o.reminders || []); return "Đã khôi phục 2 mục cài đặt"; } catch (e) { return "Dữ liệu không hợp lệ"; } },
     shareText: function (a, b) { L("share:" + a); },
+    checkUpdateOnOpen: function () { L("checkOnOpen"); setTimeout(function () { window.onUpdate(JSON.stringify(M.update || { ok: true, has: false, current: "3.6.3", version: "3.6.3" }), true); }, 30); },
     checkUpdate: function () { setTimeout(function () { window.onUpdate(JSON.stringify(M.update || { ok: true, has: false, current: "3.3.0", version: "3.3.0" })); }, 30); },
     openUrl: function (u) { L("open:" + u); },
     getCrashLog: function () { return store.log; }, clearCrashLog: function () { store.log = ""; },

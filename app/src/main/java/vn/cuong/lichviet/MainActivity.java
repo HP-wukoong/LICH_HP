@@ -231,6 +231,10 @@ public class MainActivity extends Activity {
         }
 
         /* ---- cập nhật ---- */
+        @JavascriptInterface public void checkUpdateOnOpen() {
+            final boolean stale = System.currentTimeMillis() - Weather.prefs(MainActivity.this).getLong("upd_ts", 0) > 30 * 60_000L;
+            new Thread(() -> js("window.onUpdate && window.onUpdate(" + JSONObject.quote(UpdateChecker.check(MainActivity.this, stale)) + ",true)")).start();
+        }
         @JavascriptInterface public void checkUpdate(final boolean force) {
             new Thread(() -> js("window.onUpdate && window.onUpdate(" + JSONObject.quote(UpdateChecker.check(MainActivity.this, force)) + ")")).start();
         }
