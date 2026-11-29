@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 3.7.1
+- **Châm ngôn của tôi** (Cài đặt): tự nhập câu yêu thích, mỗi dòng "Câu — Tác giả"; chọn trộn với kho của app hoặc chỉ hiện câu của mình. Câu hiện trên tờ lịch, widget, ảnh chia sẻ; có trong sao lưu.
+- Giản lược tục ngữ trong kho châm ngôn (còn 2 câu).
+
 ## 3.7.0
 - **Châm ngôn mới, có tác giả và nguồn**: Bác Hồ, Đại tướng Võ Nguyên Giáp, Binh pháp Tôn Tử, cổ nhân phương Đông và Việt Nam, vĩ nhân thế giới, góc tích cực. Vuốt lật tờ lịch thì châm ngôn đổi theo ngày.
 - **Widget mới "Tờ lịch xé"** (3×3): ngày âm lớn, ‹ › để lật ngày ngay trên màn hình chính, chạm mở lịch đúng ngày đó; sang ngày mới tự về hôm nay; có màu ban đêm.

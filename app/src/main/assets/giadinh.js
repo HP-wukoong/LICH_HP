@@ -83,4 +83,22 @@
 
   render(); renderViec();
   if (LV.refreshDay) LV.refreshDay();
+
+  /* ---- Châm ngôn của tôi ---- */
+  (function () {
+    var NB = LV.NB, $ = LV.$, mode = "mix";
+    function load() { try { return JSON.parse(NB ? NB.getMyQuotes() : (localStorage.getItem("myq") || "{}")); } catch (e) { return {}; } }
+    function count(t) { return t.split("\n").filter(function (s) { s = s.trim(); return s && s[0] !== "#"; }).length; }
+    function paint() { [].forEach.call($("myQMode").children, function (b) { b.classList.toggle("on", b.getAttribute("data-v") === mode); }); }
+    var o = load(); $("myQ").value = o.text || ""; mode = o.mode === "mine" ? "mine" : "mix"; paint();
+    $("myQInfo").textContent = count($("myQ").value) + " câu";
+    $("myQ").addEventListener("input", function () { $("myQInfo").textContent = count($("myQ").value) + " câu (chưa lưu)"; });
+    $("myQMode").onclick = function (e) { var b = e.target.closest("[data-v]"); if (b) { mode = b.getAttribute("data-v"); paint(); } };
+    $("myQSave").onclick = function () {
+      var t = $("myQ").value;
+      if (NB) NB.setMyQuotes(t, mode); else localStorage.setItem("myq", JSON.stringify({ text: t, mode: mode }));
+      $("myQInfo").textContent = count(t) + " câu"; LV.toast("Đã lưu châm ngôn của bạn");
+      if (LV.refreshDay) LV.refreshDay();
+    };
+  })();
 })();

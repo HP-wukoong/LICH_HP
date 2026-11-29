@@ -274,6 +274,17 @@ public class MainActivity extends Activity {
                 return false;
             }
         }
+        /** Châm ngôn tự thêm: {text, mode: mix|mine} */
+        @JavascriptInterface public String getMyQuotes() {
+            try {
+                return new org.json.JSONObject().put("text", Weather.prefs(MainActivity.this).getString("my_quotes", ""))
+                        .put("mode", Weather.prefs(MainActivity.this).getString("q_mode", "mix")).toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface public void setMyQuotes(String text, String mode) {
+            Quotes.setMine(MainActivity.this, text, mode);
+            WidgetRenderer.updateAll(MainActivity.this);
+        }
         /** Thông tin tín chủ cho văn khấn {name, addr} */
         @JavascriptInterface public String getTinChu() { return Weather.prefs(MainActivity.this).getString("tinchu", "{}"); }
         @JavascriptInterface public void setTinChu(String json) {

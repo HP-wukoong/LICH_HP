@@ -43,12 +43,36 @@ public final class Quotes {
                 r.close();
             } catch (Exception e) {
             }
+            String mode = Weather.prefs(c).getString("q_mode", "mix");
+            List<String> mine = mine(c);
+            if (!mine.isEmpty()) {
+                if ("mine".equals(mode)) out.clear();
+                out.addAll(mine);
+            }
             if (out.isEmpty()) {
-                out.add("Có công mài sắt, có ngày nên kim.");
+                out.add("Có công mài sắt, có ngày nên kim. — Tục ngữ");
             }
             cache = out;
             return out;
         }
+    }
+
+    /** Câu người dùng tự thêm (mỗi dòng "Câu — Tác giả"), tối đa 300 câu. */
+    static List<String> mine(Context c) {
+        List<String> out = new ArrayList<>();
+        for (String s : Weather.prefs(c).getString("my_quotes", "").split("\n")) {
+            s = s.trim();
+            if (!s.isEmpty() && !s.startsWith("#") && s.length() <= 400 && out.size() < 300) out.add(s);
+        }
+        return out;
+    }
+
+    static synchronized void setMine(Context c, String text, String mode) {
+        if (!"mine".equals(mode)) mode = "mix";
+        String t = text == null ? "" : text.replace("\r", "");
+        if (t.length() > 60000) t = t.substring(0, 60000);
+        Weather.prefs(c).edit().putString("my_quotes", t).putString("q_mode", mode).apply();
+        cache = null;
     }
 
     static int dayIndex() {

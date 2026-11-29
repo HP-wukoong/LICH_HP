@@ -395,6 +395,15 @@ with sync_playwright() as p:
     expect([p["name"] for p in json.loads(pg.evaluate("AndroidBridge.getPeople()"))] == ["Bé Na"], "Xóa thành viên không được")
     ctx.close()
 
+    # ---- châm ngôn của tôi ----
+    ctx, pg, tag = page()
+    pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
+    pg.evaluate("document.getElementById('myQ').scrollIntoView({block:'center'})")
+    pg.fill("#myQ", "Câu một — Tôi\nCâu hai — Tôi"); pg.click('#myQMode [data-v="mine"]'); pg.click("#myQSave"); pg.wait_for_timeout(200)
+    mq = json.loads(pg.evaluate("AndroidBridge.getMyQuotes()"))
+    expect(mq["mode"] == "mine" and mq["text"].count("Tôi") == 2 and "2 câu" in pg.inner_text("#myQInfo"), f"Không lưu được châm ngôn của tôi: {mq}")
+    ctx.close()
+
     # ---- widget Tờ lịch xé: chạm -> mở đúng ngày ----
     ctx, pg, tag = page()
     pg.evaluate("window.onLaunchAction('date:2027-02-06')"); pg.wait_for_timeout(300)
