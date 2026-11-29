@@ -778,7 +778,7 @@ public final class WidgetRenderer {
         t.set(12, 0);
         t.set(13, 15);
         Intent i = new Intent(c, (Class<?>) AlarmReceiver.class).setAction(UpdateReceiver.ACTION_MIDNIGHT);
-        am.setAndAllowWhileIdle(1, t.getTimeInMillis(), PendingIntent.getBroadcast(c, 77, i, 201326592));
+        Reminders.setAlarm(am, t.getTimeInMillis(), PendingIntent.getBroadcast(c, 77, i, 201326592)); // sang ngày mới đúng 0h
         scheduleGreeting(c, am);
     }
 
@@ -810,7 +810,7 @@ public final class WidgetRenderer {
         }
         t.set(11, next);
         Intent i2 = new Intent(c, (Class<?>) AlarmReceiver.class).setAction(UpdateReceiver.ACTION_MIDNIGHT);
-        am.setAndAllowWhileIdle(1, t.getTimeInMillis(), PendingIntent.getBroadcast(c, 79, i2, 201326592));
+        Reminders.setAlarm(am, t.getTimeInMillis(), PendingIntent.getBroadcast(c, 79, i2, 201326592)); // sang ngày mới đúng 0h
     }
 
     public static void schedulePeriodic(Context c) {

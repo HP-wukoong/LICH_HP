@@ -40,13 +40,15 @@
     deviceInfo: function () { return "Lịch Việt 3.4.0 · test"; },
     getHomeCfg: function () { return sessionStorage.getItem("mockHome") || M.home || ""; },
     setHomeCfg: function (s) { sessionStorage.setItem("mockHome", s); L("home"); },
-    getQuote: function () { return "Có công mài sắt, có ngày nên kim."; },
+    getQuote: function () { return "Có công mài sắt, có ngày nên kim. — Tục ngữ"; },
+    getQuoteFor: function (d, m, y) { var n = new Date(); return (d === n.getDate() && m === n.getMonth() + 1 && y === n.getFullYear()) ? "Có công mài sắt, có ngày nên kim. — Tục ngữ" : "Biết người biết ta, trăm trận không nguy. — Tôn Tử (Mưu công)"; },
     startUpdate: function (u) { L("startUpdate:" + u); var p = 0; var iv = setInterval(function () { p += 25; window.onUpdateProgress(p);
       if (p >= 100) { clearInterval(iv); window.__dl = true; if (M.canInstall) window.onUpdateState("installing", "Xác nhận cài đặt"); else window.onUpdateState("need_permission", "Cho phép Lịch Việt cài ứng dụng"); } }, 60); },
     canInstall: function () { return !!M.canInstall; }, hasDownloadedUpdate: function () { return !!window.__dl; },
     installUpdate: function () { L("install"); setTimeout(function () { window.onUpdateState("installing", "Xác nhận cài đặt"); }, 30); },
     openInstallSettings: function () { L("openInstallSettings"); M.canInstall = true; },
     takeInstallError: function () { return ""; },
+    isBatteryFree: function () { return !!M.batteryFree; }, exactAlarmOk: function () { return true; }, requestBatteryFree: function () { L("battery"); },
     takeLaunchAction: function () { var a = M.launch || ""; M.launch = ""; return a; }
   };
 })();

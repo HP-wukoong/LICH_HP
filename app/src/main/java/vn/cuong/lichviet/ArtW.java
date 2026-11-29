@@ -145,7 +145,7 @@ public final class ArtW {
         int kind = WidgetRenderer.dayKind(d, mo3, wd, L);
         int kc = kind == 1 ? p.red : kind == 2 ? p.gold : p.fg;
         int kc2 = kc;
-        v.setTextViewText(R.id.quote, "“" + Quotes.today(c));
+        v.setTextViewText(R.id.quote, Quotes.pretty(Quotes.today(c)));
         v.setTextColor(R.id.quote, p.fg2);
         Intent nq = new Intent(c, (Class<?>) ArtWidget.class).setAction(BaseWidget.ACTION_NEXT_QUOTE);
         v.setOnClickPendingIntent(R.id.quote_box, PendingIntent.getBroadcast(c, id + 4000, nq, 201326592));

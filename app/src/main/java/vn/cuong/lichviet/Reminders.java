@@ -126,6 +126,24 @@ public final class Reminders {
         Weather.prefs(c).edit().putString("remind_last", key).apply();
     }
 
+    /** Báo thức chính xác (đúng giờ kể cả khi máy ngủ) nếu được phép; không thì báo thức thường. */
+    static void setAlarm(AlarmManager am, long at, PendingIntent pi) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                return;
+            }
+        } catch (SecurityException e) {
+            CrashLog.note("exact alarm: " + e);
+        }
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+    }
+
+    static boolean exactAllowed(Context c) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        return android.os.Build.VERSION.SDK_INT < 31 || (am != null && am.canScheduleExactAlarms());
+    }
+
     static void schedule(Context c) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         if (am == null) {
@@ -137,13 +155,17 @@ public final class Reminders {
         t.set(Calendar.MINUTE, 0);
         t.set(Calendar.SECOND, 20);
         t.set(Calendar.MILLISECOND, 0);
-        if (t.getTimeInMillis() <= System.currentTimeMillis()) {
-            // nếu hôm nay đã qua giờ nhắc mà chưa báo, báo bù ngay; rồi hẹn ngày mai
+        long prev = Weather.prefs(c).getLong("remind_sched", 0);
+        if (prev > 0 && prev <= System.currentTimeMillis()) {
+            // báo thức đã hẹn trước đó lẽ ra phải chạy rồi (máy tắt / app bị dọn) -> báo bù (fire tự bỏ qua nếu hôm nay đã báo)
             fire(c);
+        }
+        if (t.getTimeInMillis() <= System.currentTimeMillis()) {
             t.add(Calendar.DAY_OF_MONTH, 1);
         }
+        Weather.prefs(c).edit().putLong("remind_sched", t.getTimeInMillis()).apply();
         Intent i = new Intent(c, AlarmReceiver.class).setAction(ACTION);
         PendingIntent pi = PendingIntent.getBroadcast(c, 81, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), pi);
+        setAlarm(am, t.getTimeInMillis(), pi);
     }
 }

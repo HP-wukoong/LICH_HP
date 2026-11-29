@@ -336,3 +336,10 @@ body.anime .tl-today{border:2px solid #3A1A12;box-shadow:2px 2px 0 #E8B9A6}
 .tolich{cursor:pointer}
 .tl-sub{text-align:center;font-size:12.5px;font-weight:600;color:#8A6A55;margin-top:2px}body.dark .tl-sub{color:#B89A86}
 .rows .r b.viewing{color:var(--acc)}
+.tl-auth{display:block;font-style:normal;font-size:11.5px;font-weight:600;margin-top:4px;color:#A0705A}body.dark .tl-auth{color:#C9A48E}
+/* chữ lớn: không cắt cụt, để fitText co lại */
+.tile .big,#tlDay,.tl-big{white-space:nowrap;overflow:hidden}
+.tl-mid,.tl-right{white-space:nowrap;overflow:hidden;min-width:0}
+#upd .viewing{font-weight:700}
+.ord{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.ord span{flex:1}.ord .small{padding:6px 12px;min-width:44px;min-height:36px}.ord .small:disabled{opacity:.35}
+.warnbox{background:var(--warnC);color:var(--warn);border-radius:16px;padding:10px 12px;font-size:13px;margin:8px 0}.warnbox .small{margin-top:8px}

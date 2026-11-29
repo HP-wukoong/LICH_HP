@@ -96,6 +96,7 @@
       " · ÂL " + L.day + "/" + L.month + (L.leap ? "N" : ""), "viewing"]);
     $("todayInfo").innerHTML = rows.map(function (r) { return '<div class="r"><span>' + r[0] + '</span><b class="' + (r[2] || "") + '">' + esc(r[1]) + "</b></div>"; }).join("");
     renderAgeCard();
+    if (lastWx) { if (sameDay(n, new Date())) renderWeather(lastWx.w, lastWx.place, lastWx.ts); else dayWx(n); }
   }
   function renderAgeCard() {
     var t = tuoiInfo(), n = focusDate();
@@ -268,7 +269,40 @@
   function icon(code, isDay, cls) { return '<div class="ic ' + (cls || "") + '">' + WX.icon(code, isDay) + "</div>"; }
   function currentModel() { try { return NB ? NB.getModel() : (localStorage.getItem("model") || "ecmwf_ifs"); } catch (e) { return "ecmwf_ifs"; } }
 
+  var lastWx = null;
+  function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  /* Trang chủ đang xem ngày khác (lật tờ lịch): ô thời tiết hiện dự báo của đúng ngày đó */
+  function dayWx(n) {
+    if (!lastWx) return;
+    var w = lastWx.w, dly = w.daily, h = w.hourly, key = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate());
+    var k = dly.time.indexOf(key), lbl = dayLabel(n);
+    $("upd").innerHTML = '<span class="viewing">Dự báo ' + esc(lbl === "Ngày mai" ? "ngày mai" : lbl === "Hôm qua" ? "hôm qua" : lbl) + "</span>";
+    if (k < 0) {
+      $("wIcon").innerHTML = ""; $("wTemp").textContent = "–";
+      $("wDesc").textContent = sameDay(n, new Date()) || n > new Date() ? "Chưa có dự báo cho ngày này (chỉ có 7 ngày tới)" : "Ngày đã qua – không có dữ liệu";
+      $("wHL").innerHTML = ""; $("hint1").innerHTML = ""; $("hours5").innerHTML = "";
+      return;
+    }
+    var pp = dly.precipitation_probability_max ? dly.precipitation_probability_max[k] : null;
+    var uv = dly.uv_index_max && dly.uv_index_max[k] != null ? Math.round(dly.uv_index_max[k]) : null;
+    $("wIcon").innerHTML = WX.icon(dly.weather_code[k], 1);
+    $("wTemp").textContent = Math.round(dly.temperature_2m_max[k]) + "°";
+    $("wDesc").textContent = WX.desc(dly.weather_code[k]) + " · thấp " + Math.round(dly.temperature_2m_min[k]) + "°";
+    $("wHL").innerHTML = (pp != null ? "Mưa " + pp + "%<br>" : "") + (uv != null ? "UV " + uv + "<br>" : "") + "Lặn " + ((dly.sunset && dly.sunset[k]) || "–").slice(11);
+    var five = "", rainH = [], maxP = 0;
+    for (var i = 0; i < h.time.length; i++) {
+      if (h.time[i].slice(0, 10) !== key) continue;
+      var hr = +h.time[i].slice(11, 13), pr = h.precipitation_probability ? h.precipitation_probability[i] : null;
+      if ((pr != null && pr >= 50) || h.weather_code[i] >= 61) { rainH.push(hr); maxP = Math.max(maxP, pr || 0); }
+      if ([6, 9, 12, 15, 18].indexOf(hr) >= 0)
+        five += "<div>" + hr + "h" + icon(h.weather_code[i], h.is_day[i]) + "<b>" + Math.round(h.temperature_2m[i]) + '°</b><div class="p">' + WX.popText(h, i) + "</div></div>";
+    }
+    $("hours5").innerHTML = five;
+    $("hint1").innerHTML = rainH.length ? '<div class="ic">' + (WX_ICONS.umbrella || "") + "</div><span>" + lbl + ": có thể mưa khoảng " + rainH[0] + "h" +
+      (rainH.length > 1 ? "–" + rainH[rainH.length - 1] + "h" : "") + (maxP ? " (tới " + maxP + "%)" : "") + "</span>" : "";
+  }
   function renderWeather(w, placeName, ts) {
+    lastWx = { w: w, place: placeName, ts: ts };
     var c = w.current, dly = w.daily, h = w.hourly, num = WX.num;
     var place = placeName || "Vị trí hiện tại", t = new Date(ts), hint = WX.rainHint(w);
     $("place").textContent = place; $("place2").textContent = place;
@@ -305,6 +339,7 @@
         '°</b><div class="p">' + WX.popText(h, j) + "</div></div>";
     }
     $("h24").innerHTML = hh;
+    var fd = focusDate(); if (!sameDay(fd, new Date())) dayWx(fd);
 
     var lo = Math.min.apply(null, dly.temperature_2m_min), hi = Math.max.apply(null, dly.temperature_2m_max), span = Math.max(1, hi - lo), dd = "";
     for (var k = 0; k < dly.time.length; k++) {
@@ -426,12 +461,32 @@
   window.addEventListener("resize", function () { if (window.applyInsets) window.applyInsets(); });
   [150, 600, 1500].forEach(function (ms) { setTimeout(function () { if (window.applyInsets) window.applyInsets(); }, ms); });
 
+  /* Tự co chữ các số lớn khi không đủ chỗ (cỡ chữ hệ thống/app lớn, màn hẹp) */
+  var FIT = ["#clock", "#lunarBig", "#tlDay", "#wTemp", "#hTemp", ".tl-big", ".tl-mid", ".tl-right"];
+  function fitText() {
+    FIT.forEach(function (sel) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        if (!el.offsetParent) return;
+        if (el.dataset.fitOrig === undefined) el.dataset.fitOrig = el.style.fontSize || "";
+        el.style.fontSize = el.dataset.fitOrig;   // về cỡ gốc rồi mới đo lại
+        var base = parseFloat(getComputedStyle(el).fontSize), fs = base, box = el.parentElement, i = 0;
+        var tooWide = function () { return el.scrollWidth > el.clientWidth + 1 || (box && box.scrollWidth > box.clientWidth + 1); };
+        while (tooWide() && i++ < 12 && fs > base * 0.55) { fs *= 0.92; el.style.fontSize = fs + "px"; }
+      });
+    });
+  }
+  var fitT = 0;
+  function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitText, 60); }
+  window.addEventListener("resize", fitSoon);
+  new MutationObserver(fitSoon).observe(document.getElementById("homeList") || document.body, { childList: true, subtree: true, characterData: true });
+
   window.LV = window.LV || {};
   LV.NB = NB; LV.$ = $; LV.esc = esc; LV.pad = pad; LV.toast = toast; LV.openTab = openTab; LV.THU = THU; LV.THU_N = THU_N; LV.THANG_AM = THANG_AM;
   LV.curTab = function () { return curTab; };
   LV.gotoDate = function (d, m, y) { viewY = y; viewM = m; selD = [d, m, y]; openTab("tab-cal"); renderCal(); };
   LV.refreshWeather = refresh;
   LV.refreshDay = renderDayInfo;
+  LV.fitText = fitText;
   LV.holidays = holidays;
 
   tick(); setInterval(tick, 1000);

@@ -9,6 +9,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- nhắc việc đúng giờ: app lịch được dùng báo thức chính xác (Android 13+ cấp sẵn) -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- tự cập nhật trong app: Android vẫn hỏi người dùng trước khi cài -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 

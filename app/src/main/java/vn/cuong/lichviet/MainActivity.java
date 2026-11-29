@@ -151,6 +151,13 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String getHomeCfg() { return Weather.prefs(MainActivity.this).getString("home", ""); }
         @JavascriptInterface public void setHomeCfg(String json) { SettingsIO.setHome(MainActivity.this, json); }
+        @JavascriptInterface public String getQuoteFor(int d, int m, int y) {
+            try {
+                return Quotes.forDate(MainActivity.this, d, m, y);
+            } catch (Exception e) {
+                return "";
+            }
+        }
         @JavascriptInterface public String getQuote() {
             try {
                 return Quotes.today(MainActivity.this);
@@ -206,6 +213,26 @@ public class MainActivity extends Activity {
                     // đã cấp quyền nhưng tắt trong cài đặt -> mở trang cài đặt thông báo của app
                     try {
                         startActivity(new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName()));
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+        /** Đã được miễn tối ưu pin chưa (để nhắc việc/widget chạy đúng giờ trên vivo, Xiaomi...) */
+        @JavascriptInterface public boolean isBatteryFree() {
+            PowerManager pm = getSystemService(PowerManager.class);
+            return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+        }
+        @JavascriptInterface public boolean exactAlarmOk() { return Reminders.exactAllowed(MainActivity.this); }
+        @JavascriptInterface public void requestBatteryFree() {
+            main.post(() -> {
+                String[] actions = {"android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS", "android.settings.APPLICATION_DETAILS_SETTINGS"};
+                for (String a : actions) {
+                    try {
+                        Intent i = new Intent(a);
+                        if (!a.endsWith("OPTIMIZATION_SETTINGS")) i.setData(Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                        return;
                     } catch (Exception ignored) {
                     }
                 }

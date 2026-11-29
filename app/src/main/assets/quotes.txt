@@ -1,280 +1,106 @@
-Có công mài sắt, có ngày nên kim.
-Uống nước nhớ nguồn.
-Ăn quả nhớ kẻ trồng cây.
-Đi một ngày đàng, học một sàng khôn.
-Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.
-Thất bại là mẹ thành công.
-Lá lành đùm lá rách.
-Gần mực thì đen, gần đèn thì rạng.
-Tốt gỗ hơn tốt nước sơn.
-Học thầy không tày học bạn.
-Không thầy đố mày làm nên.
-Nước chảy đá mòn.
-Kiến tha lâu cũng đầy tổ.
-Chớ thấy sóng cả mà ngã tay chèo.
-Thua keo này, ta bày keo khác.
-Ăn có nhai, nói có nghĩ.
-Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa lòng nhau.
-Một con ngựa đau, cả tàu bỏ cỏ.
-Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn.
-Nhiễu điều phủ lấy giá gương, người trong một nước phải thương nhau cùng.
-Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra.
-Muốn sang thì bắc cầu kiều, muốn con hay chữ thì yêu lấy thầy.
-Ai ơi giữ chí cho bền, dù ai xoay hướng đổi nền mặc ai.
-Người có chí thì nên, nhà có nền thì vững.
-Có chí thì nên.
-Đói cho sạch, rách cho thơm.
-Giấy rách phải giữ lấy lề.
-Ăn vóc học hay.
-Tiên học lễ, hậu học văn.
-Một chữ cũng là thầy, nửa chữ cũng là thầy.
-Cẩn tắc vô áy náy.
-Chậm mà chắc.
-Dục tốc bất đạt.
-Có làm thì mới có ăn.
-Tay làm hàm nhai, tay quai miệng trễ.
-Năng nhặt chặt bị.
-Tích tiểu thành đại.
-Kiến tha lâu đầy tổ, góp gió thành bão.
-Ăn cây nào rào cây ấy.
-Một miếng khi đói bằng một gói khi no.
-Thương người như thể thương thân.
-Một điều nhịn chín điều lành.
-Biết người biết ta, trăm trận trăm thắng.
-Ở hiền gặp lành.
-Gieo gió gặt bão.
-Có đi có lại mới toại lòng nhau.
-Của cho không bằng cách cho.
-Lửa thử vàng, gian nan thử sức.
-Thuốc đắng dã tật, sự thật mất lòng.
-Nói một tấc đến trời không bằng làm được một việc.
-Hay làm thì giàu, có chí thì nên.
-Bán anh em xa, mua láng giềng gần.
-Một giọt máu đào hơn ao nước lã.
-Anh em như thể tay chân.
-Chị ngã em nâng.
-Con hơn cha là nhà có phúc.
-Cây ngay không sợ chết đứng.
-Đường đi khó vì lòng người ngại núi e sông.
-Mất lòng trước, được lòng sau.
-Nhập gia tùy tục.
-Một nụ cười bằng mười thang thuốc bổ.
-Ăn ngay nói thật, mọi tật mọi lành.
-Uốn cây từ thuở còn non, dạy con từ thuở con còn ngây thơ.
-Muốn biết phải hỏi, muốn giỏi phải học.
-Học ăn, học nói, học gói, học mở.
-Đi hỏi già, về nhà hỏi trẻ.
-Có bột mới gột nên hồ.
-Trăm hay không bằng tay quen.
-Văn ôn võ luyện.
-Nhàn cư vi bất thiện.
-Trâu chậm uống nước đục.
-Siêng làm thì có, siêng học thì hay.
-Người làm được việc lớn bắt đầu từ việc nhỏ.
-Ngọc kia chuốt mãi cũng tròn, sắt kia mài mãi cũng còn nên kim.
-Đường dài mới biết ngựa hay.
-Sông có khúc, người có lúc.
-Sau cơn mưa trời lại sáng.
-Hết cơn bĩ cực đến hồi thái lai.
-Còn nước còn tát.
-Mỗi sáng thức dậy là một lần được bắt đầu lại.
-Muốn đi nhanh hãy đi một mình, muốn đi xa hãy đi cùng nhau.
-Trời sinh voi, trời sinh cỏ.
-Người tính không bằng trời tính.
-Ăn trông nồi, ngồi trông hướng.
-Lời nói gió bay, giấy trắng mực đen.
-Một người làm quan, cả họ được nhờ.
-Tre già măng mọc.
-Quân tử nhất ngôn.
-Một lần bất tín, vạn lần bất tin.
-Chữ tín quý hơn vàng.
-Danh dự quý hơn tiền bạc.
-Vàng thật không sợ lửa.
-Lành làm gáo, vỡ làm muôi.
-Một nghề cho chín còn hơn chín nghề.
-Khéo ăn thì no, khéo co thì ấm.
-Liệu cơm gắp mắm.
-Tiết kiệm hôm nay, an tâm ngày mai.
-Ăn chắc mặc bền.
-Thời gian là vàng bạc.
-Việc hôm nay chớ để ngày mai.
-Có sức khỏe là có tất cả.
-Ăn được ngủ được là tiên.
-Cười người chớ vội cười lâu, cười người hôm trước hôm sau người cười.
-Biết thì thưa thốt, không biết thì dựa cột mà nghe.
-Ếch ngồi đáy giếng coi trời bằng vung.
-Thùng rỗng kêu to.
-Người khôn nói ít hiểu nhiều.
-Im lặng là vàng.
-Một sự bất tín, vạn sự bất tin.
-Trông mặt mà bắt hình dong.
-Đẹp nết hơn đẹp người.
-Cái nết đánh chết cái đẹp.
-Có phúc làm quan, có gan làm giàu.
-Làm ơn mắc oán chớ nản lòng làm ơn.
-Một con én không làm nên mùa xuân.
-Giỏi một nghề, biết nhiều nghề.
-Biển học không bờ.
-Học, học nữa, học mãi.
-Kiến thức là sức mạnh.
-Ngày mai bắt đầu từ hôm nay.
-Hãy sống như hôm nay là ngày cuối, hãy học như sẽ sống mãi mãi.
-Hành trình ngàn dặm bắt đầu từ một bước chân.
-Biết người là khôn, biết mình là sáng.
-Thắng người là có sức, thắng mình mới là mạnh.
-Biết đủ là giàu.
-Người biết không nói, người nói không biết.
-Nước mềm mà thắng được đá cứng.
-Việc lớn trong thiên hạ đều bắt đầu từ việc nhỏ.
-Học mà không nghĩ thì mờ, nghĩ mà không học thì nguy.
-Điều mình không muốn, chớ làm cho người.
-Biết thì nói là biết, không biết thì nói là không biết, thế mới thật là biết.
-Ba người cùng đi, ắt có người là thầy ta.
-Không sợ chậm, chỉ sợ dừng.
-Người quân tử hòa mà không đồng.
-Ôn cũ mà biết mới, có thể làm thầy.
-Muốn làm tốt việc, trước phải mài sắc công cụ.
-Lo xa thì không có buồn gần.
-Đừng lo người không biết mình, hãy lo mình không biết người.
-Người không có lòng tin thì không thể đứng vững.
-Biết rằng mình không biết gì, đó là sự hiểu biết thật.
-Một cuộc đời không tự vấn là cuộc đời không đáng sống.
-Ta là những gì ta lặp đi lặp lại mỗi ngày.
-Gốc của học vấn thì đắng, nhưng quả thì ngọt.
-Hạnh phúc phụ thuộc vào chính chúng ta.
-Người bạn là một tâm hồn trong hai thân thể.
-Khởi đầu là một nửa của mọi việc.
-Không phải vì việc khó mà ta không dám, mà vì ta không dám nên việc mới khó.
-Còn sống là còn hy vọng.
-Thời gian chữa lành mọi vết thương.
-May mắn là khi sự chuẩn bị gặp cơ hội.
-Hãy làm điều đúng, dù không ai nhìn thấy.
-Điều ta nghĩ, ta sẽ trở thành.
-Tâm yên thì mọi sự đều yên.
-Hãy tự mình thắp đuốc lên mà đi.
-Không ai cứu ta ngoài chính ta.
-Hận thù không xóa được hận thù, chỉ có tình thương mới xóa được.
-Giọt nước đầy dần thì bình cũng đầy.
-Quá khứ đã qua, tương lai chưa tới, hãy sống trọn hôm nay.
-Một ngọn nến thắp được ngàn ngọn nến mà không ngắn đi.
-Sức khỏe là món quà lớn nhất, biết đủ là tài sản lớn nhất.
-Lời nói tử tế không tốn gì, nhưng mang lại nhiều điều tốt.
-Đêm tối nhất là lúc gần bình minh.
-Hãy là sự thay đổi mà bạn muốn thấy trên thế giới.
-Sống đơn giản để người khác đơn giản sống.
-Sức mạnh không đến từ thể xác, mà từ ý chí kiên cường.
-Ngày mai sẽ khác nếu hôm nay bạn khác.
-Đầu tư vào kiến thức mang lại lợi nhuận cao nhất.
-Thức khuya dậy sớm khiến người khỏe, giàu và khôn ngoan.
-Đừng để đến ngày mai việc có thể làm hôm nay.
-Một đồng tiết kiệm là một đồng kiếm được.
-Thất bại trong chuẩn bị là chuẩn bị cho thất bại.
-Có ý chí ắt có con đường.
-Thiên tài là một phần trăm cảm hứng và chín mươi chín phần trăm mồ hôi.
-Tôi không thất bại, tôi chỉ tìm ra những cách không hiệu quả.
-Kiên nhẫn là cay đắng, nhưng quả của nó thì ngọt.
-Ai cũng muốn thay đổi thế giới, ít ai nghĩ đến thay đổi chính mình.
-Hạnh phúc không phải là điểm đến, mà là con đường.
-Hãy biết ơn những gì đang có.
-Mỗi ngày là một cơ hội mới.
-Cười nhiều hơn, lo ít đi.
-Việc gì khó, cứ làm từng bước nhỏ.
-Bình tĩnh là sức mạnh.
-Lắng nghe nhiều hơn nói.
-Giữ lời hứa là giữ chữ tín.
-Kỷ luật là cầu nối giữa mục tiêu và thành tựu.
-Đừng so sánh mình với người khác, hãy so với chính mình hôm qua.
-Nghỉ ngơi cũng là một phần của công việc.
-Người lạc quan thấy cơ hội trong mọi khó khăn.
-Không có áp lực, không có kim cương.
-Chất lượng không phải là hành động, mà là thói quen.
-Đơn giản là đỉnh cao của sự tinh tế.
-Biết lắng nghe là biết học hỏi.
-Làm ít mà tốt hơn làm nhiều mà dở.
-Tri thức bắt đầu từ sự tò mò.
-Thời gian không chờ đợi ai.
-Đừng đếm ngày, hãy làm cho ngày đáng đếm.
-Mọi thứ đều khó trước khi trở nên dễ dàng.
-Người thành công là người đứng dậy nhiều hơn số lần vấp ngã.
-Lòng tốt là ngôn ngữ mà người điếc nghe được, người mù thấy được.
-Một trái tim biết ơn là khởi đầu của sự giàu có.
-Cuộc sống là 10% những gì xảy ra và 90% cách ta phản ứng.
-Hãy bắt đầu từ nơi bạn đứng, dùng những gì bạn có.
-Thái độ quyết định độ cao.
-Đừng sợ đi chậm, chỉ sợ đứng yên.
-Nụ cười là khoảng cách ngắn nhất giữa hai người.
-Gia đình là nơi cuộc sống bắt đầu và tình yêu không bao giờ kết thúc.
-Sức khỏe là vàng.
-Làm việc chăm chỉ trong im lặng, để thành công lên tiếng.
-Ước mơ không thành hiện thực qua phép màu, mà qua mồ hôi và quyết tâm.
-Hãy làm những gì bạn yêu, và yêu những gì bạn làm.
-Đọc sách là cách du hành không cần hành lý.
-Một cuốn sách hay là người bạn tốt.
-Người khôn học từ sai lầm của người khác.
-Sai lầm lớn nhất là sợ mắc sai lầm.
-Mỗi chuyên gia đều từng là người mới bắt đầu.
-Không gì là không thể với một người luôn cố gắng.
-Hãy tử tế, vì ai cũng đang chiến đấu một trận chiến riêng.
-Tha thứ là món quà cho chính mình.
-Sống chậm lại, nghĩ khác đi, yêu thương nhiều hơn.
-Bình yên đến từ bên trong.
-Biết đủ thì vui.
-Hôm nay là món quà, vì thế nó gọi là hiện tại.
-Đừng chờ cơ hội, hãy tạo ra nó.
-Thành công là tổng của những nỗ lực nhỏ lặp lại mỗi ngày.
-Không ai giàu ba họ, không ai khó ba đời.
-Có chí làm quan, có gan làm giàu.
-Ăn cỗ đi trước, lội nước theo sau.
-Ăn xem nồi, ngồi xem hướng.
-Nói phải củ cải cũng nghe.
-Ăn có mời, làm có khiến.
-Mưa dầm thấm lâu.
-Năng mưa thì giếng năng đầy.
-Ở bầu thì tròn, ở ống thì dài.
-Xa mặt cách lòng.
-Lời chào cao hơn mâm cỗ.
-Một người vì mọi người, mọi người vì một người.
-Đoàn kết là sức mạnh.
-Chung sức đồng lòng thì việc gì cũng xong.
-Đồng tiền đi liền khúc ruột.
-Tiền nào của nấy.
-Của bền tại người.
-Tham thì thâm.
-Một nghề thì sống, đống nghề thì chết.
-Cầm vàng mà lội qua sông, vàng rơi chẳng tiếc, tiếc công cầm vàng.
-Học một biết mười.
-Thầy giỏi thì trò hay.
-Đất lành chim đậu.
-Hữu xạ tự nhiên hương.
-Người khôn của khó.
-Chọn bạn mà chơi, chọn nơi mà ở.
-Thật thà là cha quỷ quái.
-Vạn sự khởi đầu nan.
-Có kiêng có lành.
-Một mặt người bằng mười mặt của.
-Người sống hơn đống vàng.
-Muốn ăn thì lăn vào bếp.
-Chuột chạy cùng sào thì phải tìm lối khác.
-Đứng núi này trông núi nọ thì chẳng đến đâu.
-Được voi đòi tiên là tự làm khổ mình.
-Ăn bớt bát, nói bớt lời.
-Lựa lời mà nói cho vừa lòng nhau.
-Ai ơi chớ vội cười nhau, ngẫm mình cho tỏ trước sau hãy cười.
-Ngựa chạy có bầy, chim bay có bạn.
-Nhất nghệ tinh, nhất thân vinh.
-Rừng vàng biển bạc.
-Có cứng mới đứng đầu gió.
-Gian nan mới biết anh hùng.
-Thắng không kiêu, bại không nản.
-Sai một ly, đi một dặm.
-Đo lường hai lần, cắt một lần.
-Kế hoạch tốt là một nửa thành công.
-Đặt mục tiêu rõ ràng, đi từng bước chắc.
-Việc nhỏ làm tốt sẽ thành việc lớn.
-Ai chăm chỉ ắt có ngày gặt hái.
-Hôm nay vất vả, ngày mai nhẹ nhàng.
-Sống là cho đâu chỉ nhận riêng mình.
-Lòng biết ơn làm cho cuộc sống đủ đầy.
-Ngủ đủ, ăn lành, đi bộ mỗi ngày.
-Một tâm hồn vui là liều thuốc tốt.
-Hãy mỉm cười với ngày mới.
+# Kho châm ngôn Lịch Việt — mỗi dòng: Câu nói — Người nói (nguồn)
+# Chỉ đưa câu có nguồn rõ ràng. Câu cổ (Tôn Tử, Khổng Tử, Lão Tử...) là bản dịch nghĩa của Lịch Việt.
+# Dòng bắt đầu bằng # bị bỏ qua. Muốn thêm câu: thêm một dòng đúng định dạng.
+
+# ===== Chủ tịch Hồ Chí Minh =====
+Không có gì quý hơn độc lập, tự do. — Chủ tịch Hồ Chí Minh (Lời kêu gọi, 1966)
+Vì lợi ích mười năm thì phải trồng cây, vì lợi ích trăm năm thì phải trồng người. — Chủ tịch Hồ Chí Minh (1958)
+Dễ trăm lần không dân cũng chịu, khó vạn lần dân liệu cũng xong. — Chủ tịch Hồ Chí Minh (Dân vận, 1949)
+Đoàn kết, đoàn kết, đại đoàn kết. Thành công, thành công, đại thành công. — Chủ tịch Hồ Chí Minh
+Dĩ bất biến, ứng vạn biến. — Chủ tịch Hồ Chí Minh (dặn cụ Huỳnh Thúc Kháng, 1946)
+Học hỏi là một việc phải tiếp tục suốt đời. — Chủ tịch Hồ Chí Minh
+Có tài mà không có đức là người vô dụng, có đức mà không có tài thì làm việc gì cũng khó. — Chủ tịch Hồ Chí Minh
+Việc gì có lợi cho dân, ta phải hết sức làm; việc gì có hại cho dân, ta phải hết sức tránh. — Chủ tịch Hồ Chí Minh (1945)
+Một tấm gương sống còn có giá trị hơn một trăm bài diễn văn tuyên truyền. — Chủ tịch Hồ Chí Minh
+Các vua Hùng đã có công dựng nước, Bác cháu ta phải cùng nhau giữ lấy nước. — Chủ tịch Hồ Chí Minh (Đền Hùng, 1954)
+
+# ===== Đại tướng Võ Nguyên Giáp =====
+Thần tốc, thần tốc hơn nữa, táo bạo, táo bạo hơn nữa, tranh thủ từng giờ, từng phút, xốc tới mặt trận. — Đại tướng Võ Nguyên Giáp (mệnh lệnh 7/4/1975)
+Đánh chắc, tiến chắc. — Đại tướng Võ Nguyên Giáp (phương châm chiến dịch Điện Biên Phủ, 1954)
+Chúng tôi đánh bại quân đội đế quốc hiện đại bằng tinh thần yêu nước của nhân dân cùng với chủ nghĩa anh hùng cách mạng. — Đại tướng Võ Nguyên Giáp (1995)
+
+# ===== Binh pháp Tôn Tử =====
+Biết người biết ta, trăm trận không nguy. — Tôn Tử (Mưu công)
+Không đánh mà khuất phục được người mới là giỏi nhất trong cái giỏi. — Tôn Tử (Mưu công)
+Người thắng trận là người thắng trước rồi mới đánh; kẻ thua là kẻ đánh trước rồi mới tìm cách thắng. — Tôn Tử (Quân hình)
+Nhanh như gió, lặng như rừng, đánh như lửa, vững như núi. — Tôn Tử (Quân tranh)
+Nước không có hình dạng cố định, binh không có thế cố định. — Tôn Tử (Hư thực)
+Đánh vào chỗ không phòng bị, xuất hiện ở nơi không ngờ tới. — Tôn Tử (Kế)
+Làm cho mình không thể bị đánh bại là ở ta; có thắng được hay không là ở địch. — Tôn Tử (Quân hình)
+Người giỏi dùng binh, tìm thắng ở thế chứ không đòi hỏi ở người. — Tôn Tử (Binh thế)
+Chưa đánh mà tính toán ở miếu đường đã thắng, là vì tính được nhiều điều. — Tôn Tử (Kế)
+Binh quý ở thắng, không quý ở kéo dài. — Tôn Tử (Tác chiến)
+Đừng cậy địch không đến, hãy cậy ta luôn sẵn sàng. — Tôn Tử (Cửu biến)
+Biết lúc nào nên đánh, lúc nào không nên đánh thì thắng. — Tôn Tử (Mưu công)
+Thấy lợi mà động, không lợi thì dừng. — Tôn Tử (Hỏa công)
+Chủ tướng không vì giận mà khởi binh, không vì bực mà đánh trận. — Tôn Tử (Hỏa công)
+
+# ===== Cổ nhân phương Đông =====
+Học mà không suy nghĩ thì uổng công, suy nghĩ mà không học thì nguy. — Khổng Tử (Luận ngữ)
+Điều gì mình không muốn, chớ làm cho người khác. — Khổng Tử (Luận ngữ)
+Ôn cũ mà biết mới, có thể làm thầy người được. — Khổng Tử (Luận ngữ)
+Ba người cùng đi, ắt có người là thầy ta. — Khổng Tử (Luận ngữ)
+Biết thì nói là biết, không biết thì nói là không biết, thế mới thật là biết. — Khổng Tử (Luận ngữ)
+Quá cũng như chưa tới. — Khổng Tử (Luận ngữ)
+Người quân tử hòa mà không đồng, kẻ tiểu nhân đồng mà không hòa. — Khổng Tử (Luận ngữ)
+Hành trình ngàn dặm bắt đầu từ một bước chân. — Lão Tử (Đạo đức kinh)
+Biết người là trí, biết mình là sáng. — Lão Tử (Đạo đức kinh)
+Thắng người là có sức, thắng mình mới là mạnh. — Lão Tử (Đạo đức kinh)
+Biết đủ thì không nhục, biết dừng thì không nguy. — Lão Tử (Đạo đức kinh)
+Trên đời không gì mềm yếu bằng nước, nhưng phá được cứng mạnh thì không gì hơn nước. — Lão Tử (Đạo đức kinh)
+Cây lớn một vòng ôm mọc từ mầm nhỏ; đài cao chín tầng khởi từ một sọt đất. — Lão Tử (Đạo đức kinh)
+Trời giao trọng trách cho ai, ắt trước làm khổ tâm chí, nhọc gân cốt người ấy. — Mạnh Tử
+Được lòng người thì được thiên hạ. — Mạnh Tử
+Đời người có hạn, mà hiểu biết thì vô hạn. — Trang Tử
+Không tích từng bước nhỏ thì không đi được nghìn dặm. — Tuân Tử (Khuyến học)
+Màu xanh lấy từ cây chàm mà xanh hơn chàm. — Tuân Tử (Khuyến học)
+
+# ===== Cổ nhân nước Việt =====
+Việc nhân nghĩa cốt ở yên dân. — Nguyễn Trãi (Bình Ngô đại cáo)
+Lấy đại nghĩa để thắng hung tàn, lấy chí nhân để thay cường bạo. — Nguyễn Trãi (Bình Ngô đại cáo)
+Hiền tài là nguyên khí của quốc gia. — Thân Nhân Trung (Bia Tiến sĩ, 1442)
+Đầu thần chưa rơi xuống đất, xin bệ hạ đừng lo. — Trần Thủ Độ (1258)
+Khoan thư sức dân để làm kế sâu rễ bền gốc, đó là thượng sách giữ nước. — Trần Hưng Đạo
+Ta thường tới bữa quên ăn, nửa đêm vỗ gối, ruột đau như cắt, nước mắt đầm đìa. — Trần Hưng Đạo (Hịch tướng sĩ)
+Ta muốn cưỡi cơn gió mạnh, đạp luồng sóng dữ, chém cá kình ở biển Đông. — Bà Triệu (theo sử sách)
+
+# ===== Vĩ nhân thế giới =====
+Trí tưởng tượng quan trọng hơn kiến thức. — Albert Einstein (1929)
+Cuộc sống giống như đi xe đạp: muốn giữ thăng bằng, bạn phải tiếp tục tiến lên. — Albert Einstein (thư gửi con trai, 1930)
+Nếu tôi nhìn được xa hơn, đó là nhờ đứng trên vai những người khổng lồ. — Isaac Newton (1675)
+Một cuộc đời không tự vấn thì không đáng sống. — Socrates (theo Plato, Biện từ)
+Hãy cho tôi một điểm tựa, tôi sẽ nâng cả Trái Đất. — Archimedes
+Giáo dục là vũ khí mạnh nhất có thể dùng để thay đổi thế giới. — Nelson Mandela (2003)
+Bóng tối không thể xua tan bóng tối, chỉ ánh sáng mới làm được. Hận thù không thể xua tan hận thù, chỉ tình thương mới làm được. — Martin Luther King Jr.
+Thiên tài là một phần trăm cảm hứng và chín mươi chín phần trăm mồ hôi. — Thomas Edison
+Cách duy nhất để làm nên việc lớn là yêu việc mình làm. — Steve Jobs (Stanford, 2005)
+Hãy cứ khát khao, hãy cứ dại khờ. — Steve Jobs (Stanford 2005, trích Whole Earth Catalog)
+Tôi đã thất bại hết lần này đến lần khác, và đó là lý do tôi thành công. — Michael Jordan (quảng cáo Nike, 1997)
+Tri thức là sức mạnh. — Francis Bacon
+Tôi tư duy, nên tôi tồn tại. — René Descartes
+Không có gì vĩ đại trên đời được hoàn thành mà thiếu đam mê. — Hegel
+Thời gian là thứ chúng ta muốn có nhất, nhưng lại dùng tệ nhất. — William Penn
+Hãy chăm sóc những phút giây, rồi giờ giấc sẽ tự chăm sóc mình. — Lord Chesterfield (1747)
+Biết mà không làm thì chưa phải là biết. — Vương Dương Minh
+
+# ===== Góc tích cực thời nay =====
+Bình tĩnh, tự tin, không cay cú. — Góc tích cực
+Chậm mà chắc, chắc mà vui. — Góc tích cực
+Hôm nay mệt thì nghỉ, đừng bỏ cuộc. — Góc tích cực
+Không ai đứng mãi ở vạch xuất phát, chỉ cần bạn bước. — Góc tích cực
+Kỷ luật hôm nay là tự do của ngày mai. — Góc tích cực
+Làm xong còn hơn làm hoàn hảo. — Góc tích cực
+Đừng so mình với người khác, hãy so với chính mình hôm qua. — Góc tích cực
+Mỗi ngày tiến một chút, một năm sẽ khác rất nhiều. — Góc tích cực
+Ngủ đủ, ăn ngon, làm hết mình, sống tử tế. — Góc tích cực
+Muốn đi nhanh hãy đi một mình, muốn đi xa hãy đi cùng nhau. — Tục ngữ châu Phi
+Cười lên, hôm nay là một ngày đẹp trời để bắt đầu lại. — Góc tích cực
+Sống chậm lại một chút, thương mình nhiều hơn một chút. — Góc tích cực
+Việc hôm nay chớ để ngày mai. — Tục ngữ
+Thất bại là mẹ thành công. — Tục ngữ
+Có công mài sắt, có ngày nên kim. — Tục ngữ
+Uống nước nhớ nguồn. — Tục ngữ
+Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao. — Ca dao
+Đi một ngày đàng, học một sàng khôn. — Tục ngữ
+Thương người như thể thương thân. — Tục ngữ
+Ăn quả nhớ kẻ trồng cây. — Tục ngữ

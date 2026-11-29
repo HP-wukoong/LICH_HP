@@ -166,6 +166,13 @@ with sync_playwright() as p:
     expect(order() == ["date", "tet", "wx", "hint", "hours", "age", "info"], "Kiểu A bị đổi thứ tự")
     pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
     pg.click('#homeMode .chp[data-v="B"]'); pg.click("#homeReset"); pg.wait_for_timeout(200)
+    # sắp xếp bằng nút ↑↓
+    pg.click('#homeOrder button[data-k="info"][data-d="-1"]'); pg.wait_for_timeout(150)
+    ob = json.loads(pg.evaluate("AndroidBridge.getHomeCfg()"))["order"]["B"]
+    expect(ob.index("info") == 5, f"Nút ↑ không đưa mục lên: {ob}")
+    expect(pg.evaluate("document.querySelector('#homeOrder button[data-k=\\'date\\'][data-d=\\'-1\\']').disabled"), "Mục đầu vẫn bấm ↑ được")
+    expect(pg.is_visible("#batAsk"), "Không nhắc cho phép chạy nền khi đang bị tối ưu pin")
+    pg.click("#homeReset"); pg.wait_for_timeout(150)
     expect(json.loads(pg.evaluate("AndroidBridge.getHomeCfg()"))["order"]["B"] == ["date", "tet", "wx", "hint", "age", "hours", "info"], "Đặt lại thứ tự không đúng")
     # cảm ứng thật (CDP): giữ 0,6 s rồi kéo; trang không được cuộn theo
     pg.click('nav.bottom button[data-tab="tab-today"]'); pg.wait_for_timeout(400)
@@ -252,6 +259,21 @@ with sync_playwright() as p:
     pg.click('nav.bottom button[data-tab="tab-cal"]'); pg.wait_for_timeout(400)
     expect(cal_state() == [f"Tháng {today.month}, {today.year}", str(today.day)], f"Mục Lịch không mở ra ngày hiện tại: {cal_state()}")
     pg.click('nav.bottom button[data-tab="tab-today"]'); pg.wait_for_timeout(400)
+    # thời tiết theo ngày đang lật (+1: có trong dự báo 7 ngày; +10: ngoài dự báo)
+    pg.click('nav.bottom button[data-tab="tab-today"]'); pg.wait_for_timeout(300)
+    if pg.is_visible("#tlToday"): pg.click("#tlToday"); pg.wait_for_timeout(600)
+    pg.evaluate("LV.flipDay(1)"); pg.wait_for_timeout(700)
+    tm = today + datetime.timedelta(days=1)
+    expect("Dự báo ngày mai" in pg.inner_text("#upd"), "Ô thời tiết không chuyển sang dự báo ngày mai: " + pg.inner_text("#upd"))
+    expect(pg.inner_text("#wTemp") == "28°", "Nhiệt độ ngày mai phải là cao nhất của ngày mai (28°): " + pg.inner_text("#wTemp"))
+    expect(pg.evaluate("document.querySelectorAll('#hours5 > div').length") == 5, "Thiếu 5 mốc giờ của ngày mai")
+    expect("Tôn Tử" in pg.inner_text("#tlQuote"), "Châm ngôn ngày khác không theo ngày / thiếu tác giả")
+    for _ in range(10): pg.evaluate("LV.flipDay(1)"); pg.wait_for_timeout(40)
+    pg.wait_for_timeout(600)
+    expect("Chưa có dự báo" in pg.inner_text("#wDesc"), "Ngoài 7 ngày không báo 'chưa có dự báo'")
+    pg.click("#tlToday"); pg.wait_for_timeout(600)
+    expect("Dự báo" not in pg.inner_text("#upd") and pg.inner_text("#wTemp") == "25°", "Về hôm nay mà thời tiết chưa trở lại hiện tại")
+    expect("Tục ngữ" in pg.inner_text("#tlQuote"), "Châm ngôn hôm nay thiếu tác giả")
     order0 = pg.evaluate("[...document.querySelectorAll('#homeList > .hitem')].map(e=>e.dataset.k)")
     expect(order0[0] == "date", "Vuốt lịch làm xáo thứ tự trang chủ")
     ctx.close()
@@ -317,6 +339,22 @@ with sync_playwright() as p:
     pg.wait_for_timeout(500)
     expect(pg.is_visible("#updSheet") and "3.6.0" in pg.inner_text("#updVer"), "Mở từ thông báo không hiện bảng cập nhật")
     ctx.close()
+
+    # cỡ chữ lớn (giả lập textZoom của WebView): không tràn ngang, số lớn không bị cắt
+    ZOOM = """(z)=>{ document.querySelectorAll('body *').forEach(e=>{ if(!e.dataset.fz) e.dataset.fz=parseFloat(getComputedStyle(e).fontSize); });
+      document.querySelectorAll('body *').forEach(e=>{ e.style.fontSize=(e.dataset.fz*z)+'px'; e.dataset.fitOrig=e.style.fontSize; }); LV.fitText(); }"""
+    CUT = """()=>{ const out=[]; if(document.documentElement.scrollWidth>innerWidth) out.push('tràn ngang');
+      document.querySelectorAll('#clock,#lunarBig,#tlDay,.tl-big,.tl-mid,.tl-right,#wTemp,#hTemp').forEach(e=>{ if(e.offsetParent && (e.scrollWidth>e.clientWidth+1)) out.push(e.id||e.className); });
+      return out; }"""
+    for mode in ("A", "B"):
+        for z in (1.15, 1.3):
+            ctx, pg, tag = page(extra={"home": json.dumps({"mode": mode, "tip": True, "flipTip": True})})
+            for tab in (("tab-today", "tab-cal", "tab-weather", "tab-set") if mode == "A" else ("tab-today",)):
+                pg.click(f'nav.bottom button[data-tab="{tab}"]'); pg.wait_for_timeout(300)
+                pg.evaluate(ZOOM, z); pg.wait_for_timeout(150)
+                bad = pg.evaluate(CUT)
+                expect(not bad, f"Cỡ chữ {int(z*100)}% kiểu {mode} {tab}: {bad}")
+            ctx.close()
 
     # chế độ tiết kiệm pin
     ctx, pg, tag = page(extra={"lite": True})

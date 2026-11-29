@@ -42,6 +42,7 @@
     document.body.classList.toggle("home-b", cfg.mode === "B");
     applyOrder(); syncBg(); renderB();
     document.querySelectorAll("#homeMode .chp").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === cfg.mode); });
+    if (LV.renderHomeOrder) LV.renderHomeOrder();
     if (animate) { list.classList.remove("swap"); void list.offsetWidth; list.classList.add("swap"); }
   }
   function setMode(m) { if (m === cfg.mode) return; cfg.mode = m; off = 0; lastDay = ""; save(); apply(true); syncDay(); LV.toast(m === "B" ? "Trang chủ: Tờ lịch xé" : "Trang chủ: Kính lỏng"); }
@@ -85,8 +86,11 @@
     if (hol.length) { q.classList.add("hol"); q.textContent = hol.join(" · "); }
     else {
       q.classList.remove("hol");
-      var text = off === 0 ? quote() : QUOTES[((y * 372 + m * 31 + d) % QUOTES.length + QUOTES.length) % QUOTES.length];
-      q.textContent = "“" + text.replace(/^["“]|["”]$/g, "") + "”";
+      var raw = "";
+      try { if (NB && NB.getQuoteFor) raw = NB.getQuoteFor(d, m, y); } catch (e) {}
+      if (!raw) raw = off === 0 ? quote() : QUOTES[((y * 372 + m * 31 + d) % QUOTES.length + QUOTES.length) % QUOTES.length];
+      var k = raw.lastIndexOf(" — "), text = k > 0 ? raw.slice(0, k) : raw, who = k > 0 ? raw.slice(k + 3) : "";
+      q.innerHTML = "“" + esc(text.replace(/^["“]|["”]$/g, "")) + "”" + (who ? '<span class="tl-auth">— ' + esc(who) + "</span>" : "");
     }
   }
   /* lật tờ lịch: dir = +1 ngày sau (vuốt trái), -1 ngày trước (vuốt phải) */
@@ -164,7 +168,7 @@
     document.body.classList.remove("dragging");
     cfg.order[cfg.mode] = [].map.call(list.children, function (x) { return x.getAttribute("data-k"); });
     if (!cfg.tip) { cfg.tip = true; $("dragTip").hidden = true; }
-    save(); justDragged = Date.now();
+    save(); justDragged = Date.now(); renderHomeOrder();
     setTimeout(function () { if (LV.fx) LV.fx.drop(el); }, 200);
   }
   function autoScroll() { // gần mép màn hình thì tự cuộn
@@ -203,6 +207,23 @@
   $("tlHint").hidden = !!cfg.flipTip;
   $("dragTipOk").onclick = function () { cfg.tip = true; save(); $("dragTip").hidden = true; };
 
+  /* Sắp xếp bằng nút ↑↓ trong Cài đặt (thay cho nhấn giữ – dễ dùng hơn, hỗ trợ trình đọc màn hình) */
+  var NAMES = { date: "Ngày giờ / Tờ lịch", tet: "Đếm ngược Tết", wx: "Thời tiết", hint: "Gợi ý mưa", hours: "Thời tiết 5 mốc giờ", age: "Tốt xấu theo tuổi", info: "Thông tin ngày" };
+  function renderHomeOrder() {
+    var o = cfg.order[cfg.mode], box = $("homeOrder");
+    if (!box) return;
+    box.innerHTML = o.map(function (k, i) {
+      return '<div class="ord"><span>' + (i + 1) + ". " + NAMES[k] + '</span><button class="small" data-k="' + k + '" data-d="-1" aria-label="Đưa ' + NAMES[k] + ' lên"' + (i === 0 ? " disabled" : "") +
+        '>↑</button><button class="small" data-k="' + k + '" data-d="1" aria-label="Đưa ' + NAMES[k] + ' xuống"' + (i === o.length - 1 ? " disabled" : "") + ">↓</button></div>";
+    }).join("");
+  }
+  $("homeOrder").onclick = function (e) {
+    var b = e.target.closest("button[data-k]"); if (!b) return;
+    var o = cfg.order[cfg.mode], i = o.indexOf(b.getAttribute("data-k")), j = i + (+b.getAttribute("data-d"));
+    if (i < 0 || j < 0 || j >= o.length) return;
+    o.splice(j, 0, o.splice(i, 1)[0]); save(); applyOrder(); renderHomeOrder();
+  };
+  LV.renderHomeOrder = renderHomeOrder;
   LV.homeCfg = function () { return JSON.parse(JSON.stringify(cfg)); };
   apply(false);
 })();

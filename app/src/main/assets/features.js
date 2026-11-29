@@ -252,13 +252,20 @@
     $("nMung1").checked = !!c.mung1; $("nRam").checked = !!c.ram; $("nRain").checked = !!c.rain; $("nHeat").checked = !!c.heat;
     $("nHour").innerHTML = [5, 6, 7, 8, 19, 20].map(function (h) { return '<button class="chp' + (h === c.hour ? " on" : "") + '" data-v="' + h + '">' + h + "h</button>"; }).join("");
   }
+  function renderBattery() {
+    var free = call("isBatteryFree", true), exact = call("exactAlarmOk", true);
+    $("batteryRow").innerHTML = free && exact ? "" : '<div class="warnbox">' + (free ? "" : "Máy đang tối ưu pin cho Lịch Việt nên nhắc việc, widget có thể trễ hoặc không chạy. ") +
+      (exact ? "" : "Chưa được dùng báo thức chính xác. ") + '<button class="small primary" id="batAsk">Cho phép chạy nền</button>' +
+      '<div class="muted" style="font-size:12px;margin-top:6px">Trên vivo: thêm Cài đặt › Pin › Quản lý điện năng nền › Lịch Việt › Cho phép.</div></div>';
+    if (!(free && exact)) $("batAsk").onclick = function () { call("requestBatteryFree"); };
+  }
   function setNotif(patch) { var c = notifCfg(); for (var k in patch) c[k] = patch[k]; call("setNotif", null, JSON.stringify(c)); renderNotif(); renderRems(); }
   [["nMung1", "mung1"], ["nRam", "ram"], ["nRain", "rain"], ["nHeat", "heat"]].forEach(function (x) {
     $(x[0]).onchange = function () { var o = {}; o[x[1]] = this.checked; setNotif(o); };
   });
   $("nHour").onclick = function (e) { var b = e.target.closest(".chp"); if (b) setNotif({ hour: +b.getAttribute("data-v") }); };
   $("nTest").onclick = function () { if (!call("hasNotifPermission", false)) { call("requestNotifPermission"); return; } call("testNotif"); toast("Đã gửi thông báo thử"); };
-  window.onPermChanged = function () { if (LV.curTab() === "tab-set") { renderNotif(); renderLoc(); } renderRems(); updResume(); };
+  window.onPermChanged = function () { if (LV.curTab() === "tab-set") { renderNotif(); renderLoc(); renderBattery(); } renderRems(); updResume(); };
 
   /* ---------------- Cài đặt: cỡ chữ ---------------- */
   function renderZoom() {
@@ -293,7 +300,7 @@
   $("logClear").onclick = function () { call("clearCrashLog"); renderLog(); toast("Đã xóa nhật ký"); };
 
   /* ---------------- Gắn vào app ---------------- */
-  LV.renderSettingsExtra = function () { renderLoc(); renderNotif(); renderZoom(); renderLog(); if (lastUpd) window.onUpdate(JSON.stringify(lastUpd)); };
+  LV.renderSettingsExtra = function () { renderLoc(); renderNotif(); renderBattery(); if (LV.renderHomeOrder) LV.renderHomeOrder(); renderZoom(); renderLog(); if (lastUpd) window.onUpdate(JSON.stringify(lastUpd)); };
   var ver = call("getVersion", ""); if (ver) { $("verNote").textContent = ver; $("updInfo").textContent = "Đang dùng " + ver; }
   loadRems(); renderRems(); renderTet();
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { renderTet(); renderRems(); } });
