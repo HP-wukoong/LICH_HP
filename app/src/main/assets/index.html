@@ -202,6 +202,11 @@
       <div class="sec">CHÂM NGÔN CỦA TÔI</div>
       <div class="muted" style="margin-bottom:8px">Mỗi dòng một câu, ghi tác giả sau dấu " — ". VD: <i>Câu nói — Tên người (nguồn)</i>. Câu của bạn hiện trên tờ lịch và widget.</div>
       <textarea id="myQ" rows="5" placeholder="Câu nói — Tác giả" aria-label="Châm ngôn của tôi"></textarea>
+      <details class="myqpaste" style="margin-top:8px"><summary class="link">Dán nhanh cả danh sách (tự gắn tên tác giả)</summary>
+        <label class="field" style="margin-top:6px">Tác giả gắn cho các câu<input type="text" id="myQAuth" maxlength="80" placeholder="VD: Tên người (tên sách)"></label>
+        <textarea id="myQPaste" rows="4" placeholder="Dán danh sách có dấu ngoặc kép, gạch đầu dòng… App tự lấy phần trong ngoặc kép" aria-label="Dán danh sách châm ngôn"></textarea>
+        <button class="small" id="myQAdd">Thêm vào danh sách</button>
+      </details>
       <div class="chips" id="myQMode" style="margin-top:8px"><button class="chp" data-v="mix">Trộn với kho của app</button><button class="chp" data-v="mine">Chỉ câu của tôi</button></div>
       <div class="secrow" style="margin-top:8px"><div class="muted" id="myQInfo"></div><button class="small primary" id="myQSave">Lưu</button></div>
     </div>

@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 3.7.2
+- Châm ngôn của tôi: **dán nhanh cả danh sách** – app tự lấy phần trong ngoặc kép, bỏ gạch đầu dòng, tiêu đề, câu trùng; câu chữ Hán thì lấy bản dịch trong ngoặc; tự gắn tên tác giả bạn nhập.
+
 ## 3.7.1
 - **Châm ngôn của tôi** (Cài đặt): tự nhập câu yêu thích, mỗi dòng "Câu — Tác giả"; chọn trộn với kho của app hoặc chỉ hiện câu của mình. Câu hiện trên tờ lịch, widget, ảnh chia sẻ; có trong sao lưu.
 - Giản lược tục ngữ trong kho châm ngôn (còn 2 câu).

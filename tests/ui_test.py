@@ -401,6 +401,8 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('myQ').scrollIntoView({block:'center'})")
     pg.fill("#myQ", "Câu một — Tôi\nCâu hai — Tôi"); pg.click('#myQMode [data-v="mine"]'); pg.click("#myQSave"); pg.wait_for_timeout(200)
     mq = json.loads(pg.evaluate("AndroidBridge.getMyQuotes()"))
+    pq = pg.evaluate("""LV.parseQuotes('1. Nhóm A\\n• “Câu thử nghiệm số một.”\\n• "Câu thử nghiệm số hai."\\n• “Câu thử nghiệm số một.”\\n• "天地間無事" (Bản dịch câu ba.)\\nNguồn: web\\n12 thg 9 — “Câu A” · “Câu B” · “Câu C”\\n• “Câu thử nghiệm số hai. Có thêm phần sau.”', 'Nhân vật X')""")
+    expect(pq == ["Câu thử nghiệm số một. — Nhân vật X", "Bản dịch câu ba. — Nhân vật X", "Câu thử nghiệm số hai. Có thêm phần sau. — Nhân vật X"], f"Dán nhanh châm ngôn sai: {pq}")
     expect(mq["mode"] == "mine" and mq["text"].count("Tôi") == 2 and "2 câu" in pg.inner_text("#myQInfo"), f"Không lưu được châm ngôn của tôi: {mq}")
     ctx.close()
 

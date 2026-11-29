@@ -94,6 +94,32 @@
     $("myQInfo").textContent = count($("myQ").value) + " câu";
     $("myQ").addEventListener("input", function () { $("myQInfo").textContent = count($("myQ").value) + " câu (chưa lưu)"; });
     $("myQMode").onclick = function (e) { var b = e.target.closest("[data-v]"); if (b) { mode = b.getAttribute("data-v"); paint(); } };
+    /* Lấy câu từ một danh sách dán vào: ưu tiên phần trong ngoặc kép; câu chữ Hán thì dùng bản dịch trong ngoặc đơn. */
+    LV.parseQuotes = function (text, auth) {
+      var out = [], seen = {}, au = (auth || "").trim();
+      text.split(/\r?\n/).forEach(function (line) {
+        if ((line.match(/[“”"]/g) || []).length > 2) return; // dòng liệt kê nhiều câu (đoạn trích kết quả tìm kiếm) – bỏ
+        var m = /[“"]([^”"]{4,400})[”"]/.exec(line), q = m ? m[1].trim() : "";
+        if (q && /[\u3400-\u9fff]/.test(q)) { var tr = /\(([^()]{4,400})\)\s*$/.exec(line); q = tr ? tr[1].trim() : ""; }
+        if (!q) return;
+        q = q.replace(/\s+/g, " ").replace(/\s—\s/g, " - ");
+        var key = q.toLowerCase();
+        if (seen[key]) return; seen[key] = 1;
+        out.push(q);
+      });
+      // câu ngắn là phần đầu của câu dài hơn -> giữ câu dài
+      var base = function (s) { return s.toLowerCase().replace(/[.…!?;,\s]+$/, ""); };
+      out = out.filter(function (s, i) { var b = base(s); return !out.some(function (o, j) { return j !== i && o.length > s.length && base(o).indexOf(b) === 0; }); });
+      return out.map(function (q) { return au ? q + " — " + au : q; });
+    };
+    $("myQAdd").onclick = function () {
+      var have = $("myQ").value.split("\n").map(function (s) { return s.trim().toLowerCase(); });
+      var add = LV.parseQuotes($("myQPaste").value, $("myQAuth").value).filter(function (s) { return have.indexOf(s.toLowerCase()) < 0; });
+      if (!add.length) return LV.toast("Không tìm thấy câu nào trong ngoặc kép");
+      $("myQ").value = ($("myQ").value.trim() ? $("myQ").value.trim() + "\n" : "") + add.join("\n");
+      $("myQPaste").value = ""; $("myQInfo").textContent = count($("myQ").value) + " câu (chưa lưu)";
+      LV.toast("Đã thêm " + add.length + " câu – bấm Lưu");
+    };
     $("myQSave").onclick = function () {
       var t = $("myQ").value;
       if (NB) NB.setMyQuotes(t, mode); else localStorage.setItem("myq", JSON.stringify({ text: t, mode: mode }));
