@@ -21,6 +21,10 @@ public final class SettingsIO {
             o.put("textZoom", p.getInt("textZoom", 100));
             o.put("people", new JSONArray(p.getString("people", "[]")));
             o.put("tinchu", new JSONObject(p.getString("tinchu", "{}")));
+            JSONObject kv = new JSONObject();
+            for (java.util.Map.Entry<String, ?> e : p.getAll().entrySet())
+                if (e.getKey().startsWith("kv_") && e.getValue() instanceof String) kv.put(e.getKey().substring(3), e.getValue());
+            o.put("kv", kv);
             o.put("my_quotes", p.getString("my_quotes", "")); o.put("q_mode", p.getString("q_mode", "mix"));
             String home = p.getString("home", null);
             if (home != null) {
@@ -56,6 +60,13 @@ public final class SettingsIO {
             if (o.has("model")) { Weather.setModel(c, o.optString("model")); n++; }
             if (o.has("interval")) { Weather.setInterval(c, o.optInt("interval", 30)); n++; }
             if (o.has("textZoom")) { setTextZoom(c, o.optInt("textZoom", 100)); n++; }
+            JSONObject kv = o.optJSONObject("kv");
+            if (kv != null) {
+                android.content.SharedPreferences.Editor ed = Weather.prefs(c).edit();
+                java.util.Iterator<String> it = kv.keys();
+                while (it.hasNext()) { String k = it.next(); if (k.matches("[a-z0-9_]{1,40}")) ed.putString("kv_" + k, kv.optString(k)); }
+                ed.apply(); n++;
+            }
             if (o.has("my_quotes")) { Quotes.setMine(c, o.optString("my_quotes", ""), o.optString("q_mode", "mix")); n++; }
             if (o.optJSONObject("tinchu") != null) { Weather.prefs(c).edit().putString("tinchu", o.getJSONObject("tinchu").toString()).apply(); n++; }
             if (o.optJSONArray("people") != null) { setPeople(c, o.getJSONArray("people").toString()); n++; }

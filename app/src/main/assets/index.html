@@ -129,6 +129,11 @@
   </section>
 
   <!-- THỜI TIẾT -->
+  <section id="tab-giale" class="tab">
+    <div class="head"><div><div class="s">Phong tục · tuổi · hướng · văn khấn</div><div class="b">Gia lễ</div></div></div>
+    <div class="glgrid" id="glGrid"></div>
+    <div class="note">Tra cứu theo lịch pháp và phong tục cổ truyền, mang tính tham khảo.</div>
+  </section>
   <section id="tab-weather" class="tab">
     <div class="head">
       <div><div class="s" id="place2"></div><div class="b">Thời tiết</div></div>
@@ -242,6 +247,12 @@
 </main>
 
 <!-- MÀN XEM NGÀY THEO TUỔI -->
+<div class="screen" id="scrTool">
+  <main style="display:flex;flex-direction:column;gap:12px">
+    <div class="sh"><button id="toolBack" aria-label="Quay lại">‹</button><b id="toolTitle"></b></div>
+    <div id="toolBody" style="display:flex;flex-direction:column;gap:12px"></div>
+  </main>
+</div>
 <div class="screen" id="scrAge">
   <main style="display:flex;flex-direction:column;gap:12px">
     <div class="sh"><button id="ageBack" aria-label="Quay lại">‹</button><b>Xem ngày theo tuổi</b></div>
@@ -309,6 +320,7 @@
   <i class="pill" aria-hidden="true"></i>
   <button data-tab="tab-today" class="active"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Hôm nay</button>
   <button data-tab="tab-cal"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4"/></svg></span>Lịch</button>
+  <button data-tab="tab-giale"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.5 2 1.5 3.5 0 5-1.5-1.5-1.5-3 0-5zM8 10h8l-1 10H9zM6 21h12"/></svg></span>Gia lễ</button>
   <button data-tab="tab-weather"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h10a4 4 0 0 0 .4-8 6 6 0 0 0-11.3.6A3.7 3.7 0 0 0 7 19z"/></svg></span>Thời tiết</button>
   <button data-tab="tab-set"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>Cài đặt</button>
 </nav>
@@ -325,6 +337,8 @@
 <script src="home.js"></script>
 <script src="giadinh.js"></script>
 <script src="chiase.js"></script>
+<script src="phongthuy.js"></script>
+<script src="giale.js"></script>
 <script src="anime.js"></script>
 </body>
 </html>

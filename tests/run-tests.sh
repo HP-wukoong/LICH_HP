@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 node tests/lunar.test.js
 node tests/viec.test.js
+node tests/phongthuy.test.js
 for f in app/src/main/assets/*.js; do node --check "$f"; done
 OUT=build/test-classes; rm -rf "$OUT"; mkdir -p "$OUT"
 javac -encoding UTF-8 -d "$OUT" app/src/main/java/vn/cuong/lichviet/Lunar.java app/src/main/java/vn/cuong/lichviet/ReminderRules.java app/src/main/java/vn/cuong/lichviet/UpdateRules.java tests/java/LunarCheck.java

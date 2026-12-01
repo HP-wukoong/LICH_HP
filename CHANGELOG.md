@@ -1,5 +1,18 @@
 # Nhật ký thay đổi
 
+## 3.8.0
+- **Tab mới "Gia lễ"** với 14 công cụ:
+  - **Sổ giỗ gia tộc**: bên Nội / Ngoại / riêng, vai vế, năm mất; tự đổi sang ngày dương mỗi năm, nhắc trước 1 ngày (cáo giỗ); bấm là mở văn khấn giỗ / cáo giỗ đã điền sẵn "Hiển khảo…, Hiển tỷ…"; gửi sổ giỗ cho người thân.
+  - **Tuổi làm nhà**: Kim Lâu, Hoang Ốc, Tam Tai; các năm tự đủ tuổi; gợi ý người cho mượn tuổi và 5 bước mượn tuổi.
+  - **Hợp tuổi vợ chồng** (nạp âm, thiên can, địa chi, cung phi – thang 10 điểm) và **tháng cưới** Đại lợi / Tiểu lợi theo tuổi cô dâu, Kim Lâu cưới.
+  - **Sao hạn năm**: sao chiếu mệnh (Cửu diệu), Tam Tai, Kim Lâu, Thái tuế, màu hợp – kỵ mệnh.
+  - **Hướng hợp tuổi** (Bát trạch): 4 hướng tốt – 4 hướng xấu, cách đặt cửa, bếp, bàn thờ, giường.
+  - **La bàn 24 sơn** dùng cảm biến của máy (có nhập độ tay), cho biết sơn, tọa – hướng và hướng đó hợp tuổi không.
+  - **Thước Lỗ Ban** 52,2 / 42,9 / 38,8 cm, gợi ý kích thước tốt gần nhất.
+  - **Tuổi xông đất** Tết, **Sắm lễ** (danh sách tích chọn), **Sổ hiếu hỷ** (đi – nhận, cộng tiền), **Xưng hô họ hàng** 3 miền, **Nhịp sinh học**.
+- **Văn khấn** thêm: Cáo giỗ, Thần Tài – Thổ Địa, Nhập trạch, Khai trương, Động thổ, Đầy tháng, Rằm tháng Bảy.
+- Sao lưu & khôi phục gồm cả dữ liệu Gia lễ.
+
 ## 3.7.2
 - Châm ngôn của tôi: **dán nhanh cả danh sách** – app tự lấy phần trong ngoặc kép, bỏ gạch đầu dòng, tiêu đề, câu trùng; câu chữ Hán thì lấy bản dịch trong ngoặc; tự gắn tên tác giả bạn nhập.
 

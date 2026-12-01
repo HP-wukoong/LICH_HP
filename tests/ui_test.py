@@ -53,7 +53,7 @@ with sync_playwright() as p:
           for mode in ("A", "B"):
             ctx, pg, tag = page(dark, width, {"home": json.dumps({"mode": mode, "tip": True})})
             tag += mode
-            tabs = ("tab-today", "tab-cal", "tab-weather", "tab-set") if mode == "A" else ("tab-today",)
+            tabs = ("tab-today", "tab-cal", "tab-giale", "tab-weather", "tab-set") if mode == "A" else ("tab-today",)
             for tab in tabs:
                 pg.click(f'nav.bottom button[data-tab="{tab}"]'); pg.wait_for_timeout(500)
                 check_overflow(pg, tag, tab)
@@ -349,7 +349,7 @@ with sync_playwright() as p:
     for mode in ("A", "B"):
         for z in (1.15, 1.3):
             ctx, pg, tag = page(extra={"home": json.dumps({"mode": mode, "tip": True, "flipTip": True})})
-            for tab in (("tab-today", "tab-cal", "tab-weather", "tab-set") if mode == "A" else ("tab-today",)):
+            for tab in (("tab-today", "tab-cal", "tab-giale", "tab-weather", "tab-set") if mode == "A" else ("tab-today",)):
                 pg.click(f'nav.bottom button[data-tab="{tab}"]'); pg.wait_for_timeout(300)
                 pg.evaluate(ZOOM, z); pg.wait_for_timeout(150)
                 bad = pg.evaluate(CUT)
@@ -394,6 +394,47 @@ with sync_playwright() as p:
     pg.click('#pplList [data-del="0"]'); pg.wait_for_timeout(200)
     expect([p["name"] for p in json.loads(pg.evaluate("AndroidBridge.getPeople()"))] == ["Bé Na"], "Xóa thành viên không được")
     ctx.close()
+
+    # ---- Gia lễ: mở từng công cụ ----
+    for dark in (False, True):
+        ctx, pg, tag = page(dark=dark)
+        pg.click('nav.bottom button[data-tab="tab-giale"]'); pg.wait_for_timeout(300)
+        expect(pg.locator("#glGrid .gltile").count() == 14, "Thiếu ô công cụ Gia lễ")
+        if not dark: pg.screenshot(path=f"{OUT}/giale_grid.png")
+        for t in ("sogio", "lamnha", "hoptuoi", "tuvi", "battrach", "laban", "loban", "xongdat", "samle", "hieuhy", "xungho", "nhip"):
+            pg.evaluate(f"LV.openTool('{t}')"); pg.wait_for_timeout(350 if t != "laban" else 2800)
+            expect(pg.is_visible("#scrTool") and len(pg.inner_text("#toolBody")) > 80, f"Công cụ {t} trống")
+            ov = pg.evaluate("Math.max(0, document.getElementById('scrTool').scrollWidth - innerWidth)")
+            expect(ov <= 1, f"[{tag}] {t}: tràn ngang {ov}px")
+            pg.screenshot(path=f"{OUT}/giale_{t}{'_dark' if dark else ''}.png", full_page=False)
+            if t == "sogio" and not dark:
+                pg.click("#sgAdd"); pg.select_option("#sgVai", "Bố"); pg.fill("#sgTen", "Nguyễn Văn An")
+                pg.select_option("#sgD", "12"); pg.select_option("#sgM", "3"); pg.click("#sgSave"); pg.wait_for_timeout(300)
+                rs = json.loads(pg.evaluate("AndroidBridge.getReminders()"))
+                g = [r for r in rs if r.get("gio")]
+                expect(len(g) == 1 and g[0]["title"] == "Giỗ Bố Nguyễn Văn An" and g[0]["d"] == 12 and g[0]["m"] == 3 and g[0]["before"] == 1, f"Sổ giỗ lưu sai: {rs}")
+                pg.screenshot(path=f"{OUT}/giale_sogio_1.png")
+                pg.click('.sgrow [data-a="vk"]'); pg.wait_for_timeout(400)
+                vk = pg.inner_text("#vkText")
+                expect("Hiển khảo Nguyễn Văn An" in vk and "tháng Ba" in vk, "Văn khấn giỗ không điền tên/ngày: " + vk[:160])
+                pg.go_back(); pg.wait_for_timeout(300)
+                expect(not pg.is_visible("#vkSheet") and pg.is_visible("#scrTool"), "Back từ văn khấn không về sổ giỗ")
+            if t == "lamnha" and not dark:
+                pg.select_option("#pb_chuY", "1997"); pg.select_option("#lnNam", "2030"); pg.wait_for_timeout(100)
+                txt = pg.inner_text("#lnRes")
+                expect("ĐƯỢC TUỔI" in txt and "Nhất Cát" in txt, "Tuổi làm nhà 1997/2030 sai: " + txt[:200])
+            if t == "loban" and not dark:
+                pg.fill("#lbCm", "7"); pg.wait_for_timeout(100)
+                expect("Hiểm Họa" in pg.inner_text("#lbRes"), "Lỗ Ban 7cm phải Hiểm Họa")
+            if t == "samle" and not dark:
+                pg.click(".slitem input >> nth=0"); pg.wait_for_timeout(100)
+                expect("1/" in pg.inner_text("#toolBody .secrow"), "Checklist không đếm")
+            if t == "hieuhy" and not dark:
+                pg.fill("#hhTen", "Anh Tuấn"); pg.fill("#hhViec", "Cưới"); pg.fill("#hhTien", "500000"); pg.click("#hhAdd"); pg.wait_for_timeout(200)
+                expect("500.000đ" in pg.inner_text("#toolBody"), "Sổ hiếu hỷ không cộng tiền")
+            pg.go_back(); pg.wait_for_timeout(250)
+            expect(not pg.is_visible("#scrTool"), f"Back không đóng công cụ {t}")
+        ctx.close()
 
     # ---- châm ngôn của tôi ----
     ctx, pg, tag = page()

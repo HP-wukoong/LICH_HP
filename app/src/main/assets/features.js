@@ -125,6 +125,8 @@
     }
     return null;
   }
+  LV.rems = { all: function () { loadRems(); return rems.slice(); }, save: function (list) { rems = list; saveRems(); },
+    next: function (r) { return nextOccur(r); }, when: function (o) { return whenText(o); } };
   function whenText(o) {
     if (!o) return "";
     return (o.k === 0 ? "Hôm nay" : o.k === 1 ? "Ngày mai" : "Còn " + o.k + " ngày") + " · " + LV.THU_N[new Date(o.y, o.m - 1, o.d).getDay()] + " " + pad(o.d) + "/" + pad(o.m) + "/" + o.y +

@@ -264,7 +264,7 @@
   });
 
   /* ---------- Tab ---------- */
-  var curTab = "tab-today", TABS = ["tab-today", "tab-cal", "tab-weather", "tab-set"];
+  var curTab = "tab-today", TABS = ["tab-today", "tab-cal", "tab-giale", "tab-weather", "tab-set"];
   function showTab(id) {
     if (TABS.indexOf(id) < 0) id = "tab-today";
     var changed = id !== curTab; curTab = id;

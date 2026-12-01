@@ -127,7 +127,31 @@
     { id: "giaothua", ten: "Giao thừa (trong nhà)", body: MO + LAY + TIN +
       "Phút giao thừa đã đến, năm cũ qua đi, năm mới {namoi} đã tới. Tín chủ con thành tâm sắm sửa hương hoa, lễ vật, kính dâng lên trước án.\n\n" +
       "Kính mời các ngài Thần linh, Thổ công, Táo quân cùng các cụ Tổ tiên nội ngoại về ăn Tết cùng con cháu, chứng giám lòng thành.\n\n" +
-      "Cúi xin phù hộ cho toàn gia chúng con năm mới sức khỏe dồi dào, bình an như ý, làm ăn phát đạt, vạn sự hanh thông." + KET }
+      "Cúi xin phù hộ cho toàn gia chúng con năm mới sức khỏe dồi dào, bình an như ý, làm ăn phát đạt, vạn sự hanh thông." + KET },
+    { id: "caogio", ten: "Cáo giỗ (Tiên thường)", ask: "Người được giỗ (VD: Hiển khảo Nguyễn Văn A)", body: MO + LAY + TIN +
+      "Hôm nay là {ngayam} (tức ngày {ngayduong}), ngày Tiên thường trước ngày giỗ của {nguoigio}.\n\n" +
+      "Con cháu chúng con thành tâm sửa lễ, trước là cáo với các ngài Thần linh, Thổ công cai quản trong nhà, sau là kính mời hương linh {nguoigio} cùng các cụ Tổ tiên nội ngoại ngày mai về dự lễ giỗ.\n\n" +
+      "Cúi xin các ngài cho phép, các cụ chứng giám lòng thành của con cháu." + KET },
+    { id: "thantai", ten: "Thần Tài – Thổ Địa", body: MO + "Con kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Thần Tài, ngài Thổ Địa cùng chư vị Thần linh cai quản nơi này.\n\n" + TIN +
+      "Hôm nay là {ngayam} (tức ngày {ngayduong}), tín chủ con thành tâm sắm lễ, hương hoa, trà quả, dâng lên trước án.\n\n" +
+      "Cúi xin các ngài chứng giám, phù hộ cho việc buôn bán làm ăn của tín chủ được thuận lợi, khách đến đông vui, tiền tài vào ra êm ả, gia đạo bình an." + KET },
+    { id: "nhaptrach", ten: "Nhập trạch (về nhà mới)", body: MO + LAY + TIN +
+      "Hôm nay là {ngayam} (tức ngày {ngayduong}), là ngày lành tháng tốt, tín chủ con dọn đến ở ngôi nhà mới tại địa chỉ trên. Tín chủ con thành tâm sắm sửa hương hoa, lễ vật, kính cáo với các ngài.\n\n" +
+      "Kính mời các ngài Thần linh, Thổ địa, Táo quân cai quản ngôi nhà này chứng giám, cho phép gia đình chúng con được dọn đến an cư lập nghiệp. Kính mời các cụ Tổ tiên nội ngoại cùng về nhà mới chứng giám.\n\n" +
+      "Cúi xin phù hộ cho cả nhà mạnh khỏe, bình an, làm ăn thuận lợi, ra vào gặp điều lành." + KET },
+    { id: "khaitruong", ten: "Khai trương", body: MO + "Con kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng, ngài Thổ Địa, ngài Thần Tài cùng chư vị Thần linh cai quản nơi này.\n\n" + TIN +
+      "Hôm nay là {ngayam} (tức ngày {ngayduong}), nhằm ngày lành, tín chủ con khai trương cửa hàng (công ty) tại địa chỉ trên. Tín chủ con thành tâm sắm sửa hương hoa, lễ vật, dâng lên trước án.\n\n" +
+      "Cúi xin các ngài giáng lâm chứng giám, phù hộ cho việc kinh doanh khai trương hồng phát, buôn may bán đắt, khách hàng tin cậy, mọi việc hanh thông." + KET },
+    { id: "dongtho", ten: "Động thổ", body: MO + LAY + TIN +
+      "Hôm nay là {ngayam} (tức ngày {ngayduong}), nhằm ngày lành, tín chủ con khởi công xây dựng (sửa chữa) ngôi nhà tại địa chỉ trên. Tín chủ con thành tâm sắm sửa hương hoa, lễ vật, kính cáo với các ngài.\n\n" +
+      "Cúi xin các ngài Thần linh, Thổ thần cai quản khu đất này chứng giám, cho phép tín chủ được động thổ; phù hộ cho công việc thuận lợi, thợ thầy an toàn, công trình sớm hoàn thành tốt đẹp." + KET },
+    { id: "daythang", ten: "Đầy tháng (cúng Mụ)", ask: "Tên bé (VD: bé Nguyễn Gia Bảo)", body: MO + "Con kính lạy chín phương Trời, mười phương Chư Phật.\nCon kính lạy Đức Ngọc Hoàng Thượng đế, Đức Thiên Tiên Thánh Mẫu, mười hai bà Mụ, ba Đức ông cùng chư vị Tôn thần.\nCon kính lạy các cụ Tổ tiên nội ngoại.\n\n" + TIN +
+      "Hôm nay là {ngayam} (tức ngày {ngayduong}), là ngày đầy tháng của {nguoigio}. Gia đình chúng con thành tâm sắm sửa hương hoa, lễ vật, dâng lên trước án.\n\n" +
+      "Đội ơn các Bà Mụ đã nặn hình, nuôi dạy cho cháu được mẹ tròn con vuông. Cúi xin các ngài phù hộ cho cháu hay ăn chóng lớn, ngoan ngoãn, khỏe mạnh, mẹ cháu sức khỏe dồi dào." + KET },
+    { id: "ram7", ten: "Rằm tháng Bảy (gia tiên)", body: MO + LAY + TIN +
+      "Hôm nay là {ngayam} (tức ngày {ngayduong}), nhân tiết Trung nguyên – Vu Lan báo hiếu, con cháu chúng con nhớ ơn tổ tiên, ông bà, cha mẹ sinh thành dưỡng dục, thành tâm sắm sửa hương hoa, lễ vật, dâng lên trước án.\n\n" +
+      "Kính mời các cụ Tổ tiên nội ngoại, các vị Hương linh trong gia đình về chứng giám lòng thành, thụ hưởng lễ vật.\n\n" +
+      "Cúi xin phù hộ cho con cháu bình an, mạnh khỏe, gia đình hòa thuận, làm ăn tấn tới." + KET }
   ];
   var vkCur = "ram";
   function tinchu() { try { return JSON.parse(call("getTinChu", null) || localStorage.getItem("tinchu") || "{}"); } catch (e) { return {}; } }
@@ -145,13 +169,16 @@
     $("vkAskWrap").hidden = !v.ask; if (v.ask) $("vkAskLab").textContent = v.ask;
     $("vkText").textContent = fill(v, dt, $("vkAsk").value.trim());
   }
-  function openVK() {
-    var tc = tinchu(), dt = LV.homeDate ? LV.homeDate() : new Date();
+  function openVK(id, when, extra) {
+    if (typeof id === "string") vkCur = id;
+    $("vkAsk").value = typeof extra === "string" ? extra : "";
+    var tc = tinchu(), dt = when instanceof Date ? when : (LV.homeDate ? LV.homeDate() : new Date());
     $("vkName").value = tc.name || ""; $("vkAddr").value = tc.addr || "";
     $("vkDate").value = dt.getFullYear() + "-" + pad(dt.getMonth() + 1) + "-" + pad(dt.getDate());
     renderVK(); $("vkSheet").hidden = false; history.pushState({ sheet: 1, tab: LV.curTab() }, "");
   }
-  $("vkOpen").onclick = openVK;
+  $("vkOpen").onclick = function () { openVK(); };
+  LV.openVK = openVK;
   $("vkList").onclick = function (e) { var b = e.target.closest("[data-v]"); if (b) { vkCur = b.getAttribute("data-v"); renderVK(); } };
   ["vkDate", "vkAsk"].forEach(function (id) { $(id).addEventListener("input", renderVK); });
   ["vkName", "vkAddr"].forEach(function (id) {

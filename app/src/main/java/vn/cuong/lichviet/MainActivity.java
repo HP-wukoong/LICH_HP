@@ -274,6 +274,15 @@ public class MainActivity extends Activity {
                 return false;
             }
         }
+        /** Kho khóa–giá trị nhỏ cho các công cụ Gia lễ (checklist, sổ hiếu hỷ, lựa chọn gần nhất). */
+        @JavascriptInterface public String getKV(String k) {
+            return k != null && k.matches("[a-z0-9_]{1,40}") ? Weather.prefs(MainActivity.this).getString("kv_" + k, "") : "";
+        }
+        @JavascriptInterface public boolean setKV(String k, String v) {
+            if (k == null || !k.matches("[a-z0-9_]{1,40}") || v == null || v.length() > 200000) return false;
+            Weather.prefs(MainActivity.this).edit().putString("kv_" + k, v).apply();
+            return true;
+        }
         /** Châm ngôn tự thêm: {text, mode: mix|mine} */
         @JavascriptInterface public String getMyQuotes() {
             try {

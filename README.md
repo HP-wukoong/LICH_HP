@@ -25,7 +25,7 @@ app/src/main/
     ToLichWidget           widget Tờ lịch xé (‹ › lật ngày)
     ShareProvider          chia sẻ ảnh tờ lịch / file .ics
   assets/                   Giao diện (HTML/CSS/JS) – sửa giao diện chỉ cần sửa ở đây
-    index.html, style.css, app.js, features.js, home.js, viec.js, giadinh.js, chiase.js, lunar.js, wx.js, widget-config.html
+    index.html, style.css, app.js, features.js, home.js, viec.js, giadinh.js, chiase.js, phongthuy.js, giale.js, lunar.js, wx.js, widget-config.html
 tests/                      Kiểm thử (node + Java + Playwright)
 tools/offline-build.sh      Build không cần Gradle (kiểm tra nhanh)
 ```

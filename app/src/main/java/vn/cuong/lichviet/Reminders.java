@@ -72,9 +72,19 @@ public final class Reminders {
                 if (every == ReminderRules.EVERY_YEAR && (month < 1 || month > 12)) {
                     continue;
                 }
-                out.put(new JSONObject().put("id", o.optString("id", Long.toString(System.nanoTime(), 36)))
+                JSONObject r = new JSONObject().put("id", o.optString("id", Long.toString(System.nanoTime(), 36)))
                     .put("title", title).put("d", day).put("m", month).put("every", every)
-                    .put("before", Math.max(0, Math.min(7, before))));
+                    .put("before", Math.max(0, Math.min(7, before)));
+                JSONObject g = o.optJSONObject("gio"); // thông tin Sổ giỗ (tùy chọn)
+                if (g != null) {
+                    JSONObject s = new JSONObject();
+                    for (String k : new String[]{"ten", "vai", "ben", "nam", "note", "huong"}) {
+                        String v = g.optString(k, "");
+                        if (!v.isEmpty()) s.put(k, v.length() > 160 ? v.substring(0, 160) : v);
+                    }
+                    r.put("gio", s);
+                }
+                out.put(r);
             }
             Weather.prefs(c).edit().putString("reminders", out.toString()).apply();
             schedule(c);
