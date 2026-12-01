@@ -22,6 +22,7 @@
     { id: "samle", ic: "🧺", ten: "Sắm lễ", mo: "Danh sách tích chọn" },
     { id: "hieuhy", ic: "🎁", ten: "Sổ hiếu hỷ", mo: "Ghi nhớ đi – nhận" },
     { id: "xungho", ic: "👪", ten: "Xưng hô họ hàng", mo: "Bắc · Trung · Nam" },
+    { id: "datten", ic: "👶", ten: "Đặt tên con", mo: "Hợp mệnh con, bố mẹ" },
     { id: "nhip", ic: "📈", ten: "Nhịp sinh học", mo: "Sức khỏe · cảm xúc · trí tuệ" },
     { id: "ngaytot", ic: "📅", ten: "Ngày tốt theo việc", mo: "Cưới, động thổ, khai trương…" }
   ];
@@ -318,6 +319,60 @@
       }).join("") : '<div class="muted">Không tìm thấy tuổi đạt điểm cao – chọn người vui vẻ, đức độ, gia đình êm ấm cũng tốt.</div>') +
         note("Loại trừ tuổi xung với gia chủ và với năm mới. Người xông đất nên khỏe mạnh, vui vẻ, không có tang. " + CAN_CHU) + "</div>";
     }
+  };
+
+  /* =================== Đặt tên con =================== */
+  function hanhDiem(e, c) { return PT.quanHe(e, c) === "binh" && e === c ? 2 : sinhH(e, c) ? 3 : sinhH(c, e) ? 0 : khacH(e, c) ? -3 : khacH(c, e) ? -1 : 0; }
+  var HV = ["Kim", "Thủy", "Mộc", "Hỏa", "Thổ"];
+  function sinhH(a, b) { return (HV.indexOf(a) + 1) % 5 === HV.indexOf(b); }
+  function khacH(a, b) { return (HV.indexOf(a) + 2) % 5 === HV.indexOf(b); }
+  /** Gợi ý tên: trả danh sách {ten, dem, hanh, nghia, diem} đã xếp hạng. */
+  LV.goiYTen = function (o) {
+    var C = PT.napAm(o.namCon).hanh, B = o.namBo ? PT.napAm(o.namBo).hanh : null, M = o.namMe ? PT.napAm(o.namMe).hanh : null, g = o.nam ? "m" : "f";
+    var tens = TEN_HAY.filter(function (x) { return x[2] === "a" || x[2] === g; }), dems = DEM_HAY.filter(function (x) { return x[2] === "a" || x[2] === g; });
+    var out = [];
+    tens.forEach(function (x) {
+      var s = hanhDiem(x[1], C) * 2;
+      [B, M].forEach(function (p) { if (p) { if (khacH(x[1], p)) s -= 1; else if (sinhH(x[1], p) || x[1] === p) s += 0.5; } });
+      if (s < 3) return;
+      var best = dems.filter(function (d) { return d[0] !== x[0]; }).map(function (d) {
+        var ds = hanhDiem(d[1], C) + (sinhH(d[1], x[1]) ? 1.5 : khacH(d[1], x[1]) || khacH(x[1], d[1]) ? -2 : 0) + (TEN_THANH(d[0]) !== TEN_THANH(x[0]) ? 1 : 0);
+        return { d: d[0], s: ds };
+      }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3).map(function (d) { return d.d; });
+      out.push({ ten: x[0], hanh: x[1], nghia: x[3], dem: best, diem: s });
+    });
+    out.sort(function (a, b) { return b.diem - a.diem || a.ten.localeCompare(b.ten, "vi"); });
+    return { menhCon: PT.napAm(o.namCon), tot: HV.filter(function (e) { return sinhH(e, C); })[0], cung: C, tranh: HV.filter(function (e) { return khacH(e, C); })[0], list: out };
+  };
+  R.datten = function (box) {
+    var st = kvGet("datten", { ho: "", nam: true, con: NAM_AM, bo: 0, me: 0, fav: [] });
+    function yopt(id, v, opt) { var s = opt ? '<option value="0">— Không xét —</option>' : ""; for (var y = (opt ? NAM - 15 : NAM + 4); y >= (opt ? 1950 : NAM - 2); y--) s += '<option value="' + y + '"' + (y === v ? " selected" : "") + ">" + y + " · " + PT.canChi(y) + "</option>"; return '<select id="' + id + '">' + s + "</select>"; }
+    box.innerHTML = '<div class="card"><div class="row2"><label class="field">Họ (có thể ghép họ bố – mẹ)<input id="dtHo" maxlength="30" placeholder="VD: Nguyễn" value="' + esc(st.ho) + '"></label></div>' +
+      '<div class="row2" style="margin-top:8px;align-items:end"><label class="field">Năm sinh của bé (âm lịch)' + yopt("dtCon", st.con) + '</label><div class="chips" id="dtG"><button class="chp' + (st.nam ? " on" : "") + '" data-g="1">Bé trai</button><button class="chp' + (!st.nam ? " on" : "") + '" data-g="0">Bé gái</button></div></div>' +
+      '<div class="row2" style="margin-top:8px"><label class="field">Năm sinh bố' + yopt("dtBo", st.bo, 1) + '</label><label class="field">Năm sinh mẹ' + yopt("dtMe", st.me, 1) + "</label></div>" +
+      '<input id="dtQ" class="xhq" placeholder="Lọc tên: chữ cái đầu hoặc nghĩa (VD: m, sông, sáng)…" aria-label="Lọc tên"></div><div id="dtRes"></div>';
+    function save() { kvSet("datten", st); }
+    function draw() {
+      var r = LV.goiYTen({ namCon: st.con, nam: st.nam, namBo: st.bo, namMe: st.me }), ho = st.ho.trim(), q = $("dtQ").value.trim().toLowerCase();
+      var list = r.list.filter(function (x) { return !q || (q.length === 1 ? x.ten.toLowerCase()[0] === q : (x.ten + " " + x.nghia).toLowerCase().indexOf(q) >= 0); });
+      var fav = st.fav.filter(function (f) { return f.nam === st.nam; });
+      var h = '<div class="card"><div class="glhero"><b>Bé ' + PT.canChi(st.con) + " – mệnh " + r.menhCon.ten + "</b><small>Nên chọn tên hành <b>" + r.tot + "</b> (sinh " + r.cung + ") hoặc <b>" + r.cung + "</b>; tránh hành <b>" + r.tranh + "</b> (khắc " + r.cung + ")</small></div>";
+      if (fav.length) h += '<div class="lab2">Tên đã lưu</div><div class="chips">' + fav.map(function (f, i) { return '<span class="chip c5">' + esc(f.full) + ' <button class="link dtun" data-f="' + esc(f.full) + '">✕</button></span>'; }).join("") + "</div>";
+      h += '<div class="lab2">' + list.length + " tên hợp (xếp từ hợp nhất)</div>" + list.slice(0, 40).map(function (x) {
+        return '<div class="glrow col dtrow"><span><b>' + esc(ho ? ho + " " : "") + x.dem[0] + " " + x.ten + '</b> <span class="chip ' + (x.hanh === r.tot ? "c5" : "c3") + '">' + x.hanh + "</span></span><small>" + esc(x.ten) + ": " + esc(x.nghia) + "</small>" +
+          '<div class="chips dtdem">' + x.dem.map(function (d) { var full = (ho ? ho + " " : "") + d + " " + x.ten; var on = st.fav.some(function (f) { return f.full === full; }); return '<button class="chp' + (on ? " on" : "") + '" data-full="' + esc(full) + '">' + (on ? "★ " : "☆ ") + d + " " + x.ten + "</button>"; }).join("") + "</div></div>";
+      }).join("") + note("Xếp theo ngũ hành nạp âm năm sinh của bé (ưu tiên hành sinh mệnh bé), không khắc mệnh bố mẹ, tên đệm hợp hành và hài hòa thanh bằng – trắc. Bấm ☆ để lưu tên thích. Nên tránh trùng tên ông bà, người lớn trong họ. " + CAN_CHU) + "</div>";
+      $("dtRes").innerHTML = h;
+      $("dtRes").querySelectorAll("[data-full]").forEach(function (b) { b.onclick = function () { var f = b.getAttribute("data-full"); if (st.fav.some(function (x) { return x.full === f; })) st.fav = st.fav.filter(function (x) { return x.full !== f; }); else st.fav.push({ full: f, nam: st.nam }); save(); draw(); }; });
+      $("dtRes").querySelectorAll(".dtun").forEach(function (b) { b.onclick = function () { var f = b.getAttribute("data-f"); st.fav = st.fav.filter(function (x) { return x.full !== f; }); save(); draw(); }; });
+    }
+    $("dtHo").oninput = function () { st.ho = this.value; save(); draw(); };
+    $("dtCon").onchange = function () { st.con = +this.value; save(); draw(); };
+    $("dtBo").onchange = function () { st.bo = +this.value; save(); draw(); };
+    $("dtMe").onchange = function () { st.me = +this.value; save(); draw(); };
+    $("dtG").onclick = function (e) { var b = e.target.closest("[data-g]"); if (!b) return; st.nam = b.getAttribute("data-g") === "1"; [].forEach.call(this.children, function (c) { c.classList.toggle("on", c === b); }); save(); draw(); };
+    $("dtQ").oninput = draw;
+    draw();
   };
 
   /* =================== Nhịp sinh học =================== */

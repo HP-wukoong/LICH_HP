@@ -399,9 +399,9 @@ with sync_playwright() as p:
     for dark in (False, True):
         ctx, pg, tag = page(dark=dark)
         pg.click('nav.bottom button[data-tab="tab-giale"]'); pg.wait_for_timeout(300)
-        expect(pg.locator("#glGrid .gltile").count() == 14, "Thiếu ô công cụ Gia lễ")
+        expect(pg.locator("#glGrid .gltile").count() == 15, "Thiếu ô công cụ Gia lễ")
         if not dark: pg.screenshot(path=f"{OUT}/giale_grid.png")
-        for t in ("sogio", "lamnha", "hoptuoi", "tuvi", "battrach", "laban", "loban", "xongdat", "samle", "hieuhy", "xungho", "nhip"):
+        for t in ("sogio", "lamnha", "hoptuoi", "tuvi", "battrach", "laban", "loban", "xongdat", "samle", "hieuhy", "xungho", "nhip", "datten"):
             pg.evaluate(f"LV.openTool('{t}')"); pg.wait_for_timeout(350 if t != "laban" else 2800)
             expect(pg.is_visible("#scrTool") and len(pg.inner_text("#toolBody")) > 80, f"Công cụ {t} trống")
             ov = pg.evaluate("Math.max(0, document.getElementById('scrTool').scrollWidth - innerWidth)")
@@ -426,6 +426,14 @@ with sync_playwright() as p:
             if t == "loban" and not dark:
                 pg.fill("#lbCm", "7"); pg.wait_for_timeout(100)
                 expect("Hiểm Họa" in pg.inner_text("#lbRes"), "Lỗ Ban 7cm phải Hiểm Họa")
+            if t == "datten" and not dark:
+                pg.fill("#dtHo", "Nguyễn"); pg.select_option("#dtCon", "2026"); pg.wait_for_timeout(100)
+                r = pg.evaluate("LV.goiYTen({namCon:2026, nam:true, namBo:1990, namMe:1992})")
+                expect(r["cung"] == "Thủy" and r["tot"] == "Kim" and r["list"][0]["hanh"] in ("Kim", "Thủy") and all(x["hanh"] != "Thổ" for x in r["list"]), f"Gợi ý tên sai hành: {r['list'][:3]}")
+                expect("Nguyễn " in pg.inner_text("#dtRes"), "Tên gợi ý thiếu họ")
+                pg.click("#dtRes .dtdem .chp >> nth=0"); pg.wait_for_timeout(100)
+                expect("Tên đã lưu" in pg.inner_text("#dtRes"), "Không lưu được tên thích")
+                pg.screenshot(path=f"{OUT}/giale_datten_1.png")
             if t == "samle" and not dark:
                 pg.click(".slitem input >> nth=0"); pg.wait_for_timeout(100)
                 expect("1/" in pg.inner_text("#toolBody .secrow"), "Checklist không đếm")

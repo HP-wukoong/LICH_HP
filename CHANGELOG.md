@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 3.8.1
+- **Gia lễ › Đặt tên con**: gợi ý tên Hán Việt hợp mệnh nạp âm năm sinh của bé (ưu tiên hành sinh mệnh bé, không khắc mệnh bố mẹ), kèm 3 tên đệm hợp hành và hài hòa thanh bằng – trắc; lọc theo chữ cái đầu hoặc nghĩa; lưu tên thích.
+
 ## 3.8.0
 - **Tab mới "Gia lễ"** với 14 công cụ:
   - **Sổ giỗ gia tộc**: bên Nội / Ngoại / riêng, vai vế, năm mất; tự đổi sang ngày dương mỗi năm, nhắc trước 1 ngày (cáo giỗ); bấm là mở văn khấn giỗ / cáo giỗ đã điền sẵn "Hiển khảo…, Hiển tỷ…"; gửi sổ giỗ cho người thân.
