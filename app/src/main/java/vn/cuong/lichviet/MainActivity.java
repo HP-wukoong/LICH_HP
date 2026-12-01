@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     private static final int REQ_CAL = 102;
     private static final int REQ_NOTIF = 104;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private WebView printView; // giữ tham chiếu khi đang in
     private WebView web;
     private volatile boolean updating = false;
 
@@ -197,6 +198,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean pinWidget(String type) {
             AppWidgetManager m = AppWidgetManager.getInstance(MainActivity.this);
+            if ("gio".equals(type)) return m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(MainActivity.this, GioWidget.class), null, null);
             if ("tolich".equals(type)) return m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(MainActivity.this, ToLichWidget.class), null, null);
             Class<? extends BaseWidget> cls = WidgetRenderer.classOf(type);
             return cls != null && m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(MainActivity.this, cls), null, null);
@@ -273,6 +275,29 @@ public class MainActivity extends Activity {
                 CrashLog.note("shareFile: " + e);
                 return false;
             }
+        }
+        /** In / lưu PDF khổ A4 qua dịch vụ in của Android (có sẵn "Lưu dưới dạng PDF"). */
+        @JavascriptInterface public boolean printHtml(final String title, final String html) {
+            if (html == null || html.length() > 2000000) return false;
+            main.post(() -> {
+                try {
+                    final WebView wv = new WebView(MainActivity.this);
+                    wv.getSettings().setJavaScriptEnabled(false);
+                    wv.setWebViewClient(new android.webkit.WebViewClient() {
+                        @Override public void onPageFinished(WebView v, String url) {
+                            android.print.PrintManager pm = (android.print.PrintManager) getSystemService(PRINT_SERVICE);
+                            String job = (title == null || title.isEmpty() ? "Lich Viet" : title);
+                            pm.print(job, v.createPrintDocumentAdapter(job), new android.print.PrintAttributes.Builder()
+                                .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4).build());
+                        }
+                    });
+                    printView = wv;
+                    wv.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
+                } catch (Exception e) {
+                    CrashLog.note("printHtml: " + e);
+                }
+            });
+            return true;
         }
         /** Kho khóa–giá trị nhỏ cho các công cụ Gia lễ (checklist, sổ hiếu hỷ, lựa chọn gần nhất). */
         @JavascriptInterface public String getKV(String k) {

@@ -88,6 +88,7 @@ public final class Reminders {
             }
             Weather.prefs(c).edit().putString("reminders", out.toString()).apply();
             schedule(c);
+            GioWidget.updateAll(c);
             return true;
         } catch (Exception e) {
             CrashLog.note("saveReminders: " + e);

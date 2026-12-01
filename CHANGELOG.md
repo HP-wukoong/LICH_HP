@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 3.9.0
+- Sửa: các ô ngày lễ (chấm đỏ) trên bảng Lịch bị lệch, co nhỏ (xung đột kiểu chữ từ bản 3.8.0).
+- **Chi tiết ngày** khi chọn một ngày trên Lịch: sao Nhị thập bát tú (tốt/xấu, nên – kỵ), hướng Hỷ thần – Tài thần, ngày kỵ (Tam Nương, Nguyệt Kỵ, Dương Công Kỵ Nhật), giờ xuất hành Lý Thuần Phong 12 giờ. Trang Hôm nay cũng hiện sao, hướng xuất hành, ngày kỵ.
+- **Lối tắt từ ngày đang chọn**: ＋ Nhắc việc, 🕯️ Ghi ngày giỗ, 🙏 Văn khấn – tự điền sẵn ngày âm.
+- **In / lưu PDF khổ A4**: văn khấn (đã điền tên, ngày) và Sổ giỗ gia đình (bảng theo bên Nội / Ngoại).
+- **Widget mới "Ngày giỗ sắp tới"** (3×2): 3 ngày giỗ gần nhất, đếm ngược, chạm mở Sổ giỗ.
+- Gọn lại: "Xem ngày tốt theo việc" và "Văn khấn" chuyển hẳn vào tab Gia lễ; ngày giỗ trong Nhắc việc có nhãn 🕯️, chạm mở Sổ giỗ; Cài đặt chia 5 nhóm (Hồ sơ · Thông báo · Thời tiết · Giao diện & widget · Dữ liệu & ứng dụng).
+
 ## 3.8.2
 - **Nhập ngày dương lịch, app tự đổi sang âm lịch** ở mọi chỗ cần ngày/năm âm: Sổ giỗ (ngày mất), Nhắc việc, năm sinh trong các công cụ Gia lễ (tuổi làm nhà, hợp tuổi, sao hạn, hướng, xông đất), ngày sinh/dự sinh khi đặt tên con. Người sinh tháng 1–2 trước Tết được tự tính đúng năm âm (VD: 20/01/1991 → Canh Ngọ 1990); ngày mất rơi vào tháng nhuận có ghi chú cúng theo tháng thường.
 - Sao Thủy Diệu xếp lại mức "trung" (trước đây ghi "tốt") cho khớp cách xếp phổ biến.

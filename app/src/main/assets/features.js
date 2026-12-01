@@ -137,10 +137,10 @@
     list.sort(function (a, b) { return (a.n ? a.n.k : 999) - (b.n ? b.n.k : 999); });
     $("remList").innerHTML = list.length ? list.map(function (x) {
       var r = x.r;
-      return '<div class="rem" data-i="' + x.i + '"><div class="dd"><b>' + r.d + "</b><small>" + (r.every == 1 ? "hằng tháng" : "th " + r.m) + '</small></div><div class="tx"><b>' +
-        esc(r.title) + "</b><small>" + whenText(x.n) + (r.before ? " · báo trước " + r.before + " ngày" : "") + "</small></div></div>";
+      return '<div class="rem' + (r.gio ? " gio" : "") + '" data-i="' + x.i + '"><div class="dd"><b>' + r.d + "</b><small>" + (r.every == 1 ? "hằng tháng" : "th " + r.m) + '</small></div><div class="tx"><b>' +
+        (r.gio ? "🕯️ " : "") + esc(r.title) + "</b><small>" + whenText(x.n) + (r.before ? " · báo trước " + r.before + " ngày" : "") + "</small></div></div>";
     }).join("") : '<div class="muted">Chưa có nhắc việc. Thêm ngày giỗ, sinh nhật âm lịch…</div>';
-    $("remList").querySelectorAll(".rem").forEach(function (el) { el.onclick = function () { openSheet(parseInt(el.getAttribute("data-i"), 10)); }; });
+    $("remList").querySelectorAll(".rem").forEach(function (el) { el.onclick = function () { if (el.classList.contains("gio") && LV.openTool) LV.openTool("sogio"); else openSheet(parseInt(el.getAttribute("data-i"), 10)); }; });
     var cfg = notifCfg(), perm = call("hasNotifPermission", true);
     $("remHint").textContent = NB ? (perm ? "Thông báo lúc " + cfg.hour + "h mỗi ngày." : "⚠ Chưa bật thông báo – vào Cài đặt › Thông báo.") : "";
   }
@@ -155,10 +155,10 @@
     $("remD").value = ed.d; $("remM").value = ed.m; $("remM").hidden = ed.every == 1;
     $("remNext").textContent = "Lần tới: " + (whenText(nextOccur(ed)) || "–");
   }
-  function openSheet(i) {
+  function openSheet(i, pre) {
     editIdx = i;
     var L = Lunar.solar2Lunar.apply(null, today());
-    ed = i >= 0 ? JSON.parse(JSON.stringify(rems[i])) : { title: "", d: L.day, m: L.month, every: 0, before: 1 };
+    ed = i >= 0 ? JSON.parse(JSON.stringify(rems[i])) : { title: "", d: pre ? pre.d : L.day, m: pre ? pre.m : L.month, every: 0, before: 1 };
     $("remTitle").textContent = i >= 0 ? "Sửa nhắc việc" : "Thêm nhắc việc";
     $("remText").value = ed.title; $("remDel").hidden = i < 0; $("remSolar").value = ""; $("remSolarHint").textContent = "";
     syncSheet();
@@ -167,6 +167,7 @@
     setTimeout(function () { if (i < 0) $("remText").focus(); }, 300);
   }
   LV.closeSheet = function () { $("remSheet").hidden = true; $("updSheet").hidden = true; };
+  LV.openRem = function (pre) { openSheet(-1, pre); };
   function closeSheet() { if (history.state && history.state.sheet) history.back(); else LV.closeSheet(); }
   $("remAdd").onclick = function () { openSheet(-1); };
   $("remClose").onclick = closeSheet;
@@ -317,6 +318,8 @@
     if (a === "update") { openWhenHas = true; call("checkUpdate", null, false); return; }
     var md = /^date:(\d{4})-(\d{2})-(\d{2})$/.exec(a || ""); // từ widget Tờ lịch xé
     if (md) LV.gotoDate(+md[3], +md[2], +md[1]);
+    var mt = /^tool:([a-z]+)$/.exec(a || ""); // từ widget Ngày giỗ
+    if (mt && LV.openTool) LV.openTool(mt[1]);
   };
   var la = call("takeLaunchAction", "");
   if (la) window.onLaunchAction(la);

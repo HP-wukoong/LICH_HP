@@ -31,16 +31,18 @@
   }).join("");
   $("glGrid").onclick = function (e) { var b = e.target.closest("[data-t]"); if (b) open(b.getAttribute("data-t")); };
   var cur = null, stopFns = [];
-  function open(id) {
+  function open(id, arg) {
     if (id === "vankhan") return LV.openVK && LV.openVK();
-    if (id === "ngaytot") { LV.openTab("tab-cal"); setTimeout(function () { $("viecCard").scrollIntoView({ block: "start", behavior: "smooth" }); }, 250); return; }
     var t = TOOLS.filter(function (x) { return x.id === id; })[0]; cur = id;
-    $("toolTitle").textContent = t.ten; $("toolBody").innerHTML = ""; R[id]($("toolBody"));
+    if ($("viecCard").parentNode !== $("viecHolder")) $("viecHolder").appendChild($("viecCard"));
+    $("toolTitle").textContent = t.ten; $("toolBody").innerHTML = ""; R[id]($("toolBody"), arg);
     $("scrTool").classList.add("show"); $("scrTool").scrollTop = 0;
     if (!(history.state && history.state.tool)) history.pushState({ tool: 1, tab: LV.curTab() }, "");
   }
-  function closeTool() { $("scrTool").classList.remove("show"); stopFns.forEach(function (f) { try { f(); } catch (e) {} }); stopFns = []; cur = null; }
+  function closeTool() { $("scrTool").classList.remove("show"); if ($("viecCard").parentNode !== $("viecHolder")) $("viecHolder").appendChild($("viecCard")); stopFns.forEach(function (f) { try { f(); } catch (e) {} }); stopFns = []; cur = null; }
   LV.openTool = open; LV.closeTool = closeTool;
+  var goto0 = LV.gotoDate; // mở ngày trên lịch từ trong công cụ: đóng công cụ trước
+  LV.gotoDate = function (d, m, y) { if (cur) { if (history.state && history.state.tool) history.replaceState({ tab: "tab-cal" }, ""); closeTool(); } goto0(d, m, y); };
   $("toolBack").onclick = function () { if (history.state && history.state.tool) history.back(); else closeTool(); };
   window.addEventListener("popstate", function () { if (!(history.state && history.state.tool) && cur) closeTool(); });
 
@@ -82,6 +84,7 @@
   var CAN_CHU = "Thông tin mang tính tham khảo theo lịch pháp – phong tục dân gian.";
 
   var R = {};
+  R.ngaytot = function (box) { box.appendChild($("viecCard")); if (LV.renderViec) LV.renderViec(); };
 
   /* =================== Sổ giỗ gia tộc =================== */
   var VAI = ["Cụ ông", "Cụ bà", "Ông nội", "Bà nội", "Ông ngoại", "Bà ngoại", "Bố", "Mẹ", "Bác", "Chú", "Thím", "Cô", "Dì", "Cậu", "Mợ", "Anh", "Chị", "Em", "Chồng", "Vợ", "Con", "Thủy tổ dòng họ", "Khác"];
@@ -89,7 +92,7 @@
   var BEN = [["noi", "Bên Nội"], ["ngoai", "Bên Ngoại"], ["rieng", "Gia đình / riêng"]];
   function gioList() { return LV.rems ? LV.rems.all() : []; }
   function hieu(g) { return (HIEU[g.vai] || g.vai || "") + " " + (g.ten || ""); }
-  R.sogio = function (box) {
+  R.sogio = function (box, preset) {
     var all = gioList(), items = all.map(function (r, i) { return { r: r, i: i, n: LV.rems.next(r) }; }).filter(function (x) { return x.r.gio; });
     items.sort(function (a, b) { return (a.n ? a.n.k : 999) - (b.n ? b.n.k : 999); });
     var h = '<div class="card"><div class="secrow"><div class="sec">Ngày giỗ trong sổ (' + items.length + ')</div><button class="small primary" id="sgAdd">+ Ghi thêm</button></div>';
@@ -104,10 +107,11 @@
       }).join("");
     });
     if (!items.length) h += '<div class="muted">Chưa có ngày giỗ nào. Bấm “Ghi thêm” để thêm ông bà, cha mẹ, tổ tiên… App tự đổi sang ngày dương mỗi năm và nhắc trước (cáo giỗ).</div>';
-    h += '<div class="row2" style="margin-top:10px"><button class="small" id="sgShare">Gửi sổ giỗ cho người thân</button></div></div>';
+    h += '<div class="row2" style="margin-top:10px"><button class="small" id="sgShare">Gửi cho người thân</button><button class="small" id="sgPrint">In / PDF (A4)</button></div></div>';
     h += '<div class="card" id="sgForm" hidden></div>' + note("Ngày giỗ lưu chung với Nhắc việc âm lịch (có trong sao lưu và xuất ra Google Lịch). Tháng nhuận cúng theo tháng thường; tháng thiếu không có ngày 30 thì cúng ngày 29.");
     box.innerHTML = h;
     $("sgAdd").onclick = function () { form(-1); };
+    if (preset && preset.add) setTimeout(function () { form(-1, preset); }, 50);
     box.querySelectorAll(".sgrow").forEach(function (el) {
       el.onclick = function (e) {
         var b = e.target.closest("[data-a]"); if (!b) return;
@@ -118,6 +122,16 @@
         LV.openVK(a === "cao" ? "caogio" : "gio", dt, hieu(r.gio));
       };
     });
+    $("sgPrint").onclick = function () {
+      if (!items.length) return toast("Sổ giỗ đang trống");
+      var rows = BEN.map(function (b) {
+        var g = items.filter(function (x) { return (x.r.gio.ben || "rieng") === b[0]; }); if (!g.length) return "";
+        return '<tr><th colspan="4">' + b[1] + "</th></tr>" + g.map(function (x) {
+          var G = x.r.gio; return "<tr><td>" + esc((G.vai ? G.vai + " " : "") + (G.ten || "")) + "</td><td>" + x.r.d + "/" + x.r.m + " âm lịch</td><td>" + (x.n ? pad(x.n.d) + "/" + pad(x.n.m) + "/" + x.n.y : "") + "</td><td>" + esc(G.nam || "") + "</td></tr>";
+        }).join("");
+      }).join("");
+      LV.printA4("Sổ giỗ gia đình", '<h1>SỔ GIỖ GIA ĐÌNH</h1><div class="sub">Lập ngày ' + pad(NOW.getDate()) + "/" + pad(NOW.getMonth() + 1) + "/" + NAM + '</div><table><tr><th>Người</th><th>Ngày giỗ</th><th>Lần tới (dương lịch)</th><th>Năm mất</th></tr>' + rows + "</table>");
+    };
     $("sgShare").onclick = function () {
       var t = "SỔ GIỖ GIA ĐÌNH\n" + items.map(function (x) {
         var G = x.r.gio; return "• " + (G.vai ? G.vai + " " : "") + (G.ten || "") + ": ngày " + x.r.d + "/" + x.r.m + " âm lịch" + (x.n ? " – năm nay " + pad(x.n.d) + "/" + pad(x.n.m) + "/" + x.n.y : "");
@@ -125,8 +139,8 @@
       if (!items.length) return toast("Sổ giỗ đang trống");
       if (NB) call("shareText", null, "Sổ giỗ gia đình", t); else { window.__sharedText = t; toast("Đã chuẩn bị nội dung"); }
     };
-    function form(i) {
-      var all = gioList(), r = i >= 0 ? JSON.parse(JSON.stringify(all[i])) : { d: 1, m: 1, every: 0, before: 1, gio: { ben: "noi", vai: "Ông nội" } };
+    function form(i, pre) {
+      var all = gioList(), r = i >= 0 ? JSON.parse(JSON.stringify(all[i])) : { d: pre && pre.d || 1, m: pre && pre.m || 1, every: 0, before: 1, gio: { ben: "noi", vai: "Ông nội", nam: pre && pre.nam ? String(pre.nam) : "" } };
       var G = r.gio || {}, f = $("sgForm"), dOpt = "", mOpt = "";
       for (var d = 1; d <= 30; d++) dOpt += '<option value="' + d + '"' + (d === r.d ? " selected" : "") + ">Ngày " + d + "</option>";
       for (var m = 1; m <= 12; m++) mOpt += '<option value="' + m + '"' + (m === r.m ? " selected" : "") + ">Tháng " + LV.THANG_AM[m] + "</option>";
@@ -419,7 +433,7 @@
       });
       var x0 = (3 / 30 * W).toFixed(1);
       $("nhRes").innerHTML = '<div class="card"><div class="sec">Hôm nay ' + pad(today.getDate()) + "/" + pad(today.getMonth() + 1) + "</div>" + now.map(function (c, k) {
-        return '<div class="glrow"><span><i class="dot" style="background:' + COL[k] + '"></i>' + c.ten + " (" + c.chuKy + ' ngày)</span><b class="' + (c.v >= 30 ? "ok" : c.v <= -30 ? "bad" : "") + '">' + (c.v > 0 ? "+" : "") + c.v + "%</b></div>";
+        return '<div class="glrow"><span><i class="ldot" style="background:' + COL[k] + '"></i>' + c.ten + " (" + c.chuKy + ' ngày)</span><b class="' + (c.v >= 30 ? "ok" : c.v <= -30 ? "bad" : "") + '">' + (c.v > 0 ? "+" : "") + c.v + "%</b></div>";
       }).join("") + '<svg viewBox="0 0 ' + W + " " + H + '" class="nhsvg"><line x1="0" y1="' + H / 2 + '" x2="' + W + '" y2="' + H / 2 + '" class="ax"/><line x1="' + x0 + '" y1="0" x2="' + x0 + '" y2="' + H + '" class="td"/>' + lines + "</svg>" +
         '<div class="muted">30 ngày tới. Cung hoàng đạo: <b>' + PT.cungHoangDao(p[2], p[1]) + "</b></div>" + note("Nhịp sinh học là mô hình giải trí, không có cơ sở y khoa.") + "</div>";
     }

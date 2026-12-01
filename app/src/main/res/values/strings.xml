@@ -10,6 +10,8 @@
     <string name="wname_art">Nghệ thuật 5×3</string>
     <string name="wname_clock">Đồng hồ &amp; Lịch</string>
     <string name="wname_compact">Thanh gọn</string>
+    <string name="wname_gio">Ngày giỗ sắp tới</string>
+    <string name="wdesc_gio">3 ngày giỗ gần nhất trong Sổ giỗ, đếm ngược ngày</string>
     <string name="wname_tolich">Tờ lịch xé</string>
     <string name="wdesc_tolich">Tờ lịch âm dương, bấm ‹ › để lật ngày, chạm để mở ngày đó</string>
     <string name="wname_date">Ngày · Tuần · Âm lịch</string>

@@ -92,6 +92,7 @@
     </div>
     <div class="selday" id="selDay"></div>
     <div class="card" id="selAge"></div>
+    <div class="card" id="selDetail"></div>
     <div class="card"><div class="sec">SẮP TỚI</div><div id="events"></div></div>
     <button class="link" id="btnToday" style="text-align:center">Về hôm nay</button>
     <div class="card">
@@ -100,20 +101,7 @@
       <div class="muted" id="remHint" style="margin-top:6px;font-size:12px"></div>
       <button class="link" id="remIcs">Thêm vào Google Lịch / lịch máy (.ics, 10 năm)</button>
     </div>
-    <div class="card" id="viecCard">
-      <div class="sec">XEM NGÀY TỐT THEO VIỆC</div>
-      <div class="chips" id="viecList"></div>
-      <div class="viecbar"><button class="navb" id="viecPrev" aria-label="Tháng trước">‹</button><b id="viecMonth"></b><button class="navb" id="viecNext" aria-label="Tháng sau">›</button></div>
-      <div class="lab2" id="viecPeopleLab">Xét tuổi của</div>
-      <div class="chips" id="viecPeople"></div>
-      <div id="viecRes"></div>
-      <button class="link" id="viecAll">Xem cả tháng</button>
-      <div class="note" style="text-align:left;padding:4px 0 0">Tham khảo theo lịch pháp dân gian: hoàng đạo – hắc đạo, 12 trực, xung tuổi, Tam nương, Nguyệt kỵ.</div>
-    </div>
-    <div class="card">
-      <div class="secrow"><div class="sec">VĂN KHẤN</div><button class="small" id="vkOpen">Mở văn khấn</button></div>
-      <div class="muted">Mùng 1 &amp; Rằm, ngày giỗ, ông Công ông Táo, Giao thừa – tự điền ngày âm lịch và tên tín chủ.</div>
-    </div>
+    <button id="vkOpen" hidden></button>
     <div class="card" id="convCard">
       <div class="sec">ĐỔI NGÀY ÂM ↔ DƯƠNG</div>
       <div class="chips" id="convMode"><button class="chp on" data-v="s2l">Dương → Âm</button><button class="chp" data-v="l2s">Âm → Dương</button></div>
@@ -152,6 +140,7 @@
   <!-- CÀI ĐẶT -->
   <section id="tab-set" class="tab">
     <div class="head"><div><div class="s">Lịch Việt</div><div class="b">Cài đặt</div></div></div>
+    <div class="grp">Hồ sơ</div>
     <div class="card">
       <div class="sec">NGÀY SINH CỦA BẠN</div>
       <label class="field">Ngày sinh (dương lịch) – dùng để xem ngày tốt xấu theo tuổi
@@ -167,15 +156,7 @@
         <div class="row2" style="margin-top:10px"><button class="small" id="pplCancel">Hủy</button><button class="small primary" id="pplSave">Lưu</button></div>
       </div>
     </div>
-    <div class="card">
-      <div class="sec">VỊ TRÍ THỜI TIẾT</div>
-      <div class="chips" id="locMode"><button class="chp" data-v="gps">Theo GPS</button><button class="chp" data-v="fixed">Cố định một nơi</button></div>
-      <div class="muted" id="locInfo" style="margin-top:8px"></div>
-      <div id="locSearch" hidden>
-        <div class="srch"><input type="search" id="placeQ" placeholder="Gõ tên tỉnh, thành phố, xã…" enterkeyhint="search" aria-label="Tìm địa điểm"><button class="small" id="placeGo">Tìm</button></div>
-        <div id="placeRes"></div>
-      </div>
-    </div>
+    <div class="grp">Thông báo & nhắc việc</div>
     <div class="card">
       <div class="sec">THÔNG BÁO</div>
       <div id="notifPerm"></div>
@@ -188,12 +169,22 @@
       <div class="chips" id="nHour"></div>
       <button class="link" id="nTest">Gửi thông báo thử</button>
     </div>
-    <div class="card"><div class="sec">LỊCH CỦA MÁY</div><div id="calPerm"></div></div>
+    <div class="grp">Thời tiết</div>
+    <div class="card">
+      <div class="sec">VỊ TRÍ THỜI TIẾT</div>
+      <div class="chips" id="locMode"><button class="chp" data-v="gps">Theo GPS</button><button class="chp" data-v="fixed">Cố định một nơi</button></div>
+      <div class="muted" id="locInfo" style="margin-top:8px"></div>
+      <div id="locSearch" hidden>
+        <div class="srch"><input type="search" id="placeQ" placeholder="Gõ tên tỉnh, thành phố, xã…" enterkeyhint="search" aria-label="Tìm địa điểm"><button class="small" id="placeGo">Tìm</button></div>
+        <div id="placeRes"></div>
+      </div>
+    </div>
     <div class="card"><div class="sec">NGUỒN DỰ BÁO THỜI TIẾT</div><div id="models"></div></div>
     <div class="card">
       <div class="sec">TỰ CẬP NHẬT THỜI TIẾT (APP &amp; WIDGET)</div>
       <div class="chips" id="interval"></div>
     </div>
+    <div class="grp">Giao diện & widget</div>
     <div class="card">
       <div class="sec">TRANG CHỦ</div>
       <div class="chips" id="homeMode"><button class="chp" data-v="A">Kính lỏng</button><button class="chp" data-v="B">Tờ lịch xé</button></div>
@@ -202,6 +193,10 @@
       <div id="homeOrder"></div>
       <button class="small" id="homeReset">Đặt lại thứ tự mặc định</button>
       <div class="tg" style="margin-top:6px">Nút &amp; hiệu ứng anime <input type="checkbox" id="animeOn" aria-label="Nút và hiệu ứng anime"></div>
+    </div>
+    <div class="card">
+      <div class="sec">CỠ CHỮ TRONG APP</div>
+      <div class="chips" id="zoom"></div>
     </div>
     <div class="card">
       <div class="sec">CHÂM NGÔN CỦA TÔI</div>
@@ -216,15 +211,13 @@
       <div class="secrow" style="margin-top:8px"><div class="muted" id="myQInfo"></div><button class="small primary" id="myQSave">Lưu</button></div>
     </div>
     <div class="card">
-      <div class="sec">CỠ CHỮ TRONG APP</div>
-      <div class="chips" id="zoom"></div>
-    </div>
-    <div class="card">
       <div class="sec">THÊM WIDGET RA MÀN HÌNH CHÍNH</div>
       <div class="wgrid" id="addWidgets"></div>
       <div class="muted" style="margin-top:10px">Hoặc giữ lâu màn hình chính → Tiện ích (Widget) → Lịch Việt.</div>
     </div>
     <div class="card"><div class="sec">WIDGET ĐANG DÙNG</div><div id="myWidgets"></div></div>
+    <div class="card"><div class="sec">LỊCH CỦA MÁY</div><div id="calPerm"></div></div>
+    <div class="grp">Dữ liệu & ứng dụng</div>
     <div class="card">
       <div class="sec">SAO LƯU &amp; KHÔI PHỤC</div>
       <div class="muted" style="margin-bottom:10px">Ngày sinh, nhắc việc, thông báo, vị trí cố định, nguồn dự báo, cỡ chữ, kiểu widget.</div>
@@ -247,6 +240,18 @@
 </main>
 
 <!-- MÀN XEM NGÀY THEO TUỔI -->
+<div id="viecHolder" hidden>
+    <div class="card" id="viecCard">
+      <div class="sec">XEM NGÀY TỐT THEO VIỆC</div>
+      <div class="chips" id="viecList"></div>
+      <div class="viecbar"><button class="navb" id="viecPrev" aria-label="Tháng trước">‹</button><b id="viecMonth"></b><button class="navb" id="viecNext" aria-label="Tháng sau">›</button></div>
+      <div class="lab2" id="viecPeopleLab">Xét tuổi của</div>
+      <div class="chips" id="viecPeople"></div>
+      <div id="viecRes"></div>
+      <button class="link" id="viecAll">Xem cả tháng</button>
+      <div class="note" style="text-align:left;padding:4px 0 0">Tham khảo theo lịch pháp dân gian: hoàng đạo – hắc đạo, 12 trực, xung tuổi, Tam nương, Nguyệt kỵ.</div>
+    </div>
+</div>
 <div class="screen" id="scrTool">
   <main style="display:flex;flex-direction:column;gap:12px">
     <div class="sh"><button id="toolBack" aria-label="Quay lại">‹</button><b id="toolTitle"></b></div>
@@ -296,7 +301,7 @@
     </div>
     <pre class="vktext" id="vkText"></pre>
     <div class="note" style="text-align:left">Bài khấn soạn theo khung truyền thống phổ biến, mang tính tham khảo – mỗi vùng, mỗi nhà có thể khác. Lòng thành là chính.</div>
-    <div class="row2" style="margin-top:10px"><button class="small primary" id="vkShare">Gửi / sao chép</button></div>
+    <div class="row2" style="margin-top:10px"><button class="small" id="vkPrint">In / lưu PDF (A4)</button><button class="small primary" id="vkShare">Gửi / sao chép</button></div>
   </div>
 </div>
 
@@ -339,6 +344,7 @@
 <script src="home.js"></script>
 <script src="giadinh.js"></script>
 <script src="chiase.js"></script>
+<script src="ngaychitiet.js"></script>
 <script src="phongthuy.js"></script>
 <script src="tenhay.js"></script>
 <script src="giale.js"></script>

@@ -49,6 +49,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_clock" />
         </receiver>
+        <receiver android:name=".GioWidget" android:exported="true" android:label="@string/wname_gio">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_gio" />
+        </receiver>
         <receiver android:name=".ToLichWidget" android:exported="true" android:label="@string/wname_tolich">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_tolich" />

@@ -98,6 +98,17 @@
     else toast("Không tạo được file lịch");
   };
 
+  /* In / lưu PDF khổ A4 */
+  LV.printA4 = function (title, body) {
+    var html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>@page{size:A4;margin:22mm 20mm}' +
+      'body{font-family:"Noto Serif",Georgia,serif;font-size:13.5pt;line-height:1.7;color:#111}h1{text-align:center;font-size:18pt;margin:0 0 4mm;letter-spacing:.5px}' +
+      '.sub{text-align:center;font-style:italic;color:#444;margin-bottom:8mm}.vk{white-space:pre-wrap}table{width:100%;border-collapse:collapse;font-size:12pt}' +
+      'th,td{border:1px solid #999;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1e9df}.ft{margin-top:10mm;font-size:10pt;color:#666;text-align:center}</style></head><body>' +
+      body + '<div class="ft">In từ app Lịch Việt</div></body></html>';
+    if (NB && NB.printHtml) return call("printHtml", false, title, html);
+    window.__printed = html; var w = window.open(""); if (w) { w.document.write(html); w.document.close(); w.print(); } return true;
+  };
+
   /* =================== 3. Văn khấn =================== */
   function ngayAmText(L) {
     var ngay = L.day === 15 ? "ngày Rằm" : L.day <= 10 ? "ngày mùng " + L.day : "ngày " + L.day;
@@ -189,6 +200,10 @@
     });
   });
   $("vkClose").onclick = function () { if (history.state && history.state.sheet) history.back(); else $("vkSheet").hidden = true; };
+  $("vkPrint").onclick = function () {
+    var v = VK.filter(function (x) { return x.id === vkCur; })[0];
+    LV.printA4("Văn khấn " + v.ten, "<h1>VĂN KHẤN " + esc(v.ten.toUpperCase()) + '</h1><div class="sub">' + esc($("vkDate").value.split("-").reverse().join("/")) + '</div><div class="vk">' + esc($("vkText").textContent) + "</div>");
+  };
   $("vkShare").onclick = function () { call("shareText", null, "Văn khấn", $("vkText").textContent); };
   var oldClose = LV.closeSheet; LV.closeSheet = function () { if (oldClose) oldClose(); $("vkSheet").hidden = true; };
 })();

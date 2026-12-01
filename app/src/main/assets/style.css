@@ -392,7 +392,14 @@ body.anime .tl-today{border:2px solid #3A1A12;box-shadow:2px 2px 0 #E8B9A6}
 .slitem input:checked+span{color:var(--tx3);text-decoration:line-through}
 .glsum{border-radius:18px;background:var(--g-fill2);padding:10px 12px}.glsum small{display:block;color:var(--tx2);font-size:12px}.glsum b{font-size:18px}
 .nhsvg{width:100%;display:block;margin:10px 0 6px}.nhsvg .ax{stroke:var(--line)}.nhsvg .td{stroke:var(--tx3);stroke-dasharray:3 3}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
 .hhdel{font-size:12px;padding:0 4px}
 .dtrow .chip{font-size:11px;padding:2px 8px;vertical-align:middle}.dtdem{margin-top:6px}.dtdem .chp{padding:6px 10px;font-size:12.5px}.dtun{font-size:12px;padding:0 2px}
 .soldate{margin-top:10px}.soldate input{font:inherit;font-size:16px;color:var(--tx);background:var(--g-fill2);border:1px solid var(--g-brd);border-radius:14px;padding:10px;min-height:46px}
+/* ===== 3.9 chi tiết ngày ===== */
+.dtl{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.dtl>span{color:var(--tx2);flex:none;max-width:42%}.dtl>b{text-align:right;font-weight:650}.dtl small{display:block;font-weight:400;font-size:11.5px;color:var(--tx2)}
+.dtl b.ok{color:var(--good)}.dtl b.bad{color:var(--bad)}.dtn{font-size:12px;color:var(--tx2);padding:0 0 6px;margin-top:-4px;text-align:right}
+.dtx{margin-top:6px}.dtx summary{cursor:pointer;color:var(--acc);font-weight:650;font-size:13.5px;padding:8px 0;list-style:none}.dtx summary::before{content:"▸ "}.dtx[open] summary::before{content:"▾ "}
+.dtact{margin-top:10px}.dtact .small{padding:8px 6px;font-size:12.5px}
+.grp{font-size:13px;font-weight:800;letter-spacing:.3px;color:var(--acc);margin:10px 6px -4px;text-transform:uppercase}

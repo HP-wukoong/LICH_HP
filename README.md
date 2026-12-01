@@ -1,6 +1,6 @@
 # Lịch Việt (LICH_HP)
 
-Lịch âm dương Việt Nam cho Android: âm lịch theo thuật toán thiên văn (UTC+7), xem ngày tốt xấu theo tuổi, thời tiết (Open-Meteo), nhắc việc âm lịch (xuất được sang Google Lịch), xem ngày tốt theo việc, nhiều hồ sơ tuổi trong gia đình, văn khấn, chia sẻ tờ lịch thành ảnh, 7 widget màn hình chính (có widget Tờ lịch xé lật ngày). Hai kiểu trang chủ (**Kính lỏng** / **Tờ lịch xé**), tự sắp xếp bằng nhấn giữ & kéo; tối ưu cho vivo X200 Pro mini (chạy được Android 8.0+).
+Lịch âm dương Việt Nam cho Android: âm lịch theo thuật toán thiên văn (UTC+7), xem ngày tốt xấu theo tuổi, thời tiết (Open-Meteo), nhắc việc âm lịch (xuất được sang Google Lịch), xem ngày tốt theo việc, nhiều hồ sơ tuổi trong gia đình, văn khấn, chia sẻ tờ lịch thành ảnh, 8 widget màn hình chính (có widget Tờ lịch xé lật ngày, Ngày giỗ sắp tới), tab Gia lễ (sổ giỗ, tuổi làm nhà, hợp tuổi, sao hạn, Bát trạch, la bàn, Lỗ Ban, đặt tên con…). Hai kiểu trang chủ (**Kính lỏng** / **Tờ lịch xé**), tự sắp xếp bằng nhấn giữ & kéo; tối ưu cho vivo X200 Pro mini (chạy được Android 8.0+).
 
 ## Cài đặt / cập nhật
 1. Tải `LichViet-x.y.z.apk` ở [Releases](https://github.com/HP-wukoong/LICH_HP/releases/latest).
@@ -23,9 +23,10 @@ app/src/main/
     SettingsIO, CrashLog    Sao lưu/khôi phục, nhật ký lỗi
     WidgetRenderer, *Widget 6 widget màn hình chính
     ToLichWidget           widget Tờ lịch xé (‹ › lật ngày)
+    GioWidget              widget Ngày giỗ sắp tới
     ShareProvider          chia sẻ ảnh tờ lịch / file .ics
   assets/                   Giao diện (HTML/CSS/JS) – sửa giao diện chỉ cần sửa ở đây
-    index.html, style.css, app.js, features.js, home.js, viec.js, giadinh.js, chiase.js, phongthuy.js, giale.js, lunar.js, wx.js, widget-config.html
+    index.html, style.css, app.js, features.js, home.js, viec.js, giadinh.js, chiase.js, ngaychitiet.js, phongthuy.js, tenhay.js, giale.js, lunar.js, wx.js, widget-config.html
 tests/                      Kiểm thử (node + Java + Playwright)
 tools/offline-build.sh      Build không cần Gradle (kiểm tra nhanh)
 ```

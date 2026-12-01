@@ -114,6 +114,12 @@
       ["Tiết khí", Lunar.tietKhi(L.jd)],
       ["Giờ hoàng đạo", Lunar.gioHoangDao(L.jd).map(function (g) { return g.split(" ")[0]; }).join(", ")]
     ];
+    if (window.NCT) {
+      var st = NCT.saoTu(d, m, y), hh = NCT.huong(L.jd), kk = NCT.ngayKy(L.day, L.month);
+      rows.push(["Sao", st.day + " (" + (st.tot ? "tốt" : "xấu") + ")"]);
+      rows.push(["Xuất hành", "Hỷ thần " + hh.hy + " · Tài thần " + hh.tai]);
+      if (kk.length) rows.push(["Ngày kỵ", kk.map(function (k) { return k.ten; }).join(", "), "hol"]);
+    }
     if (hol.length) rows.unshift(["Sự kiện", hol.join(", "), "hol"]);
     if (lbl !== "Hôm nay") rows.unshift(["Đang xem", (lbl === "Ngày mai" || lbl === "Hôm qua" ? lbl + " · " : "") + THU_N[n.getDay()] + " " + pad(d) + "/" + pad(m) + "/" + y +
       " · ÂL " + L.day + "/" + L.month + (L.leap ? "N" : ""), "viewing"]);
@@ -172,12 +178,33 @@
       amText(L) + " " + Lunar.canChiYear(L.year) + "</b><br>Ngày " + Lunar.canChiDay(L.jd) + " · Tiết " + Lunar.tietKhi(L.jd) +
       "<br>Hoàng đạo: " + Lunar.gioHoangDao(L.jd).map(function (g) { return g.split(" ")[0]; }).join(", ") +
       (hol.length ? '<br><b class="hol">' + esc(hol.join(", ")) + "</b>" : "") + "</div>";
+    renderDetail(d, m, y, L);
     var t = tuoiInfo();
     if (!t) { $("selAge").style.display = "none"; return; }
     var r = Lunar.danhGia(d, m, y, t.chi);
     $("selAge").style.display = "";
     $("selAge").innerHTML = '<div class="age"><div class="av">' + t.chiName + '</div><div class="m"><div class="s">Với tuổi ' + t.canChi + " · " + r.than +
       " · trực " + r.truc + "</div><b>" + r.muc + "</b> " + dots(r.diem) + '<div class="s">Giờ tốt: ' + r.gioTot.map(function (g) { return g.split(" ")[0]; }).join(", ") + "</div></div></div>";
+  }
+  /* Chi tiết ngày đang chọn: 28 tú, hướng xuất hành, giờ Lý Thuần Phong, ngày kỵ + lối tắt */
+  function renderDetail(d, m, y, L) {
+    if (!window.NCT) return;
+    var s = NCT.saoTu(d, m, y), h = NCT.huong(L.jd), ky = NCT.ngayKy(L.day, L.month), xh = NCT.xuatHanh(L.day, L.month);
+    var html = '<div class="sec">CHI TIẾT NGÀY</div>' +
+      '<div class="dtl"><span>Sao (28 tú)</span><b class="' + (s.tot ? "ok" : "bad") + '">' + s.day + " – " + (s.tot ? "tốt" : "xấu") + "</b></div><div class=\"dtn\">" + esc(s.y) + "</div>" +
+      '<div class="dtl"><span>Hướng xuất hành</span><b>Hỷ thần ' + h.hy + " · Tài thần " + h.tai + "</b></div>" +
+      (ky.length ? ky.map(function (k) { return '<div class="dtl"><span>Ngày kỵ</span><b class="bad">' + k.ten + '</b></div><div class="dtn">' + k.y + "</div>"; }).join("") : '<div class="dtl"><span>Ngày kỵ</span><b class="ok">Không phạm Tam Nương, Nguyệt Kỵ, Dương Công</b></div>') +
+      '<details class="dtx"><summary>Giờ xuất hành (Lý Thuần Phong)</summary>' + xh.map(function (x) {
+        return '<div class="dtl"><span>' + x.gio + "<small>" + x.khung + '</small></span><b class="' + (x.tot ? "ok" : "bad") + '">' + x.ten + "<small>" + x.y + "</small></b></div>";
+      }).join("") + "</details>" +
+      '<div class="row2 dtact"><button class="small" data-a="rem">＋ Nhắc việc</button><button class="small" data-a="gio">🕯️ Ghi ngày giỗ</button><button class="small" data-a="vk">🙏 Văn khấn</button></div>';
+    $("selDetail").innerHTML = html;
+    $("selDetail").querySelector(".dtact").onclick = function (e) {
+      var b = e.target.closest("[data-a]"); if (!b) return; var a = b.getAttribute("data-a");
+      if (a === "rem" && LV.openRem) LV.openRem({ d: L.day, m: L.month });
+      if (a === "gio" && LV.openTool) LV.openTool("sogio", { add: 1, d: L.day, m: L.month, nam: L.year });
+      if (a === "vk" && LV.openVK) LV.openVK(L.day === 1 || L.day === 15 ? "ram" : undefined, new Date(y, m - 1, d));
+    };
   }
   function deviceEvents() {
     try { return NB && NB.getEvents ? JSON.parse(NB.getEvents(60)) : null; } catch (e) { return null; }
@@ -425,7 +452,7 @@
 
   /* ---------- Cài đặt ---------- */
   var WTYPES = [
-    { id: "tolich", name: "Tờ lịch xé (lật ngày)", size: "3×3" },
+    { id: "tolich", name: "Tờ lịch xé (lật ngày)", size: "3×3" }, { id: "gio", name: "Ngày giỗ sắp tới", size: "3×2" },
     { id: "clock", name: "Đồng hồ & Lịch", size: "4×2" }, { id: "date", name: "Ngày · Tuần · Âm lịch", size: "4×2" },
     
     
