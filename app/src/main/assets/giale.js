@@ -55,11 +55,21 @@
     if (ps.length) h += '<div class="chips" id="' + id + 'P">' + ps.map(function (p, i) { return '<button class="chp' + (p.lunarYear === st.y ? " on" : "") + '" data-i="' + i + '">' + esc(p.name) + " · " + p.lunarYear + "</button>"; }).join("") + "</div>";
     h += '<div class="row2" style="margin-top:8px"><select id="' + id + 'Y" aria-label="' + label + '">' + yearOpts(1920, NAM, st.y) + "</select>";
     if (withGender) h += '<div class="chips" id="' + id + 'G"><button class="chp' + (st.nam ? " on" : "") + '" data-g="1">Nam</button><button class="chp' + (!st.nam ? " on" : "") + '" data-g="0">Nữ</button></div>';
-    h += "</div></div>";
+    h += '</div><label class="field soldate">Hoặc nhập ngày sinh dương lịch (tự đổi năm âm)<input type="date" id="' + id + 'S"></label><div class="muted" id="' + id + 'H"></div>';
+    h += "</div>";
     return { html: h, bind: function () {
       function fire() { kvSet("p_" + key, st); onChange(st); }
       if ($(id + "P")) $(id + "P").onclick = function (e) { var b = e.target.closest("[data-i]"); if (!b) return; st.y = ps[+b.getAttribute("data-i")].lunarYear; $(id + "Y").value = st.y; mark(); fire(); };
       $(id + "Y").onchange = function () { st.y = +this.value; mark(); fire(); };
+      $(id + "S").onchange = function () {
+        var v = this.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+        var q = v.split("-").map(Number), L = Lunar.solar2Lunar(q[2], q[1], q[0]);
+        if (L.year < 1920 || L.year > NAM) return;
+        st.y = L.year; $(id + "Y").value = st.y; mark();
+        $(id + "H").innerHTML = "→ Âm lịch: ngày " + L.day + " tháng " + LV.THANG_AM[L.month] + (L.leap ? " nhuận" : "") + " năm <b>" + PT.canChi(L.year) + " (" + L.year + ")</b>" +
+          (L.year !== q[0] ? " – sinh trước Tết nên tính tuổi năm " + L.year : "");
+        fire();
+      };
       if (withGender) $(id + "G").onclick = function (e) { var b = e.target.closest("[data-g]"); if (!b) return; st.nam = b.getAttribute("data-g") === "1"; [].forEach.call(this.children, function (c) { c.classList.toggle("on", c === b); }); fire(); };
       function mark() { if ($(id + "P")) [].forEach.call($(id + "P").children, function (c, i) { c.classList.toggle("on", ps[i].lunarYear === st.y); }); }
       onChange(st);
@@ -125,6 +135,7 @@
         '<div class="row2" style="margin-top:8px"><select id="sgVai" aria-label="Vai vế">' + VAI.map(function (v) { return "<option" + (v === G.vai ? " selected" : "") + ">" + v + "</option>"; }).join("") + "</select>" +
         '<label class="field"><input id="sgTen" maxlength="60" placeholder="Họ tên (VD: Nguyễn Văn An)" value="' + esc(G.ten || "") + '"></label></div>' +
         '<div class="lab2">Ngày mất (âm lịch)</div><div class="row2"><select id="sgD">' + dOpt + '</select><select id="sgM">' + mOpt + "</select></div>" +
+        '<label class="field soldate">Chỉ nhớ ngày dương lịch? Chọn ở đây, app tự đổi sang âm<input type="date" id="sgSolar"></label><div class="muted" id="sgSolarH"></div>' +
         '<div class="row2" style="margin-top:8px"><label class="field">Năm mất (không bắt buộc)<input id="sgNam" maxlength="20" inputmode="numeric" value="' + esc(G.nam || "") + '"></label>' +
         '<label class="field">Nhắc trước<select id="sgBefore">' + [[0, "Đúng ngày"], [1, "1 ngày (cáo giỗ)"], [3, "3 ngày"], [7, "7 ngày"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === r.before ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label></div>" +
         '<div class="muted" id="sgNext" style="margin-top:6px"></div>' +
@@ -134,6 +145,14 @@
       $("sgBen").onclick = function (e) { var b = e.target.closest("[data-b]"); if (!b) return; ben = b.getAttribute("data-b"); [].forEach.call(this.children, function (c) { c.classList.toggle("on", c === b); }); };
       function nx() { var n = LV.rems.next({ d: +$("sgD").value, m: +$("sgM").value, every: 0 }); $("sgNext").textContent = n ? "Lần giỗ tới: " + LV.rems.when(n) : ""; }
       $("sgD").onchange = nx; $("sgM").onchange = nx; nx();
+      $("sgSolar").onchange = function () {
+        var v = this.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+        var q = v.split("-").map(Number), L = Lunar.solar2Lunar(q[2], q[1], q[0]);
+        $("sgD").value = L.day; $("sgM").value = L.month; if (!$("sgNam").value) $("sgNam").value = L.year;
+        $("sgSolarH").innerHTML = "→ Ngày mất " + pad(q[2]) + "/" + pad(q[1]) + "/" + q[0] + " là <b>ngày " + L.day + " tháng " + LV.THANG_AM[L.month] + (L.leap ? " nhuận" : "") + " năm " + PT.canChi(L.year) + "</b> âm lịch" +
+          (L.leap ? ". Tháng nhuận: giỗ cúng theo tháng " + LV.THANG_AM[L.month] + " thường." : "");
+        nx();
+      };
       $("sgCancel").onclick = function () { f.hidden = true; };
       $("sgSave").onclick = function () {
         var ten = $("sgTen").value.trim(), vai = $("sgVai").value;
@@ -349,6 +368,7 @@
     function yopt(id, v, opt) { var s = opt ? '<option value="0">— Không xét —</option>' : ""; for (var y = (opt ? NAM - 15 : NAM + 4); y >= (opt ? 1950 : NAM - 2); y--) s += '<option value="' + y + '"' + (y === v ? " selected" : "") + ">" + y + " · " + PT.canChi(y) + "</option>"; return '<select id="' + id + '">' + s + "</select>"; }
     box.innerHTML = '<div class="card"><div class="row2"><label class="field">Họ (có thể ghép họ bố – mẹ)<input id="dtHo" maxlength="30" placeholder="VD: Nguyễn" value="' + esc(st.ho) + '"></label></div>' +
       '<div class="row2" style="margin-top:8px;align-items:end"><label class="field">Năm sinh của bé (âm lịch)' + yopt("dtCon", st.con) + '</label><div class="chips" id="dtG"><button class="chp' + (st.nam ? " on" : "") + '" data-g="1">Bé trai</button><button class="chp' + (!st.nam ? " on" : "") + '" data-g="0">Bé gái</button></div></div>' +
+      '<label class="field soldate">Hoặc ngày sinh / dự sinh (dương lịch)<input type="date" id="dtSolar"></label><div class="muted" id="dtSolarH"></div>' +
       '<div class="row2" style="margin-top:8px"><label class="field">Năm sinh bố' + yopt("dtBo", st.bo, 1) + '</label><label class="field">Năm sinh mẹ' + yopt("dtMe", st.me, 1) + "</label></div>" +
       '<input id="dtQ" class="xhq" placeholder="Lọc tên: chữ cái đầu hoặc nghĩa (VD: m, sông, sáng)…" aria-label="Lọc tên"></div><div id="dtRes"></div>';
     function save() { kvSet("datten", st); }
@@ -368,6 +388,14 @@
     }
     $("dtHo").oninput = function () { st.ho = this.value; save(); draw(); };
     $("dtCon").onchange = function () { st.con = +this.value; save(); draw(); };
+    $("dtSolar").onchange = function () {
+      var v = this.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      var q = v.split("-").map(Number), L = Lunar.solar2Lunar(q[2], q[1], q[0]);
+      if (L.year < NAM - 2 || L.year > NAM + 4) { toast("Chọn ngày trong khoảng " + (NAM - 2) + "–" + (NAM + 4)); return; }
+      st.con = L.year; $("dtCon").value = st.con; save();
+      $("dtSolarH").innerHTML = "→ Âm lịch: " + L.day + "/" + L.month + " năm <b>" + PT.canChi(L.year) + "</b>" + (L.year !== q[0] ? " – sinh trước Tết nên bé tuổi " + PT.canChi(L.year) : "");
+      draw();
+    };
     $("dtBo").onchange = function () { st.bo = +this.value; save(); draw(); };
     $("dtMe").onchange = function () { st.me = +this.value; save(); draw(); };
     $("dtG").onclick = function (e) { var b = e.target.closest("[data-g]"); if (!b) return; st.nam = b.getAttribute("data-g") === "1"; [].forEach.call(this.children, function (c) { c.classList.toggle("on", c === b); }); save(); draw(); };

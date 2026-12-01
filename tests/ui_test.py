@@ -419,6 +419,15 @@ with sync_playwright() as p:
                 expect("Hiển khảo Nguyễn Văn An" in vk and "tháng Ba" in vk, "Văn khấn giỗ không điền tên/ngày: " + vk[:160])
                 pg.go_back(); pg.wait_for_timeout(300)
                 expect(not pg.is_visible("#vkSheet") and pg.is_visible("#scrTool"), "Back từ văn khấn không về sổ giỗ")
+            if t == "sogio" and not dark:
+                pg.click("#sgAdd"); pg.fill("#sgTen", "Trần Thị Bình"); pg.fill("#sgSolar", "2020-04-23"); pg.dispatch_event("#sgSolar", "change"); pg.wait_for_timeout(100)
+                exp = pg.evaluate("(function(){var L=Lunar.solar2Lunar(23,4,2020);return [L.day,L.month,L.year]})()")
+                got = [int(pg.input_value("#sgD")), int(pg.input_value("#sgM")), pg.input_value("#sgNam")]
+                expect(got == [exp[0], exp[1], str(exp[2])] and "âm lịch" in pg.inner_text("#sgSolarH"), f"Sổ giỗ đổi ngày dương sai: {got} vs {exp}")
+                pg.click("#sgCancel")
+            if t == "tuvi" and not dark:
+                pg.fill("#pb_tvS", "1991-01-20"); pg.dispatch_event("#pb_tvS", "change"); pg.wait_for_timeout(100)
+                expect(pg.input_value("#pb_tvY") == "1990" and "trước Tết" in pg.inner_text("#pb_tvH"), "Ngày sinh 20/01/1991 phải ra năm âm 1990 (Canh Ngọ)")
             if t == "lamnha" and not dark:
                 pg.select_option("#pb_chuY", "1997"); pg.select_option("#lnNam", "2030"); pg.wait_for_timeout(100)
                 txt = pg.inner_text("#lnRes")
@@ -473,6 +482,10 @@ with sync_playwright() as p:
     expect("DTSTART;VALUE=DATE:20260426" in ics and "DTSTART;VALUE=DATE:20270205" in ics, "File .ics sai ngày (Giỗ Tổ 26/4/2026, Tất niên 05/02/2027)")
     expect(ics.count("BEGIN:VEVENT") == 4 and "TRIGGER:-P1D" in ics and ics.endswith("END:VCALENDAR\r\n"), f"File .ics sai cấu trúc ({ics.count('BEGIN:VEVENT')} sự kiện)")
     pg.click('nav.bottom button[data-tab="tab-cal"]'); pg.wait_for_timeout(300)
+    pg.evaluate("document.getElementById('remAdd').scrollIntoView({block:'center'})"); pg.click("#remAdd"); pg.wait_for_timeout(350)
+    pg.fill("#remSolar", "2027-02-06"); pg.dispatch_event("#remSolar", "change"); pg.wait_for_timeout(100)
+    expect(pg.input_value("#remD") == "1" and pg.input_value("#remM") == "1", "Nhắc việc: 06/02/2027 phải là mùng 1 tháng Giêng")
+    pg.go_back(); pg.wait_for_timeout(300)
     pg.evaluate("document.getElementById('remIcs').scrollIntoView({block:'center'})"); pg.click("#remIcs"); pg.wait_for_timeout(300)
     expect(pg.evaluate("window.__shared.mime") == "text/calendar", "Nút xuất .ics không gửi file lịch")
     pg.evaluate("document.getElementById('vkOpen').scrollIntoView({block:'center'})"); pg.click("#vkOpen"); pg.wait_for_timeout(400)

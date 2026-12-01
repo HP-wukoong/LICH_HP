@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 3.8.2
+- **Nhập ngày dương lịch, app tự đổi sang âm lịch** ở mọi chỗ cần ngày/năm âm: Sổ giỗ (ngày mất), Nhắc việc, năm sinh trong các công cụ Gia lễ (tuổi làm nhà, hợp tuổi, sao hạn, hướng, xông đất), ngày sinh/dự sinh khi đặt tên con. Người sinh tháng 1–2 trước Tết được tự tính đúng năm âm (VD: 20/01/1991 → Canh Ngọ 1990); ngày mất rơi vào tháng nhuận có ghi chú cúng theo tháng thường.
+- Sao Thủy Diệu xếp lại mức "trung" (trước đây ghi "tốt") cho khớp cách xếp phổ biến.
+
 ## 3.8.1
 - **Gia lễ › Đặt tên con**: gợi ý tên Hán Việt hợp mệnh nạp âm năm sinh của bé (ưu tiên hành sinh mệnh bé, không khắc mệnh bố mẹ), kèm 3 tên đệm hợp hành và hài hòa thanh bằng – trắc; lọc theo chữ cái đầu hoặc nghĩa; lưu tên thích.
 

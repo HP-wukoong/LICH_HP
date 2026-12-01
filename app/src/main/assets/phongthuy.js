@@ -164,7 +164,7 @@
     "Thái Bạch": ["xấu", "Dễ hao tán tiền bạc, phòng tiểu nhân; nên chi tiêu dè dặt, tránh cho vay lớn."],
     "Vân Hớn": ["trung", "Nóng nảy dễ va chạm, chú ý sức khỏe, lửa và miệng tiếng; làm ăn ở mức bình thường."],
     "Thổ Tú": ["trung", "Dễ gặp chuyện không vui trong nhà, tiểu nhân quấy phá; nên đi lại cẩn thận, giữ hòa khí."],
-    "Thủy Diệu": ["tốt", "Có tài lộc, hỷ sự; riêng nữ nên giữ sức khỏe, cẩn thận sông nước, lời nói."],
+    "Thủy Diệu": ["trung", "Có lộc nhưng dễ thị phi do lời nói; nữ nên giữ sức khỏe, cẩn thận sông nước, đi xa."],
     "Thái Dương": ["tốt", "Sao tốt cho nam: công việc hanh thông, có quý nhân; nữ ở mức bình thường."],
     "Thái Âm": ["tốt", "Sao tốt cho nữ: tài lộc, êm ấm; nam cũng có lộc nhưng nên giữ sức khỏe tháng 9."],
     "Mộc Đức": ["tốt", "Sao phúc: gia đạo yên vui, hôn nhân thuận lợi; chú ý mắt và máu huyết."]

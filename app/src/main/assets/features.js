@@ -160,7 +160,7 @@
     var L = Lunar.solar2Lunar.apply(null, today());
     ed = i >= 0 ? JSON.parse(JSON.stringify(rems[i])) : { title: "", d: L.day, m: L.month, every: 0, before: 1 };
     $("remTitle").textContent = i >= 0 ? "Sửa nhắc việc" : "Thêm nhắc việc";
-    $("remText").value = ed.title; $("remDel").hidden = i < 0;
+    $("remText").value = ed.title; $("remDel").hidden = i < 0; $("remSolar").value = ""; $("remSolarHint").textContent = "";
     syncSheet();
     $("remSheet").hidden = false;
     history.pushState({ sheet: 1, tab: LV.curTab() }, "");
@@ -173,6 +173,12 @@
   $("remSheet").onclick = function (e) { if (e.target === this) closeSheet(); };
   $("remEvery").onclick = function (e) { var b = e.target.closest(".chp"); if (b) { ed.every = +b.getAttribute("data-v"); syncSheet(); } };
   $("remBefore").onclick = function (e) { var b = e.target.closest(".chp"); if (b) { ed.before = +b.getAttribute("data-v"); syncSheet(); } };
+  $("remSolar").onchange = function () {
+    var v = this.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    var p = v.split("-").map(Number), L = Lunar.solar2Lunar(p[2], p[1], p[0]);
+    ed.d = L.day; ed.m = L.month; syncSheet();
+    $("remSolarHint").textContent = "→ " + pad(p[2]) + "/" + pad(p[1]) + "/" + p[0] + " là ngày " + L.day + " tháng " + THANG_AM[L.month] + (L.leap ? " (nhuận – nhắc theo tháng thường)" : "") + " năm " + Lunar.canChiYear(L.year) + " âm lịch";
+  };
   $("remD").onchange = function () { ed.d = +this.value; syncSheet(); };
   $("remM").onchange = function () { ed.m = +this.value; syncSheet(); };
   $("remSave").onclick = function () {
