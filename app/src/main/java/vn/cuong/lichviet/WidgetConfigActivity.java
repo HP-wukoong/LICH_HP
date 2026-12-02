@@ -59,6 +59,43 @@ public class WidgetConfigActivity extends Activity {
         private Bridge() {
         }
 
+        /** Ảnh xem trước thật (vẽ bằng chính bộ vẽ widget) cho cấu hình json; trả base64 PNG. */
+        @JavascriptInterface
+        public String preview(final String json) {
+            final String[] out = {""};
+            final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                try {
+                    AppWidgetManager m = AppWidgetManager.getInstance(WidgetConfigActivity.this);
+                    WidgetRenderer.Cfg f = WidgetRenderer.Cfg.parse(json);
+                    int[] wh = Wg.dims(WidgetConfigActivity.this, m, widgetId, "compact".equals(type) ? 320 : 320, "compact".equals(type) ? 70 : ("clock".equals(type) || "date".equals(type)) ? 150 : "art".equals(type) ? 320 : 250);
+                    Wg.capture = true;
+                    Wg.forceDims = wh;
+                    Wg.lastBmp = null;
+                    switch (type) {
+                        case "date": Wg.date(WidgetConfigActivity.this, m, widgetId, f); break;
+                        case "compact": Wg.compact(WidgetConfigActivity.this, m, widgetId, f); break;
+                        case "summaryq": Wg.summary(WidgetConfigActivity.this, m, widgetId, f); break;
+                        case "map": Wg.weather(WidgetConfigActivity.this, m, widgetId, f); break;
+                        case "art": Wg.month(WidgetConfigActivity.this, m, widgetId, f); break;
+                        default: Wg.clock(WidgetConfigActivity.this, m, widgetId, f); break;
+                    }
+                    if (Wg.lastBmp != null) {
+                        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                        Wg.lastBmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, bo);
+                        out[0] = android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP);
+                    }
+                } catch (Throwable e) {
+                    CrashLog.note("preview: " + e);
+                } finally {
+                    Wg.capture = false; Wg.forceDims = null; Wg.lastBmp = null;
+                    latch.countDown();
+                }
+            });
+            try { latch.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+            return out[0];
+        }
+
         @JavascriptInterface
         public String getType() {
             return WidgetConfigActivity.this.type;

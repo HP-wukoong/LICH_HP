@@ -37,16 +37,16 @@ public final class WidgetRenderer {
         String tone = "auto";
 
         static Cfg load(Context c, int id) {
+            String s = Weather.prefs(c).getString("wcfg_" + id, null);
+            if (s == null) s = Weather.prefs(c).getString("wcfg_last", null);
+            return parse(s);
+        }
+
+        static Cfg parse(String s) {
             Cfg f = new Cfg();
             JSONObject j;
             try {
-                String s = Weather.prefs(c).getString("wcfg_" + id, null);
-                if (s == null) {
-                    s = Weather.prefs(c).getString("wcfg_last", null);
-                }
-                if (s == null) {
-                    return f;
-                }
+                if (s == null) return f;
                 j = new JSONObject(s);
             } catch (Exception e) {
                 return f;

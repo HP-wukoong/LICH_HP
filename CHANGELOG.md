@@ -1,5 +1,35 @@
 # Nhật ký thay đổi
 
+## 3.10.0
+**Widget – sửa lỗi nghiêm trọng, viết lại toàn bộ**
+- Sửa: thêm widget từ trong app bị màn hình chính gỡ ngay (màn tùy chỉnh trả về "hủy"); nay widget luôn được giữ, tùy chỉnh là tùy chọn. Máy không cho app tự thêm (vivo, OPPO, Xiaomi) có hướng dẫn thêm tay + nút mở quyền "Lối tắt màn hình chính".
+- Sửa: widget "Tổng hợp + Châm ngôn" và widget bản đồ bị mất mã vẽ (từ bản gốc) nên không hiện; mục "Sắp tới" luôn trống – đã viết lại phần lấy sự kiện (lịch máy, ngày lễ, mùng 1 – rằm, nhắc việc, ngày giỗ).
+- Bộ vẽ widget mới: mỗi widget vẽ thành ảnh đúng kích thước thật của ô, không phụ thuộc cỡ chữ hệ thống → không còn bị cắt chữ; tự co giãn khi đổi kích thước; có chế độ sáng/tối, độ trong suốt, 6 màu chủ đạo.
+- Widget "Bản đồ" đổi thành **Thời tiết 5×3** (theo giờ + các ngày tới), widget "Nghệ thuật" đổi thành **Lịch tháng** (âm lịch, ngày lễ, chấm ngày giỗ/nhắc việc, ‹ › đổi tháng).
+- Màn tùy chỉnh widget mới: ảnh xem trước vẽ bằng chính bộ vẽ widget, đúng như trên màn hình chính.
+- Mỗi bản phát hành được thử tự động trên máy ảo Android 14: vẽ 128 ảnh widget, thử ghim widget ra màn hình chính, kiểm tra crash.
+
+**Sao lưu & nhắc việc**
+- **Sao lưu tự động** hằng ngày / hằng tuần vào Tải về › LichViet (giữ 6 bản), "Sao lưu ngay", "Khôi phục từ file…" khi đổi máy.
+- **Thử nhắc sau 1 phút** + hướng dẫn chạy nền cho vivo/OPPO/Xiaomi, nút mở quyền tự khởi động.
+- **Nhắc lễ Tết cổ truyền** trước 1 ngày: ông Táo, Tất niên, Hàn thực, Giỗ Tổ, Phật đản, Đoan ngọ, Vu Lan, Trung thu, Rằm tháng Giêng, Hạ nguyên.
+- Thẻ **Sắp đến** trên trang chủ: đếm ngược mùng 1/rằm, ngày giỗ, nhắc việc, ngày lễ gần nhất.
+
+**Lịch pháp**
+- Tiết khí có thời điểm bắt đầu (giờ VN) và tiết kế tiếp.
+- Giờ hoàng đạo / hắc đạo đủ 12 sao (Thanh Long, Minh Đường…), đánh dấu giờ xung ngày và xung tuổi bạn.
+- Ngày lễ mở rộng theo nhóm bật/tắt: ngày truyền thống Việt Nam, ngày quốc tế (có Ngày của Mẹ/Cha), Phật giáo (âm lịch), Công giáo (có Phục Sinh tính theo năm).
+
+**Gia lễ**
+- **Phả hệ gia đình**: cây nhiều đời (cha, mẹ, vợ/chồng), ngày mất nhập dương lịch tự đổi âm và tự ghi vào Sổ giỗ; in PDF A4.
+- **Gửi / nhập file gia đình** (sổ giỗ + phả hệ) cho người thân qua Zalo… – không qua máy chủ.
+- Văn khấn in kiểu **sớ trang trọng** (khung viền, ngày âm lịch, chữ ký tín chủ).
+
+**Tiện ích**
+- **Tìm kiếm chung**: "giỗ bố", "rằm tháng 7", "20/11", "15/8 âm", "tuổi 1990", "làm nhà", "sao lưu"…
+- **Hướng dẫn lần đầu** (nhập ngày sinh dương lịch), **chế độ người lớn tuổi** (chữ to, nút to, tắt hiệu ứng), **đọc thành tiếng** thông tin ngày và văn khấn.
+- Dọn mã: bỏ 3 bộ vẽ dịch ngược lỗi, 9 layout widget cũ, 2 thư viện bản đồ không dùng.
+
 ## 3.9.0
 - Sửa: các ô ngày lễ (chấm đỏ) trên bảng Lịch bị lệch, co nhỏ (xung đột kiểu chữ từ bản 3.8.0).
 - **Chi tiết ngày** khi chọn một ngày trên Lịch: sao Nhị thập bát tú (tốt/xấu, nên – kỵ), hướng Hỷ thần – Tài thần, ngày kỵ (Tam Nương, Nguyệt Kỵ, Dương Công Kỵ Nhật), giờ xuất hành Lý Thuần Phong 12 giờ. Trang Hôm nay cũng hiện sao, hướng xuất hành, ngày kỵ.
