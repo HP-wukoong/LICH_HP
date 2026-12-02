@@ -318,6 +318,8 @@
     if (a === "update") { openWhenHas = true; call("checkUpdate", null, false); return; }
     var md = /^date:(\d{4})-(\d{2})-(\d{2})$/.exec(a || ""); // từ widget Tờ lịch xé
     if (md) LV.gotoDate(+md[3], +md[2], +md[1]);
+    if (/^pinned:/.test(a || "") && LV.pinned) { LV.pinned(); return; }
+    var tb = /^tab:(tab-[a-z]+)$/.exec(a || ""); if (tb) { LV.openTab(tb[1]); return; }
     var mt = /^tool:([a-z]+)$/.exec(a || ""); // từ widget Ngày giỗ
     if (mt && LV.openTool) LV.openTool(mt[1]);
   };

@@ -1,6 +1,7 @@
 package vn.cuong.lichviet;
 
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -46,6 +47,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         launchAction = getIntent() != null ? getIntent().getStringExtra(EXTRA_ACTION) : null;
+        handleTestExtras(getIntent());
         web = new WebView(this);
         applyBars();
         WebSettings s = web.getSettings();
@@ -71,6 +73,21 @@ public class MainActivity extends Activity {
     }
 
     /* ======================= Cầu nối JavaScript ======================= */
+    /** Chỉ dùng cho kiểm thử tự động trên máy ảo (adb am start --es ...): xuất ảnh widget, thử ghim widget. */
+    private void handleTestExtras(Intent in) {
+        if (in == null) return;
+        if (in.getStringExtra("lv_export_widgets") != null) {
+            new Thread(() -> WidgetExport.run(getApplicationContext())).start();
+        }
+        final String pin = in.getStringExtra("lv_pin_test");
+        if (pin != null && pin.matches("[a-z]{3,10}")) {
+            new Thread(() -> {
+                try { Thread.sleep(2500); } catch (InterruptedException ignored) { }
+                CrashLog.note("pin test " + pin + ": " + new Bridge().pinWidget(pin));
+            }).start();
+        }
+    }
+
     class Bridge {
         /* ---- thời tiết & vị trí ---- */
         @JavascriptInterface public void requestWeather() { main.post(MainActivity.this::startLocation); }
@@ -188,6 +205,11 @@ public class MainActivity extends Activity {
                     }
                 }
             }
+            try {
+                for (int id : m.getAppWidgetIds(new ComponentName(MainActivity.this, ToLichWidget.class))) a.put(new JSONObject().put("id", id).put("type", "tolich"));
+                for (int id : m.getAppWidgetIds(new ComponentName(MainActivity.this, GioWidget.class))) a.put(new JSONObject().put("id", id).put("type", "gio"));
+            } catch (Exception ignored) {
+            }
             return a.toString();
         }
         @JavascriptInterface public void configureWidget(int id) {
@@ -196,12 +218,37 @@ public class MainActivity extends Activity {
             i.putExtra(WidgetConfigActivity.EXTRA_FROM_APP, true);
             main.post(() -> startActivity(i));
         }
-        @JavascriptInterface public boolean pinWidget(String type) {
-            AppWidgetManager m = AppWidgetManager.getInstance(MainActivity.this);
-            if ("gio".equals(type)) return m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(MainActivity.this, GioWidget.class), null, null);
-            if ("tolich".equals(type)) return m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(MainActivity.this, ToLichWidget.class), null, null);
-            Class<? extends BaseWidget> cls = WidgetRenderer.classOf(type);
-            return cls != null && m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(MainActivity.this, cls), null, null);
+        /** Thêm widget ra màn hình chính. Trả "ok" (đã gửi yêu cầu), "unsupported" (launcher không hỗ trợ) hoặc "error". */
+        @JavascriptInterface public String pinWidget(String type) {
+            final Class<?> cls = "gio".equals(type) ? GioWidget.class : "tolich".equals(type) ? ToLichWidget.class : WidgetRenderer.classOf(type);
+            if (cls == null) return "error";
+            final AppWidgetManager m = AppWidgetManager.getInstance(MainActivity.this);
+            if (!m.isRequestPinAppWidgetSupported()) return "unsupported";
+            final String[] res = {"ok"};
+            final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            main.post(() -> {
+                try {
+                    Intent cb = new Intent(MainActivity.this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                            .putExtra(EXTRA_ACTION, "pinned:" + type).setData(Uri.parse("lichviet://pinned/" + type));
+                    PendingIntent ok = PendingIntent.getActivity(MainActivity.this, 9100 + type.length(), cb,
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
+                    if (!m.requestPinAppWidget(new ComponentName(MainActivity.this, cls), null, ok)) res[0] = "unsupported";
+                } catch (Exception e) {
+                    CrashLog.note("pinWidget: " + e);
+                    res[0] = "error";
+                }
+                latch.countDown();
+            });
+            try { latch.await(2, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+            return res[0];
+        }
+        @JavascriptInterface public void openAppDetails() {
+            main.post(() -> {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) {
+                }
+            });
         }
 
         /* ---- nhắc việc & thông báo ---- */
@@ -599,6 +646,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        handleTestExtras(intent);
         String a = intent.getStringExtra(EXTRA_ACTION);
         if (a != null) {
             js("window.onLaunchAction && window.onLaunchAction(" + JSONObject.quote(a) + ")");

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/tl_bg"
+    android:gravity="center_vertical" android:padding="14dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="12:30"
+        android:textSize="34sp" android:textStyle="bold" android:textColor="@color/tl_navy" android:includeFontPadding="false" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thứ tư, 02/12 · Âm lịch 23/10"
+        android:textSize="13sp" android:textColor="@color/tl_ink" android:layout_marginTop="4dp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Lịch Việt"
+        android:textSize="11sp" android:textColor="@color/tl_muted" />
+</LinearLayout>

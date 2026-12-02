@@ -2,6 +2,6 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/wdesc_gio" android:minWidth="180dp" android:minHeight="110dp"
     android:minResizeWidth="150dp" android:minResizeHeight="70dp" android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_gio" android:previewLayout="@layout/widget_gio"
+    android:initialLayout="@layout/widget_canvas" android:previewLayout="@layout/widget_preview"
     android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
     android:targetCellWidth="3" android:targetCellHeight="2" />

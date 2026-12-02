@@ -25,7 +25,7 @@ public class GioWidget extends AppWidgetProvider {
     static List<Item> upcoming(Context c, int max) {
         List<Item> out = new ArrayList<>();
         try {
-            JSONArray a = new JSONArray(Weather.prefs(c).getString("reminders", "[]"));
+            JSONArray a = new JSONArray(Wg.remJson(c));
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i), g = o.optJSONObject("gio");
                 if (g == null) continue;
@@ -67,24 +67,12 @@ public class GioWidget extends AppWidgetProvider {
 
     static void render(Context c, AppWidgetManager m, int id) {
         try {
-            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_gio);
-            List<Item> list = upcoming(c, 3);
-            int[] rows = {R.id.gio_1, R.id.gio_2, R.id.gio_3};
-            for (int i = 0; i < 3; i++) {
-                if (i < list.size()) {
-                    Item it = list.get(i);
-                    String when = it.k == 0 ? "Hôm nay" : it.k == 1 ? "Ngày mai (hôm nay cáo giỗ)" : "Còn " + it.k + " ngày";
-                    v.setTextViewText(rows[i], it.name + "\n" + when + " · " + it.d + "/" + it.m + " (ÂL " + it.ld + "/" + it.lm + ")");
-                } else {
-                    v.setTextViewText(rows[i], i == 0 ? "Chưa có ngày giỗ.\nChạm để mở Sổ giỗ gia tộc và ghi thêm." : "");
-                }
-            }
-            Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    .putExtra(MainActivity.EXTRA_ACTION, "tool:sogio").setData(Uri.parse("lichviet://gio/" + id));
-            v.setOnClickPendingIntent(R.id.gio_root, PendingIntent.getActivity(c, 7000 + id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-            m.updateAppWidget(id, v);
-        } catch (Exception e) {
+            Wg.gio(c, m, id);
+        } catch (Throwable e) {
             CrashLog.note("gio render: " + e);
         }
     }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) { render(c, m, id); }
 }

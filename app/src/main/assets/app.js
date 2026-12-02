@@ -286,7 +286,7 @@
   window.addEventListener("popstate", function () {
     var s = history.state || {};
     if (!s.age) closeAge();
-    if (!s.sheet && window.LV && LV.closeSheet) LV.closeSheet();
+    if (!s.sheet) { $("wgHelp").hidden = true; if (window.LV && LV.closeSheet) LV.closeSheet(); }
     showTab(s.tab || "tab-today");
   });
 
@@ -492,7 +492,7 @@
     });
     $("addWidgets").innerHTML = WTYPES.map(function (t) { return '<button class="wbtn" data-t="' + t.id + '"><b>' + t.name + "</b><small>" + t.size + "</small></button>"; }).join("");
     $("addWidgets").querySelectorAll("button").forEach(function (b) {
-      b.onclick = function () { var ok = NB && NB.pinWidget(b.getAttribute("data-t")); if (!ok) toast("Giữ lâu màn hình chính → Tiện ích → Lịch Việt"); };
+      b.onclick = function () { pinWidget(b.getAttribute("data-t")); };
     });
     var list = []; try { list = NB ? JSON.parse(NB.listWidgets()) : []; } catch (e) {}
     $("myWidgets").innerHTML = list.length ? list.map(function (x) {
@@ -502,6 +502,26 @@
     $("myWidgets").querySelectorAll("button").forEach(function (b) { b.onclick = function () { NB.configureWidget(parseInt(b.getAttribute("data-id"), 10)); }; });
     if (window.LV && LV.renderSettingsExtra) LV.renderSettingsExtra();
   }
+  /* Thêm widget ra màn hình chính: gọi launcher; nếu launcher (vd. vivo) không hỏi thì hiện hướng dẫn */
+  var pinWait = null;
+  function widgetCount() { try { return NB ? JSON.parse(NB.listWidgets()).length : 0; } catch (e) { return 0; } }
+  function pinWidget(type) {
+    var r = NB && NB.pinWidget ? String(NB.pinWidget(type)) : "unsupported";
+    if (r === "true") r = "ok";
+    if (r !== "ok") { showWgHelp(false); return; }
+    toast("Bấm “Thêm” trên hộp thoại của màn hình chính");
+    var n0 = widgetCount();
+    clearTimeout(pinWait);
+    pinWait = setTimeout(function () { if (widgetCount() <= n0) showWgHelp(true); }, 9000);
+  }
+  setTimeout(function () { window.LV.pinned = function () { clearTimeout(pinWait); toast("Đã thêm widget ra màn hình chính"); renderSettings(); }; }, 0);
+  function showWgHelp(asked) {
+    $("wgHelpLead").textContent = asked ? "Chưa thấy widget được thêm. Máy vivo/OPPO/Xiaomi thường chặn app tự thêm widget – làm theo một trong hai cách:" :
+      "Màn hình chính của máy không cho app tự thêm widget – thêm tay theo cách dưới đây:";
+    $("wgHelp").hidden = false; history.pushState({ sheet: 1, tab: curTab }, "");
+  }
+  $("wgHelpClose").onclick = function () { if (history.state && history.state.sheet) history.back(); else $("wgHelp").hidden = true; };
+  $("wgHelpPerm").onclick = function () { if (NB && NB.openAppDetails) NB.openAppDetails(); };
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;
     if (curTab !== "tab-cal") calToday();

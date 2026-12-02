@@ -396,6 +396,19 @@ with sync_playwright() as p:
     expect([p["name"] for p in json.loads(pg.evaluate("AndroidBridge.getPeople()"))] == ["Bé Na"], "Xóa thành viên không được")
     ctx.close()
 
+    # ---- thêm widget: launcher không hỗ trợ -> hiện hướng dẫn ----
+    ctx, pg, tag = page()
+    pg.evaluate("sessionStorage.setItem('mockPin','unsupported')")
+    pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('#addWidgets .wbtn[data-t=\"tolich\"]').scrollIntoView({block:'center'})")
+    pg.click('#addWidgets .wbtn[data-t="tolich"]'); pg.wait_for_timeout(300)
+    expect(pg.is_visible("#wgHelp") and "Tiện ích" in pg.inner_text("#wgHelp"), "Không hiện hướng dẫn thêm widget khi launcher không hỗ trợ")
+    pg.screenshot(path=f"{OUT}/widget_help.png")
+    pg.go_back(); pg.wait_for_timeout(300)
+    expect(not pg.is_visible("#wgHelp"), "Back không đóng hướng dẫn widget")
+    pg.evaluate("window.onLaunchAction('pinned:tolich')"); pg.wait_for_timeout(200)
+    ctx.close()
+
     # ---- widget Ngày giỗ: chạm -> mở Sổ giỗ ----
     ctx, pg, tag = page()
     pg.evaluate("window.onLaunchAction('tool:sogio')"); pg.wait_for_timeout(300)

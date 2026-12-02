@@ -98,11 +98,50 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: LichViet-apk, path: dist/, retention-days: 14 }
 
+  device:
+    name: Thử trên máy ảo Android
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { name: LichViet-apk, path: dist }
+      - name: Bật KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Máy ảo Android 14 – widget, ghim widget, crash
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tests/device-test.sh device-out
+      - name: Ảnh trên máy ảo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: anh-may-ao, path: device-out, retention-days: 14, if-no-files-found: ignore }
+
+  release:
+    name: Phát hành
+    needs: [build, device]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { name: LichViet-apk, path: dist }
       - name: Tự tạo Release nếu là phiên bản mới
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.SIGNED == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          VERSION=$(grep -oE 'versionName "[^"]+"' app/build.gradle | cut -d'"' -f2)
+          [ -f "dist/LichViet-${VERSION}.apk" ] || { echo "APK chưa ký – không phát hành"; exit 0; }
           TAG="v${VERSION}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG đã có – bỏ qua (muốn phát hành thì tăng versionName/versionCode)."

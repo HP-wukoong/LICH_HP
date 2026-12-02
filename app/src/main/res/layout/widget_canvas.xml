@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wc_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/wc_img" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:contentDescription="Lịch Việt" />
+    <FrameLayout android:id="@+id/wc_clock_box" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
+        <TextClock android:id="@+id/wc_clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:includeFontPadding="false" android:singleLine="true" android:fontFamily="sans-serif-medium"
+            android:format24Hour="HH:mm" android:format12Hour="h:mm" android:textSize="40sp" />
+    </FrameLayout>
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@+id/wc_left" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="18" />
+        <FrameLayout android:id="@+id/wc_mid" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="64" />
+        <FrameLayout android:id="@+id/wc_right" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="18" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/wc_corner" android:layout_width="64dp" android:layout_height="40dp" android:layout_gravity="bottom|end" />
+</FrameLayout>

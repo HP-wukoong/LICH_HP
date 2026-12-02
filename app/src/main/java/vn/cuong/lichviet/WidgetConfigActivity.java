@@ -27,12 +27,14 @@ public class WidgetConfigActivity extends Activity {
         if (in != null && in.getExtras() != null) {
             this.widgetId = in.getExtras().getInt("appWidgetId", 0);
         }
-        setResult(0, new Intent().putExtra("appWidgetId", this.widgetId));
+        // Trả về OK ngay: nếu người dùng thoát màn tùy chỉnh, widget vẫn được giữ với kiểu mặc định
+        setResult(RESULT_OK, new Intent().putExtra("appWidgetId", this.widgetId));
         if (this.widgetId == 0) {
             finish();
             return;
         }
         this.type = WidgetRenderer.typeOfId(this, this.widgetId);
+        WidgetRenderer.render(this, AppWidgetManager.getInstance(this), this.widgetId, this.type);
         boolean dark = WidgetRenderer.isNight(this);
         int bg = Color.parseColor(dark ? "#0A0E19" : "#EEF2FB");
         getWindow().setStatusBarColor(bg);
@@ -79,7 +81,7 @@ public class WidgetConfigActivity extends Activity {
 
         @JavascriptInterface
         public boolean isWallLight() {
-            return Summary.wallpaperLight(WidgetConfigActivity.this);
+            return Wg.wallLight(WidgetConfigActivity.this);
         }
 
         @JavascriptInterface
