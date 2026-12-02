@@ -35,6 +35,7 @@
       <div class="headA"><div class="s" id="hWeek"></div><div class="b" id="hDate"></div></div>
       <div class="headB"><div class="s" id="hbSub"></div><div class="b">Lịch Việt</div></div>
       <div class="hbtns">
+        <button class="round btnSearch" aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
         <button class="round" id="btnShare" aria-label="Chia sẻ tờ lịch thành ảnh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
         <button class="round" id="btnLayout" aria-label="Đổi kiểu trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg></button>
         <button class="round btnRefresh" aria-label="Cập nhật thời tiết"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
@@ -75,7 +76,7 @@
       <div class="hitem" data-k="hint"><div class="hint" id="hint1"></div></div>
       <div class="hitem" data-k="hours"><div class="hours5" id="hours5"></div></div>
       <div class="hitem" data-k="age"><div class="card" id="ageCard"></div></div>
-      <div class="hitem" data-k="info"><div class="card rows" id="todayInfo"></div></div>
+      <div class="hitem" data-k="info"><div class="card rows" id="todayInfo"></div><button class="link" id="btnSpeak" style="margin-top:6px">🔊 Đọc thông tin ngày này</button></div>
     </div>
     <div class="dragtip" id="dragTip" hidden>Mẹo: nhấn giữ một mục rồi kéo để đổi chỗ · <button class="link" id="dragTipOk">Đã hiểu</button></div>
   </section>
@@ -119,7 +120,7 @@
 
   <!-- THỜI TIẾT -->
   <section id="tab-giale" class="tab">
-    <div class="head"><div><div class="s">Phong tục · tuổi · hướng · văn khấn</div><div class="b">Gia lễ</div></div></div>
+    <div class="head"><div><div class="s">Phong tục · tuổi · hướng · văn khấn</div><div class="b">Gia lễ</div></div><div class="hbtns"><button class="round btnSearch" aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button></div></div>
     <div class="glgrid" id="glGrid"></div>
     <div class="note">Tra cứu theo lịch pháp và phong tục cổ truyền, mang tính tham khảo.</div>
   </section>
@@ -214,6 +215,8 @@
     <div class="card">
       <div class="sec">CỠ CHỮ TRONG APP</div>
       <div class="chips" id="zoom"></div>
+      <div class="tg" style="margin-top:8px">Chế độ người lớn tuổi (chữ to, nút to, tắt hiệu ứng) <input type="checkbox" id="seniorTg" aria-label="Chế độ người lớn tuổi"></div>
+      <button class="link" id="obAgain">Xem lại hướng dẫn sử dụng</button>
     </div>
     <div class="card">
       <div class="sec">CHÂM NGÔN CỦA TÔI</div>
@@ -307,6 +310,23 @@
   </div>
 </div>
 
+<!-- TÌM KIẾM -->
+<div class="sheet" id="srSheet" hidden>
+  <div class="sheetbox">
+    <div class="sh"><button id="srClose" aria-label="Đóng">‹</button><b>Tìm kiếm</b></div>
+    <input id="srQ" class="xhq" type="search" placeholder="Tìm ngày, ngày giỗ, lễ, công cụ…" aria-label="Tìm kiếm" autocomplete="off">
+    <div id="srRes" class="srres"></div>
+  </div>
+</div>
+
+<!-- HƯỚNG DẪN LẦN ĐẦU -->
+<div class="sheet" id="obSheet" hidden>
+  <div class="sheetbox ob">
+    <div id="obBody"></div>
+    <div class="row2" style="margin-top:12px"><button class="small" id="obSkip">Bỏ qua</button><button class="small primary" id="obNext">Tiếp</button></div>
+  </div>
+</div>
+
 <!-- HƯỚNG DẪN THÊM WIDGET -->
 <div class="sheet" id="wgHelp" hidden>
   <div class="sheetbox">
@@ -336,7 +356,7 @@
     </div>
     <pre class="vktext" id="vkText"></pre>
     <div class="note" style="text-align:left">Bài khấn soạn theo khung truyền thống phổ biến, mang tính tham khảo – mỗi vùng, mỗi nhà có thể khác. Lòng thành là chính.</div>
-    <div class="row2" style="margin-top:10px"><button class="small" id="vkPrint">In / lưu PDF (A4)</button><button class="small primary" id="vkShare">Gửi / sao chép</button></div>
+    <div class="row2" style="margin-top:10px"><button class="small" id="vkSpeak">🔊 Đọc</button><button class="small" id="vkPrint">In / lưu PDF (A4)</button><button class="small primary" id="vkShare">Gửi / sao chép</button></div>
   </div>
 </div>
 
@@ -383,6 +403,7 @@
 <script src="phongthuy.js"></script>
 <script src="tenhay.js"></script>
 <script src="giale.js"></script>
+<script src="tienich.js"></script>
 <script src="anime.js"></script>
 </body>
 </html>

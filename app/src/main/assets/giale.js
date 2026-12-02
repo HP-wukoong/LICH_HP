@@ -11,6 +11,7 @@
   /* ---------- khung chung ---------- */
   var TOOLS = [
     { id: "sogio", ic: "🕯️", ten: "Sổ giỗ gia tộc", mo: "Nội · ngoại · nhắc cáo giỗ" },
+    { id: "phahe", ic: "🌳", ten: "Phả hệ gia đình", mo: "Cây nhiều đời · nối sổ giỗ" },
     { id: "lamnha", ic: "🏠", ten: "Tuổi làm nhà", mo: "Kim Lâu · Hoang Ốc · Tam Tai" },
     { id: "hoptuoi", ic: "💞", ten: "Hợp tuổi vợ chồng", mo: "Điểm hợp · tháng cưới" },
     { id: "tuvi", ic: "⭐", ten: "Sao hạn năm", mo: "Sao chiếu mệnh · màu hợp" },
@@ -107,7 +108,8 @@
       }).join("");
     });
     if (!items.length) h += '<div class="muted">Chưa có ngày giỗ nào. Bấm “Ghi thêm” để thêm ông bà, cha mẹ, tổ tiên… App tự đổi sang ngày dương mỗi năm và nhắc trước (cáo giỗ).</div>';
-    h += '<div class="row2" style="margin-top:10px"><button class="small" id="sgShare">Gửi cho người thân</button><button class="small" id="sgPrint">In / PDF (A4)</button></div></div>';
+    h += '<div class="row2" style="margin-top:10px"><button class="small" id="sgShare">Gửi cho người thân</button><button class="small" id="sgPrint">In / PDF (A4)</button></div>' +
+      '<div class="row2" style="margin-top:8px"><button class="small" id="sgFile">Gửi file (người thân nhập vào app)</button><button class="small" id="sgImport">Nhập file từ người thân</button></div></div>';
     h += '<div class="card" id="sgForm" hidden></div>' + note("Ngày giỗ lưu chung với Nhắc việc âm lịch (có trong sao lưu và xuất ra Google Lịch). Tháng nhuận cúng theo tháng thường; tháng thiếu không có ngày 30 thì cúng ngày 29.");
     box.innerHTML = h;
     $("sgAdd").onclick = function () { form(-1); };
@@ -122,6 +124,8 @@
         LV.openVK(a === "cao" ? "caogio" : "gio", dt, hieu(r.gio));
       };
     });
+    $("sgFile").onclick = function () { shareFamily(); };
+    $("sgImport").onclick = function () { pickFamily(); };
     $("sgPrint").onclick = function () {
       if (!items.length) return toast("Sổ giỗ đang trống");
       var rows = BEN.map(function (b) {
@@ -181,6 +185,133 @@
       if ($("sgDel")) $("sgDel").onclick = function () { var list = gioList(); list.splice(i, 1); LV.rems.save(list); toast("Đã xóa khỏi sổ"); R.sogio(box); };
     }
   };
+
+  /* =================== Phả hệ =================== */
+  function ph() { return kvGet("phahe", []); }
+  function phSave(L) { kvSet("phahe", L); }
+  function phYears(p) { return (p.sinh ? p.sinh : "?") + (p.mat || p.matAm ? " – " + (p.matNam || "†") : ""); }
+  function phTree(L) {
+    var byId = {}; L.forEach(function (p) { byId[p.id] = p; });
+    var kids = {}; L.forEach(function (p) { [p.cha, p.me].forEach(function (pid) { if (pid && byId[pid]) { (kids[pid] = kids[pid] || []).push(p.id); } }); });
+    var roots = L.filter(function (p) { return !(p.cha && byId[p.cha]) && !(p.me && byId[p.me]); });
+    // vợ/chồng của người có cha mẹ trong cây không làm gốc riêng
+    roots = roots.filter(function (p) { return !(p.vc && byId[p.vc] && ((byId[p.vc].cha && byId[byId[p.vc].cha]) || (byId[p.vc].me && byId[byId[p.vc].me]))); });
+    var seen = {}, out = [];
+    function walk(id, depth) {
+      if (seen[id]) return; seen[id] = 1; var p = byId[id]; if (!p) return;
+      var sp = p.vc && byId[p.vc] ? byId[p.vc] : null; if (sp) seen[sp.id] = 1;
+      out.push({ p: p, sp: sp, depth: depth });
+      var ch = (kids[id] || []).concat(sp ? (kids[sp.id] || []) : []);
+      ch = ch.filter(function (x, i) { return ch.indexOf(x) === i; });
+      ch.sort(function (a, b) { return (parseInt(byId[a].sinh) || 9999) - (parseInt(byId[b].sinh) || 9999); });
+      ch.forEach(function (c) { walk(c, depth + 1); });
+    }
+    roots.sort(function (a, b) { return (parseInt(a.sinh) || 9999) - (parseInt(b.sinh) || 9999); });
+    roots.forEach(function (r) { walk(r.id, 0); });
+    L.forEach(function (p) { if (!seen[p.id]) walk(p.id, 0); });
+    return out;
+  }
+  R.phahe = function (box) {
+    var L = ph(), rows = phTree(L);
+    var h = '<div class="card"><div class="secrow"><div class="sec">Cây gia đình (' + L.length + ' người)</div><button class="small primary" id="phAdd">+ Thêm người</button></div>';
+    if (!L.length) h += '<div class="muted">Bắt đầu từ cụ / ông bà cao nhất bạn biết, rồi thêm con cháu (chọn cha, mẹ). Người đã mất có ngày mất sẽ được nối sang Sổ giỗ.</div>';
+    h += rows.map(function (r) {
+      var p = r.p, s = r.sp;
+      return '<div class="phrow" style="margin-left:' + Math.min(r.depth, 6) * 16 + 'px"><span class="phdoi">Đời ' + (r.depth + 1) + '</span><button class="phn' + (p.gioi === "nu" ? " nu" : "") + (p.mat || p.matAm ? " mat" : "") + '" data-id="' + p.id + '">' + esc(p.ten) + "<small>" + phYears(p) + "</small></button>" +
+        (s ? '<span class="phvc">⚭</span><button class="phn' + (s.gioi === "nu" ? " nu" : "") + (s.mat || s.matAm ? " mat" : "") + '" data-id="' + s.id + '">' + esc(s.ten) + "<small>" + phYears(s) + "</small></button>" : "") + "</div>";
+    }).join("");
+    h += '<div class="row2" style="margin-top:10px"><button class="small" id="phPrint">In / PDF (A4)</button><button class="small" id="phShare">Gửi file cho người thân</button><button class="small" id="phImport">Nhập file</button></div></div>';
+    h += '<div class="card" id="phForm" hidden></div>' + note("Lưu trên máy bạn (có trong sao lưu). Gửi file để người thân nhập vào app Lịch Việt của họ – không qua máy chủ nào.");
+    box.innerHTML = h;
+    $("phAdd").onclick = function () { form(null); };
+    box.querySelectorAll(".phn").forEach(function (b) { b.onclick = function () { form(b.getAttribute("data-id")); }; });
+    $("phPrint").onclick = function () {
+      if (!L.length) return toast("Phả hệ đang trống");
+      var byId = {}; L.forEach(function (p) { byId[p.id] = p; });
+      var tr = rows.map(function (r) {
+        var p = r.p, s = r.sp;
+        return "<tr><td>" + (r.depth + 1) + "</td><td style=\"padding-left:" + (8 + r.depth * 14) + "px\"><b>" + esc(p.ten) + "</b>" + (s ? " ⚭ " + esc(s.ten) : "") + "</td><td>" + esc(phYears(p)) + (s ? " / " + esc(phYears(s)) : "") +
+          "</td><td>" + [p, s].filter(Boolean).map(function (x) { return x.matAm ? esc(x.ten.split(" ").pop()) + ": " + x.matAm.d + "/" + x.matAm.m + " ÂL" : ""; }).filter(Boolean).join("; ") + "</td></tr>";
+      }).join("");
+      LV.printA4("Phả hệ gia đình", '<h1>PHẢ HỆ GIA ĐÌNH</h1><div class="sub">Lập ngày ' + pad(NOW.getDate()) + "/" + pad(NOW.getMonth() + 1) + "/" + NAM + "</div><table><tr><th>Đời</th><th>Họ tên (⚭ vợ/chồng)</th><th>Năm sinh – mất</th><th>Ngày giỗ</th></tr>" + tr + "</table>");
+    };
+    $("phShare").onclick = function () { shareFamily(); };
+    $("phImport").onclick = function () { pickFamily(); };
+    function opts(sel, filter) {
+      return '<option value="">— Không rõ —</option>' + L.filter(filter).map(function (p) { return '<option value="' + p.id + '"' + (p.id === sel ? " selected" : "") + ">" + esc(p.ten) + " (" + phYears(p) + ")</option>"; }).join("");
+    }
+    function form(id) {
+      var p = id ? JSON.parse(JSON.stringify(L.filter(function (x) { return x.id === id; })[0])) : { id: "p" + Date.now().toString(36), gioi: "nam" };
+      var f = $("phForm"), notSelf = function (x) { return x.id !== p.id; };
+      f.innerHTML = '<div class="sec">' + (id ? "Sửa thông tin" : "Thêm người vào phả hệ") + "</div>" +
+        '<label class="field">Họ tên<input id="phTen" maxlength="60" value="' + esc(p.ten || "") + '"></label>' +
+        '<div class="chips" id="phG" style="margin-top:8px"><button class="chp' + (p.gioi !== "nu" ? " on" : "") + '" data-g="nam">Nam</button><button class="chp' + (p.gioi === "nu" ? " on" : "") + '" data-g="nu">Nữ</button></div>' +
+        '<div class="row2" style="margin-top:8px"><label class="field">Năm sinh<input id="phSinh" inputmode="numeric" maxlength="10" value="' + esc(p.sinh || "") + '"></label>' +
+        '<label class="field">Cha<select id="phCha">' + opts(p.cha, function (x) { return notSelf(x) && x.gioi !== "nu"; }) + "</select></label></div>" +
+        '<div class="row2" style="margin-top:8px"><label class="field">Mẹ<select id="phMe">' + opts(p.me, function (x) { return notSelf(x) && x.gioi === "nu"; }) + "</select></label>" +
+        '<label class="field">Vợ / chồng<select id="phVc">' + opts(p.vc, notSelf) + "</select></label></div>" +
+        '<div class="tg" style="margin-top:8px">Đã mất <input type="checkbox" id="phDaMat"' + (p.mat || p.matAm ? " checked" : "") + "></div>" +
+        '<div id="phMatBox"' + (p.mat || p.matAm ? "" : " hidden") + '><label class="field soldate">Ngày mất (dương lịch – app tự đổi âm)<input type="date" id="phMat" value="' + esc(p.mat || "") + '"></label><div class="muted" id="phMatH"></div>' +
+        '<div class="tg">Ghi vào Sổ giỗ & nhắc hằng năm <input type="checkbox" id="phGio"' + (p.gioId || !id ? " checked" : "") + "></div></div>" +
+        '<label class="field" style="margin-top:8px">Ghi chú (quê quán, chức vụ, nơi an táng…)<input id="phGhi" maxlength="160" value="' + esc(p.ghi || "") + '"></label>' +
+        '<div class="row2" style="margin-top:10px"><button class="small primary" id="phSave">Lưu</button>' + (id ? '<button class="small" id="phDel">Xóa</button>' : "") + '<button class="small" id="phCancel">Hủy</button></div>';
+      f.hidden = false; f.scrollIntoView({ block: "start", behavior: "smooth" });
+      var g = p.gioi || "nam";
+      $("phG").onclick = function (e) { var b = e.target.closest("[data-g]"); if (!b) return; g = b.getAttribute("data-g"); [].forEach.call(this.children, function (c) { c.classList.toggle("on", c === b); }); };
+      $("phDaMat").onchange = function () { $("phMatBox").hidden = !this.checked; };
+      function matH() { var v = $("phMat").value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { $("phMatH").textContent = ""; return null; } var q = v.split("-").map(Number), A = Lunar.solar2Lunar(q[2], q[1], q[0]); $("phMatH").textContent = "→ Giỗ ngày " + A.day + " tháng " + LV.THANG_AM[A.month] + " âm lịch (năm " + PT.canChi(A.year) + ")"; return { d: A.day, m: A.month, y: A.year, nam: q[0] }; }
+      $("phMat").onchange = matH; matH();
+      $("phCancel").onclick = function () { f.hidden = true; };
+      $("phSave").onclick = function () {
+        var ten = $("phTen").value.trim(); if (!ten) { toast("Nhập họ tên"); return; }
+        p.ten = ten; p.gioi = g; p.sinh = $("phSinh").value.trim(); p.cha = $("phCha").value; p.me = $("phMe").value; p.ghi = $("phGhi").value.trim();
+        var oldVc = p.vc; p.vc = $("phVc").value;
+        if ($("phDaMat").checked) { var A = matH(); p.mat = $("phMat").value || p.mat; if (A) { p.matAm = { d: A.d, m: A.m }; p.matNam = A.nam; } }
+        else { delete p.mat; delete p.matAm; delete p.matNam; }
+        var list = ph().filter(function (x) { return x.id !== p.id; });
+        list.forEach(function (x) { if (x.id === oldVc && oldVc !== p.vc) delete x.vc; if (x.id === p.vc) x.vc = p.id; });
+        // nối sổ giỗ
+        var rems = LV.rems.all();
+        if (p.matAm && $("phGio") && $("phGio").checked) {
+          var r = { id: p.gioId || "g" + Date.now().toString(36), title: ("Giỗ " + ten).slice(0, 80), d: p.matAm.d, m: p.matAm.m, every: 0, before: 1, gio: { ben: "noi", vai: "", ten: ten, nam: String(p.matNam || "") } };
+          var i = rems.findIndex(function (x) { return x.id === p.gioId; });
+          if (i >= 0) { r.gio = rems[i].gio || r.gio; r.gio.ten = ten; r.gio.nam = String(p.matNam || ""); r.before = rems[i].before; r.title = rems[i].title; rems[i] = r; } else rems.push(r);
+          p.gioId = r.id; LV.rems.save(rems);
+        } else if (p.gioId && !p.matAm) { LV.rems.save(rems.filter(function (x) { return x.id !== p.gioId; })); delete p.gioId; }
+        list.push(p); phSave(list); toast("Đã lưu"); R.phahe(box);
+      };
+      if ($("phDel")) $("phDel").onclick = function () {
+        var list = ph().filter(function (x) { return x.id !== p.id; });
+        list.forEach(function (x) { if (x.cha === p.id) x.cha = ""; if (x.me === p.id) x.me = ""; if (x.vc === p.id) delete x.vc; });
+        phSave(list); toast("Đã xóa khỏi phả hệ (ngày giỗ trong Sổ giỗ vẫn giữ)"); R.phahe(box);
+      };
+    }
+  };
+  /* Gửi / nhập file gia đình (sổ giỗ + phả hệ) qua Zalo, Messenger… */
+  function shareFamily() {
+    var gio = LV.rems.all().filter(function (r) { return r.gio; });
+    var data = JSON.stringify({ app: "LichViet", type: "giadinh", v: 1, at: Date.now(), sogio: gio, phahe: ph() });
+    if (NB && NB.shareFile) call("shareFile", false, "LichViet-giadinh.json", "application/json", data, false, "Gửi sổ giỗ & phả hệ");
+    else { window.__sharedFamily = data; toast("Đã tạo file"); }
+  }
+  function pickFamily() { LV._pickTarget = "giadinh"; if (NB) call("pickBackup", null); else toast("Chỉ dùng được trong app"); }
+  LV.importFamily = function (s) {
+    var o; try { o = JSON.parse(s); } catch (e) { return toast("File không hợp lệ"); }
+    if (!o || o.app !== "LichViet" || o.type !== "giadinh") return toast("Không phải file gia đình của Lịch Việt");
+    var rems = LV.rems.all(), add = 0;
+    (o.sogio || []).forEach(function (r) {
+      if (!r || !r.gio || !(r.d >= 1 && r.d <= 30 && r.m >= 1 && r.m <= 12)) return;
+      if (rems.some(function (x) { return x.gio && x.d === r.d && x.m === r.m && (x.gio.ten || "") === (r.gio.ten || ""); })) return;
+      rems.push({ id: "g" + Date.now().toString(36) + add, title: String(r.title || "Giỗ").slice(0, 80), d: r.d, m: r.m, every: 0, before: r.before || 1, gio: r.gio }); add++;
+    });
+    if (add) LV.rems.save(rems);
+    var L = ph(), addP = 0;
+    (o.phahe || []).forEach(function (p) { if (p && p.id && p.ten && !L.some(function (x) { return x.id === p.id || (x.ten === p.ten && x.sinh === p.sinh); })) { L.push(p); addP++; } });
+    if (addP) phSave(L);
+    toast("Đã nhập " + add + " ngày giỗ, " + addP + " người phả hệ");
+    if (cur === "sogio") R.sogio($("toolBody")); if (cur === "phahe") R.phahe($("toolBody"));
+  };
+  LV.shareFamily = shareFamily; LV.pickFamily = pickFamily;
 
   /* =================== Tuổi làm nhà =================== */
   R.lamnha = function (box) {

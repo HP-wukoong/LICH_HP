@@ -154,7 +154,7 @@ button:active{transform:scale(.96)}button{transition:transform .25s var(--ease),
 .note{font-size:11px;color:var(--tx3);text-align:center;line-height:1.5;padding:4px 10px}
 
 /* ===== Màn phụ (xem tuổi) ===== */
-.screen{position:fixed;inset:0;overflow:auto;z-index:20;display:none;background:var(--bg);background:color-mix(in srgb,var(--bg) 55%,transparent);
+.screen{position:fixed;inset:0;overflow:auto;z-index:20;display:none;background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);
   -webkit-backdrop-filter:saturate(160%) blur(30px);backdrop-filter:saturate(160%) blur(30px);overscroll-behavior:contain}
 .screen.show{display:block;animation:sheetIn .42s var(--ease) backwards}.screen main{padding-bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--sab)))}
 @keyframes sheetIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
@@ -408,3 +408,18 @@ body.anime .tl-today{border:2px solid #3A1A12;box-shadow:2px 2px 0 #E8B9A6}
 .demrow .dn small{display:block;font-size:10.5px;font-weight:500;color:var(--tx2)}.demrow .dn.red{color:var(--red)}.demrow .dn.gold{color:var(--orange,#C4620F)}
 .demrow span{flex:1;min-width:0;font-weight:650;font-size:14.5px}.demrow span small{display:block;font-weight:400;font-size:12px;color:var(--tx2)}
 .cell.dot2::after{content:"";position:absolute;top:6px;right:7px;width:5px;height:5px;border-radius:50%;background:var(--tx3)}
+.phrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}
+.phdoi{font-size:10.5px;color:var(--tx3);width:38px;flex:none}.phvc{color:var(--tx3)}
+.phn{font:inherit;text-align:left;border:1px solid var(--g-brd);background:var(--g-fill2);color:var(--tx);border-radius:12px;padding:5px 9px;font-weight:650;font-size:13.5px}
+.phn small{display:block;font-weight:400;font-size:11px;color:var(--tx2)}.phn.nu{border-color:color-mix(in srgb,var(--red) 35%,transparent)}.phn.mat{opacity:.85;border-style:dashed}
+/* ===== 3.10 tìm kiếm, hướng dẫn, người lớn tuổi ===== */
+.srres{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto}
+.srow{font:inherit;text-align:left;border:1px solid var(--g-brd);background:var(--g-fill2);color:var(--tx);border-radius:16px;padding:10px 12px}
+.srow b{display:block;font-size:14.5px}.srow small{color:var(--tx2);font-size:12px}
+.ob{text-align:center}.ob h2{margin:6px 0 6px;font-size:21px}.obic{font-size:54px;line-height:1.1;margin-top:6px}.ob p{font-size:14.5px;line-height:1.55}
+.obdots{display:flex;gap:6px;justify-content:center;margin-top:14px}.obdots i{width:8px;height:8px;border-radius:4px;background:var(--line)}.obdots i.on{width:22px;background:var(--acc)}
+body.senior{--fs-boost:1}
+body.senior .small,body.senior .chp{min-height:48px;font-size:15.5px;padding:10px 14px}
+body.senior nav.bottom button{font-size:13px}
+body.senior .muted,body.senior .note{color:var(--tx)}
+body.senior .gltile small{font-size:13px}body.senior .gltile b{font-size:16px}

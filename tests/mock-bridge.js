@@ -2,7 +2,7 @@
    Dùng: nạp file này TRƯỚC index.html (Playwright add_init_script). Biến window.__mock điều khiển dữ liệu. */
 (function () {
   var M = window.__mock || {};
-  var store = { birth: "1990-05-12", model: "ecmwf_ifs", interval: 30, zoom: 100, rems: "[]", log: "",
+  var store = { birth: (window.__mock && window.__mock.birth !== undefined) ? window.__mock.birth : "1990-05-12", model: "ecmwf_ifs", interval: 30, zoom: 100, rems: "[]", log: "",
     notif: { hour: 7, mung1: true, ram: true, rain: true, heat: true }, fixed: false, place: "Phường Hội Phú, Pleiku" };
   window.__log = [];
   function L(x) { window.__log.push(x); }
@@ -46,7 +46,8 @@
     backupNow: function () { var o = JSON.parse(this.getBackupInfo()); o.last = Date.now(); o.name = "LichViet-saoluu-test.json"; sessionStorage.setItem("mockBk", JSON.stringify(o)); return o.name; },
     pickBackup: function () { setTimeout(function () { LV.onBackupPicked(AndroidBridge.exportSettings ? AndroidBridge.exportSettings() : ""); }, 50); },
     testNotifLater: function (s) { L("testNotifLater:" + s); }, openAutoStart: function () { L("openAutoStart"); },
-    getKV: function (k) { return sessionStorage.getItem("mockKV_" + k) || ""; }, setKV: function (k, v) { sessionStorage.setItem("mockKV_" + k, v); return true; },
+    getKV: function (k) { var v = sessionStorage.getItem("mockKV_" + k); if (v === null && k === "onboard" && !sessionStorage.getItem("mockFresh")) return "1"; return v || ""; },
+    speak: function (s) { window.__spoken = s; L("speak"); return "ok"; }, stopSpeak: function () {}, setKV: function (k, v) { sessionStorage.setItem("mockKV_" + k, v); return true; },
     getMyQuotes: function () { return sessionStorage.getItem("mockMyQ") || "{}"; }, setMyQuotes: function (t, m) { sessionStorage.setItem("mockMyQ", JSON.stringify({ text: t, mode: m })); L("setMyQuotes"); },
     getTinChu: function () { return sessionStorage.getItem("mockTC") || "{}"; }, setTinChu: function (s) { sessionStorage.setItem("mockTC", s); },
     getPeople: function () { return sessionStorage.getItem("mockPeople") || "[]"; },

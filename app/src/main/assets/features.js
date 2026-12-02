@@ -293,6 +293,7 @@
     });
   }
   renderHolGroups();
+  if ($("obAgain")) $("obAgain").onclick = function () { if (LV.showOnboarding) LV.showOnboarding(); };
   window.onPermChanged = function () { if (LV.curTab() === "tab-set") { renderNotif(); renderLoc(); renderBattery(); } renderRems(); updResume(); };
 
   /* ---------------- Cài đặt: cỡ chữ ---------------- */
@@ -320,8 +321,9 @@
   }
   $("bkFreq").onclick = function (e) { var b = e.target.closest("[data-v]"); if (!b) return; call("setBackupFreq", null, b.getAttribute("data-v")); renderBk(); };
   $("bkNow").onclick = function () { var n = call("backupNow", ""); toast(n ? "Đã sao lưu: " + n : "Sao lưu không thành công"); renderBk(); };
-  $("bkPick").onclick = function () { if (NB) call("pickBackup", null); else toast("Chỉ dùng được trong app"); };
+  $("bkPick").onclick = function () { LV._pickTarget = ""; if (NB) call("pickBackup", null); else toast("Chỉ dùng được trong app"); };
   LV.onBackupPicked = function (s) {
+    if (LV._pickTarget === "giadinh") { LV._pickTarget = ""; if (!s) return toast("Chưa chọn file"); return LV.importFamily(s); }
     if (!s) return toast("Chưa chọn file sao lưu");
     var r = call("importSettings", "Chỉ khôi phục được trong app", s);
     toast(r); if (/^Đã/.test(r)) { loadRems(); renderRems(); LV.renderAll && LV.renderAll(); renderBk(); }

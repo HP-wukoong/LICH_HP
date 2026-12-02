@@ -397,6 +397,40 @@ with sync_playwright() as p:
     expect([p["name"] for p in json.loads(pg.evaluate("AndroidBridge.getPeople()"))] == ["Bé Na"], "Xóa thành viên không được")
     ctx.close()
 
+    # ---- tìm kiếm, đọc, người lớn tuổi, hướng dẫn lần đầu ----
+    ctx, pg, tag = page()
+    pg.click("#tab-today .btnSearch"); pg.wait_for_timeout(300)
+    pg.fill("#srQ", "rằm tháng 7"); pg.wait_for_timeout(200)
+    expect("Rằm tháng Bảy âm lịch →" in pg.inner_text("#srRes"), "Tìm 'rằm tháng 7' không ra ngày: " + pg.inner_text("#srRes")[:120])
+    pg.fill("#srQ", "20/11"); pg.wait_for_timeout(150)
+    expect("→ âm lịch" in pg.inner_text("#srRes") and "Nhà giáo" in pg.inner_text("#srRes"), "Tìm '20/11' thiếu đổi ngày / ngày lễ")
+    pg.fill("#srQ", "tuổi 1990"); pg.wait_for_timeout(150)
+    expect("Canh Ngọ" in pg.inner_text("#srRes"), "Tìm tuổi không ra")
+    pg.fill("#srQ", "lam nha"); pg.wait_for_timeout(150)
+    pg.screenshot(path=f"{OUT}/search.png")
+    pg.click("#srRes .srow >> nth=0"); pg.wait_for_timeout(400)
+    expect(pg.is_visible("#scrTool") and not pg.is_visible("#srSheet"), "Bấm kết quả tìm kiếm không mở công cụ")
+    pg.go_back(); pg.wait_for_timeout(300)
+    pg.evaluate("document.getElementById('btnSpeak').scrollIntoView({block:'center'})"); pg.click("#btnSpeak"); pg.wait_for_timeout(100)
+    expect("Âm lịch ngày" in (pg.evaluate("window.__spoken") or ""), "Đọc thông tin ngày không chạy")
+    pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
+    pg.evaluate("document.getElementById('seniorTg').scrollIntoView({block:'center'})"); pg.click("#seniorTg"); pg.wait_for_timeout(200)
+    expect(pg.evaluate("document.body.classList.contains('senior')"), "Không bật chế độ người lớn tuổi")
+    pg.screenshot(path=f"{OUT}/senior.png")
+    ctx.close()
+    ctx, pg, tag = page(extra={"birth": ""})
+    pg.evaluate("sessionStorage.setItem('mockFresh','1'); sessionStorage.removeItem('mockKV_onboard')"); pg.reload(); pg.wait_for_timeout(900)
+    if pg.is_visible("#obSheet"):
+        pg.click("#obNext"); pg.wait_for_timeout(100)
+        pg.fill("#obBirth", "1991-01-20"); pg.dispatch_event("#obBirth", "change"); pg.wait_for_timeout(100)
+        expect("Canh Ngọ" in pg.inner_text("#obBirthH"), "Hướng dẫn: ngày sinh không đổi đúng tuổi âm")
+        pg.screenshot(path=f"{OUT}/onboarding.png")
+        for _ in range(3): pg.click("#obNext"); pg.wait_for_timeout(100)
+        expect(not pg.is_visible("#obSheet"), "Hướng dẫn không đóng")
+    else:
+        print("  (bỏ qua: mock đã có ngày sinh)")
+    ctx.close()
+
     # ---- sao lưu tự động, nhắc thử, đếm ngược ----
     ctx, pg, tag = page()
     expect(pg.locator("#demCard .demrow").count() >= 2, "Thẻ Sắp đến thiếu mục")
@@ -460,9 +494,9 @@ with sync_playwright() as p:
     for dark in (False, True):
         ctx, pg, tag = page(dark=dark)
         pg.click('nav.bottom button[data-tab="tab-giale"]'); pg.wait_for_timeout(300)
-        expect(pg.locator("#glGrid .gltile").count() == 15, "Thiếu ô công cụ Gia lễ")
+        expect(pg.locator("#glGrid .gltile").count() == 16, "Thiếu ô công cụ Gia lễ")
         if not dark: pg.screenshot(path=f"{OUT}/giale_grid.png")
-        for t in ("sogio", "lamnha", "hoptuoi", "tuvi", "battrach", "laban", "loban", "xongdat", "samle", "hieuhy", "xungho", "nhip", "datten"):
+        for t in ("sogio", "phahe", "lamnha", "hoptuoi", "tuvi", "battrach", "laban", "loban", "xongdat", "samle", "hieuhy", "xungho", "nhip", "datten"):
             pg.evaluate(f"LV.openTool('{t}')"); pg.wait_for_timeout(350 if t != "laban" else 2800)
             expect(pg.is_visible("#scrTool") and len(pg.inner_text("#toolBody")) > 80, f"Công cụ {t} trống")
             ov = pg.evaluate("Math.max(0, document.getElementById('scrTool').scrollWidth - innerWidth)")
@@ -493,6 +527,22 @@ with sync_playwright() as p:
             if t == "tuvi" and not dark:
                 pg.fill("#pb_tvS", "1991-01-20"); pg.dispatch_event("#pb_tvS", "change"); pg.wait_for_timeout(100)
                 expect(pg.input_value("#pb_tvY") == "1990" and "trước Tết" in pg.inner_text("#pb_tvH"), "Ngày sinh 20/01/1991 phải ra năm âm 1990 (Canh Ngọ)")
+            if t == "phahe" and not dark:
+                pg.click("#phAdd"); pg.fill("#phTen", "Nguyễn Văn Tổ"); pg.fill("#phSinh", "1920"); pg.click("#phDaMat")
+                pg.fill("#phMat", "1990-03-15"); pg.dispatch_event("#phMat", "change"); pg.click("#phSave"); pg.wait_for_timeout(300)
+                pg.click("#phAdd"); pg.fill("#phTen", "Nguyễn Văn Con"); pg.fill("#phSinh", "1950")
+                pg.select_option("#phCha", label=pg.evaluate("[...document.querySelectorAll('#phCha option')].find(o=>o.textContent.includes('Tổ')).textContent"))
+                pg.click("#phSave"); pg.wait_for_timeout(300)
+                txt = pg.inner_text("#toolBody")
+                expect("Đời 1" in txt and "Đời 2" in txt and "Nguyễn Văn Con" in txt, "Phả hệ không xếp đời: " + txt[:200])
+                rs = json.loads(pg.evaluate("AndroidBridge.getReminders()"))
+                expect(any(r.get("gio", {}).get("ten") == "Nguyễn Văn Tổ" for r in rs), "Phả hệ không nối sang Sổ giỗ")
+                pg.screenshot(path=f"{OUT}/giale_phahe_1.png")
+                pg.click("#phShare"); pg.wait_for_timeout(100)
+                fam = pg.evaluate("window.__shared && window.__shared.data")
+                expect(fam and '"type":"giadinh"' in fam and "Nguyễn Văn Con" in fam, "Gửi file gia đình lỗi")
+                pg.evaluate("LV.importFamily(" + json.dumps(fam) + ")"); pg.wait_for_timeout(100)
+                expect(len(json.loads(pg.evaluate("AndroidBridge.getKV('phahe')"))) == 2, "Nhập lại file gia đình bị trùng người")
             if t == "lamnha" and not dark:
                 pg.select_option("#pb_chuY", "1997"); pg.select_option("#lnNam", "2030"); pg.wait_for_timeout(100)
                 txt = pg.inner_text("#lnRes")

@@ -16,6 +16,10 @@
     <!-- tự cập nhật trong app: Android vẫn hỏi người dùng trước khi cài -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+
     <application
         android:name=".App"
         android:allowBackup="true"

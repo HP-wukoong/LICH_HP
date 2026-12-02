@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
     private static final int REQ_PICK = 105;
     private final Handler main = new Handler(Looper.getMainLooper());
     private WebView printView; // giữ tham chiếu khi đang in
+    private android.speech.tts.TextToSpeech tts;
+    private int ttsState = 0; // 0 chưa mở, 1 đang mở, 2 sẵn sàng, -1 không có tiếng Việt
     private WebView web;
     private volatile boolean updating = false;
 
@@ -373,6 +375,30 @@ public class MainActivity extends Activity {
                 return false;
             }
         }
+        /** Đọc thành tiếng bằng giọng tiếng Việt của máy. Trả "ok", "loading" hoặc "novi" (máy chưa có giọng Việt). */
+        @JavascriptInterface public String speak(final String text) {
+            if (text == null || text.trim().isEmpty()) return "ok";
+            final String s = text.length() > 3900 ? text.substring(0, 3900) : text;
+            if (ttsState == -1) return "novi";
+            main.post(() -> {
+                if (tts == null) {
+                    ttsState = 1;
+                    tts = new android.speech.tts.TextToSpeech(MainActivity.this, st -> {
+                        if (st != android.speech.tts.TextToSpeech.SUCCESS) { ttsState = -1; return; }
+                        int r = tts.setLanguage(new java.util.Locale("vi", "VN"));
+                        if (r == android.speech.tts.TextToSpeech.LANG_MISSING_DATA || r == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) { ttsState = -1; js("window.LV && LV.toast && LV.toast('Máy chưa có giọng đọc tiếng Việt – vào Cài đặt › Chuyển văn bản thành giọng nói để tải')"); return; }
+                        tts.setSpeechRate(0.92f);
+                        ttsState = 2;
+                        tts.speak(s, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "lv");
+                    });
+                } else if (ttsState == 2) {
+                    tts.speak(s, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "lv");
+                }
+            });
+            return ttsState == 2 ? "ok" : "loading";
+        }
+        @JavascriptInterface public void stopSpeak() { main.post(() -> { if (tts != null) tts.stop(); }); }
+
         /** In / lưu PDF khổ A4 qua dịch vụ in của Android (có sẵn "Lưu dưới dạng PDF"). */
         @JavascriptInterface public boolean printHtml(final String title, final String html) {
             if (html == null || html.length() > 2000000) return false;
@@ -691,6 +717,12 @@ public class MainActivity extends Activity {
         super.onResume();
         WidgetRenderer.updateAll(this);
         js("window.onPermChanged && window.onPermChanged()");
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tts != null) { try { tts.shutdown(); } catch (Exception ignored) { } tts = null; }
+        super.onDestroy();
     }
 
     @Override

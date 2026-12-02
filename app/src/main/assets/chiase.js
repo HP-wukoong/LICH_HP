@@ -99,8 +99,11 @@
   };
 
   /* In / lưu PDF khổ A4 */
-  LV.printA4 = function (title, body) {
-    var html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>@page{size:A4;margin:22mm 20mm}' +
+  LV.printA4 = function (title, body, style) {
+    if (style === "so") body = '<div class="so"><div class="so2">' + body + "</div></div>";
+    var html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>@page{size:A4;margin:16mm 16mm}' +
+      '.so{border:3px double #8B1A10;padding:4mm;min-height:250mm}.so2{border:1px solid #8B1A10;padding:10mm 12mm;min-height:236mm}.so h1{color:#8B1A10;font-size:22pt;letter-spacing:2px}' +
+      '.so .vk{text-align:justify;font-size:14pt;line-height:1.85}.so .ky{margin-top:10mm;text-align:right;font-style:italic}' +
       'body{font-family:"Noto Serif",Georgia,serif;font-size:13.5pt;line-height:1.7;color:#111}h1{text-align:center;font-size:18pt;margin:0 0 4mm;letter-spacing:.5px}' +
       '.sub{text-align:center;font-style:italic;color:#444;margin-bottom:8mm}.vk{white-space:pre-wrap}table{width:100%;border-collapse:collapse;font-size:12pt}' +
       'th,td{border:1px solid #999;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1e9df}.ft{margin-top:10mm;font-size:10pt;color:#666;text-align:center}</style></head><body>' +
@@ -201,8 +204,10 @@
   });
   $("vkClose").onclick = function () { if (history.state && history.state.sheet) history.back(); else $("vkSheet").hidden = true; };
   $("vkPrint").onclick = function () {
-    var v = VK.filter(function (x) { return x.id === vkCur; })[0];
-    LV.printA4("Văn khấn " + v.ten, "<h1>VĂN KHẤN " + esc(v.ten.toUpperCase()) + '</h1><div class="sub">' + esc($("vkDate").value.split("-").reverse().join("/")) + '</div><div class="vk">' + esc($("vkText").textContent) + "</div>");
+    var v = VK.filter(function (x) { return x.id === vkCur; })[0], dv = $("vkDate").value, p = dv ? dv.split("-").map(Number) : null;
+    var dt = p ? new Date(p[0], p[1] - 1, p[2]) : new Date(), L = Lunar.solar2Lunar(dt.getDate(), dt.getMonth() + 1, dt.getFullYear()), tc = tinchu();
+    LV.printA4("Văn khấn " + v.ten, "<h1>VĂN KHẤN " + esc(v.ten.toUpperCase()) + '</h1><div class="sub">' + esc(ngayAmText(L)) + " – tức " + pad(dt.getDate()) + "/" + pad(dt.getMonth() + 1) + "/" + dt.getFullYear() +
+      '</div><div class="vk">' + esc($("vkText").textContent) + '</div><div class="ky">' + (tc.name ? "Tín chủ " + esc(tc.name) + " kính bái" : "") + "</div>", "so");
   };
   $("vkShare").onclick = function () { call("shareText", null, "Văn khấn", $("vkText").textContent); };
   var oldClose = LV.closeSheet; LV.closeSheet = function () { if (oldClose) oldClose(); $("vkSheet").hidden = true; };
