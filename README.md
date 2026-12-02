@@ -1,6 +1,6 @@
 # Lịch Việt (LICH_HP)
 
-Lịch âm dương Việt Nam cho Android: âm lịch theo thuật toán thiên văn (UTC+7), xem ngày tốt xấu theo tuổi, thời tiết (Open-Meteo), nhắc việc âm lịch (xuất được sang Google Lịch), xem ngày tốt theo việc, nhiều hồ sơ tuổi trong gia đình, văn khấn, chia sẻ tờ lịch thành ảnh, 8 widget màn hình chính (có widget Tờ lịch xé lật ngày, Ngày giỗ sắp tới), tab Gia lễ (sổ giỗ, tuổi làm nhà, hợp tuổi, sao hạn, Bát trạch, la bàn, Lỗ Ban, đặt tên con…). Hai kiểu trang chủ (**Kính lỏng** / **Tờ lịch xé**), tự sắp xếp bằng nhấn giữ & kéo; tối ưu cho vivo X200 Pro mini (chạy được Android 8.0+).
+Lịch âm dương Việt Nam cho Android: âm lịch theo thuật toán thiên văn (UTC+7), xem ngày tốt xấu theo tuổi, thời tiết (Open-Meteo), nhắc việc âm lịch (xuất được sang Google Lịch), xem ngày tốt theo việc, nhiều hồ sơ tuổi trong gia đình, văn khấn, chia sẻ tờ lịch thành ảnh, 8 widget màn hình chính (Đồng hồ & Lịch, Ngày · Tuần · Âm lịch, Thanh gọn, Tổng hợp + Châm ngôn, Thời tiết, Lịch tháng, Tờ lịch xé, Ngày giỗ sắp tới), tab Gia lễ (sổ giỗ, phả hệ, tuổi làm nhà, hợp tuổi, sao hạn, Bát trạch, la bàn, Lỗ Ban, đặt tên con…), sao lưu tự động, tìm kiếm chung, chế độ người lớn tuổi, đọc thành tiếng. Hai kiểu trang chủ (**Kính lỏng** / **Tờ lịch xé**), tự sắp xếp bằng nhấn giữ & kéo; tối ưu cho vivo X200 Pro mini (chạy được Android 8.0+).
 
 ## Cài đặt / cập nhật
 1. Tải `LichViet-x.y.z.apk` ở [Releases](https://github.com/HP-wukoong/LICH_HP/releases/latest).
@@ -21,12 +21,15 @@ app/src/main/
     Weather, WeatherJob     Thời tiết, cập nhật nền (JobScheduler), WeatherAlerts
     UpdateChecker           Kiểm tra bản mới trên GitHub Releases
     SettingsIO, CrashLog    Sao lưu/khôi phục, nhật ký lỗi
-    WidgetRenderer, *Widget 6 widget màn hình chính
+    Wg                     bộ vẽ widget (ảnh đúng kích thước thật, sáng/tối)
+    WidgetRenderer, *Widget 6 widget cấu hình được
+    WidgetExport           xuất ảnh widget khi kiểm thử trên máy ảo CI
+    AutoBackup             sao lưu tự động vào Tải về/LichViet
     ToLichWidget           widget Tờ lịch xé (‹ › lật ngày)
     GioWidget              widget Ngày giỗ sắp tới
     ShareProvider          chia sẻ ảnh tờ lịch / file .ics
   assets/                   Giao diện (HTML/CSS/JS) – sửa giao diện chỉ cần sửa ở đây
-    index.html, style.css, app.js, features.js, home.js, viec.js, giadinh.js, chiase.js, ngaychitiet.js, phongthuy.js, tenhay.js, giale.js, lunar.js, wx.js, widget-config.html
+    index.html, style.css, app.js, features.js, home.js, viec.js, giadinh.js, chiase.js, ngaychitiet.js, phongthuy.js, tenhay.js, giale.js, tienich.js, lunar.js, wx.js, widget-config.html
 tests/                      Kiểm thử (node + Java + Playwright)
 tools/offline-build.sh      Build không cần Gradle (kiểm tra nhanh)
 ```

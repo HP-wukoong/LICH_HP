@@ -438,6 +438,15 @@ final class Wg {
         rows.add(new String[]{ct >= 0 ? "Tuổi " + Lunar.CHI[ct] + ": " + dg.muc : (dg.hoangDao ? "Ngày Hoàng đạo" : "Ngày Hắc đạo") + " · trực " + dg.truc, "B",
                 ct >= 0 ? (dg.diem >= 4 ? "good" : dg.diem <= 2 ? "red" : "fg") : (dg.hoangDao ? "good" : "fg2")});
         rows.add(new String[]{"Giờ tốt: " + Lunar.gioTot(t.L.jd, ct, 4), "N", "fg2"});
+        if (H < 72) { // rất thấp: một hàng gọn
+            float big = Math.min(H * 0.7f, 40);
+            g.text(String.valueOf(t.d), pad + 2, H / 2 + big * 0.36f, big, dayCol, Typeface.BOLD, true, 0, 0);
+            float x1 = pad + 8 + g.measure(String.valueOf(t.d), big, Typeface.BOLD, true), w1 = W - x1 - pad, fs = Math.max(10, Math.min(14, H * 0.26f));
+            g.text(THU_N[t.wd] + " " + two(t.d) + "/" + two(t.m) + (f.week && W >= 200 ? " · T" + t.week : ""), x1, H / 2 - 2, fs, t.sunday ? p.red : p.fg, Typeface.BOLD, false, 0, w1);
+            g.text("ÂL " + t.lunarDM() + (W >= 200 ? " · " + Lunar.canChiYear(t.L.year) : ""), x1, H / 2 + fs + 1, fs - 1.5f, tag.isEmpty() ? p.fg2 : p.gold, Typeface.NORMAL, false, 0, w1);
+            push(m, id, frame(c, g, openApp(c, 200 + id, dateAction(t))));
+            return;
+        }
         boolean vertical = W < 220 || H >= W * 0.75f;
         float bx, by, bw, bh, x, y0, mw, avail;
         if (vertical) { // khối ngày ở trên, thông tin bên dưới
