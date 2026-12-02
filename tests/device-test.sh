@@ -26,13 +26,13 @@ if grep -qE '^(ERR|NOBMP|FATAL)' "$OUT/wprev/done.txt"; then echo "::error::Có 
 N=$(grep -c '^OK ' "$OUT/wprev/done.txt"); echo "Ảnh widget: $N"; [ "$N" -ge 100 ] || { echo "::error::Thiếu ảnh widget ($N)"; FAIL=1; }
 
 # 2) Ảnh màn hình app
-sleep 4; adb exec-out screencap -p > "$OUT/app_open.png"
+sleep 4; adb shell screencap -p /sdcard/app_open.png && adb pull /sdcard/app_open.png "$OUT/" >/dev/null
 
 # 3) Thử ghim 3 widget ra màn hình chính qua launcher
 for T in tolich gio clock; do
   adb shell input keyevent HOME; sleep 2
   adb shell am start -n $PKG/.MainActivity --es lv_pin_test $T >/dev/null; sleep 7
-  adb exec-out screencap -p > "$OUT/pin_${T}_dialog.png"
+  adb shell screencap -p /sdcard/pin.png && adb pull /sdcard/pin.png "$OUT/pin_${T}_dialog.png" >/dev/null
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui_$T.xml" >/dev/null 2>&1
   XY=$(python3 - "$OUT/ui_$T.xml" <<'PY'
 import re,sys
@@ -50,7 +50,7 @@ PY
   if [ -n "$XY" ]; then echo "Bấm Thêm ($T) tại $XY"; adb shell input tap $XY; sleep 4; else echo "::warning::Không thấy nút Thêm cho $T"; fi
 done
 adb shell input keyevent HOME; sleep 4
-adb exec-out screencap -p > "$OUT/home_widgets.png"
+adb shell screencap -p /sdcard/home.png && adb pull /sdcard/home.png "$OUT/home_widgets.png" >/dev/null
 adb shell dumpsys appwidget > "$OUT/appwidget.txt" 2>/dev/null
 for C in ToLichWidget GioWidget ClockWidget; do
   if grep -q "$PKG/.$C\|$PKG.$C" "$OUT/appwidget.txt"; then echo "Đã ghim: $C"; else echo "::warning::Chưa thấy $C trên màn hình chính"; fi

@@ -112,10 +112,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Máy ảo Android 14 – widget, ghim widget, crash
+      - name: Máy ảo Android 13 – widget, ghim widget, crash
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 33
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -124,6 +124,17 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: bash tests/device-test.sh device-out
+      - name: Lưu ảnh máy ảo vào nhánh may-ao (để xem nhanh)
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d device-out ] || exit 0
+          cd device-out
+          git init -q -b may-ao
+          git config user.name "lichviet-ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -qm "Ảnh máy ảo cho ${GITHUB_SHA}" || exit 0
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" may-ao || true
       - name: Ảnh trên máy ảo
         if: always()
         uses: actions/upload-artifact@v4
