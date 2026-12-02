@@ -38,6 +38,47 @@
     if (!L.leap && LE_AM[L.day + "/" + L.month]) h.push(LE_AM[L.day + "/" + L.month] + " (ÂL)");
     return h;
   }
+  /* Ngày lễ mở rộng theo nhóm (bật/tắt trong Cài đặt): không tô đỏ, chỉ ghi chú */
+  var LE_NHOM = {
+    nganh: { ten: "Ngày truyền thống Việt Nam", duong: { "6/1": "Tổng tuyển cử đầu tiên (1946)", "3/3": "Bộ đội Biên phòng", "27/3": "Thể thao Việt Nam",
+      "21/4": "Sách và Văn hóa đọc VN", "27/4": "Kiến trúc sư VN", "7/5": "Chiến thắng Điện Biên Phủ", "18/5": "Khoa học và Công nghệ VN",
+      "6/6": "Người cao tuổi VN", "21/6": "Báo chí Cách mạng VN", "20/7": "Truyền thống Cảnh sát nhân dân", "28/8": "Truyền thống ngành Giao thông vận tải",
+      "4/10": "Toàn dân Phòng cháy chữa cháy", "10/10": "Giải phóng Thủ đô", "14/10": "Nông dân VN", "15/10": "Hội LHTN Việt Nam",
+      "9/11": "Pháp luật Việt Nam", "18/11": "Đại đoàn kết toàn dân tộc", "23/11": "Di sản Văn hóa VN", "26/12": "Dân số Việt Nam" } },
+    qt: { ten: "Ngày quốc tế", duong: { "20/3": "Quốc tế Hạnh phúc", "1/4": "Cá tháng Tư", "22/4": "Ngày Trái Đất", "5/6": "Môi trường thế giới",
+      "1/10": "Quốc tế Người cao tuổi", "16/10": "Lương thực thế giới", "31/10": "Halloween", "1/12": "Thế giới phòng chống AIDS" }, dong: true },
+    phat: { ten: "Phật giáo (âm lịch)", am: { "8/2": "Vía Phật Thích Ca xuất gia", "15/2": "Vía Phật nhập Niết bàn", "19/2": "Vía Quán Thế Âm đản sinh",
+      "4/4": "Vía Văn Thù Bồ Tát", "19/6": "Vía Quán Thế Âm thành đạo", "30/7": "Vía Địa Tạng Bồ Tát", "19/9": "Vía Quán Thế Âm xuất gia",
+      "17/11": "Vía Phật A Di Đà", "8/12": "Vía Phật Thích Ca thành đạo" } },
+    cong: { ten: "Công giáo", duong: { "25/12": "Lễ Giáng sinh", "15/8": "Đức Mẹ Lên Trời", "1/11": "Lễ Các Thánh", "8/12": "Đức Mẹ Vô Nhiễm" }, phucSinh: true }
+  };
+  function phucSinh(y) { // Chúa nhật Phục sinh (thuật toán Gregorian)
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+      h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, mo - 1, da);
+  }
+  function holGroups() { try { var s = NB && NB.getKV ? NB.getKV("holgroups") : localStorage.getItem("kv_holgroups"); return s ? JSON.parse(s) : { nganh: true, qt: true, phat: false, cong: false }; } catch (e) { return { nganh: true, qt: true }; } }
+  function leKhac(d, m, y, L) {
+    L = L || Lunar.solar2Lunar(d, m, y);
+    var g = holGroups(), out = [];
+    Object.keys(LE_NHOM).forEach(function (k) {
+      if (!g[k]) return; var G = LE_NHOM[k];
+      if (G.duong && G.duong[d + "/" + m]) out.push(G.duong[d + "/" + m]);
+      if (G.am && !L.leap && G.am[L.day + "/" + L.month]) out.push(G.am[L.day + "/" + L.month]);
+      if (G.phucSinh) {
+        var ps = phucSinh(y), off = Math.round((new Date(y, m - 1, d) - ps) / 864e5);
+        var M = { "-46": "Thứ Tư Lễ Tro", "-7": "Chúa nhật Lễ Lá", "-2": "Thứ Sáu Tuần Thánh", "0": "Đại lễ Phục Sinh", "39": "Chúa Thăng Thiên", "49": "Lễ Chúa Thánh Thần Hiện Xuống" };
+        if (M[off]) out.push(M[off]);
+      }
+      if (G.dong) { // Ngày của Mẹ (CN thứ 2 tháng 5), Ngày của Cha (CN thứ 3 tháng 6)
+        var dt = new Date(y, m - 1, d), n = Math.ceil(d / 7);
+        if (dt.getDay() === 0 && m === 5 && n === 2) out.push("Ngày của Mẹ");
+        if (dt.getDay() === 0 && m === 6 && n === 3) out.push("Ngày của Cha");
+      }
+    });
+    return out;
+  }
   function amText(L) { return L.day + "/" + L.month + (L.leap ? " nhuận" : ""); }
   function thangAm(L) { return "tháng " + THANG_AM[L.month] + (L.leap ? " (nhuận)" : ""); }
 
@@ -163,7 +204,7 @@
       if (m !== viewM) cls += " other";
       if (d === t.getDate() && m === t.getMonth() + 1 && y === t.getFullYear()) cls += " today";
       else if (selD && selD[0] === d && selD[1] === m && selD[2] === y) cls += " sel";
-      if (holidays(d, m, y, L).length) cls += " dot";
+      if (holidays(d, m, y, L).length) cls += " dot"; else if (leKhac(d, m, y, L).length) cls += " dot2";
       var lt = L.day === 1 ? L.day + "/" + L.month + (L.leap ? "N" : "") : L.day;
       html += '<div class="' + cls + '" data-d="' + d + "/" + m + "/" + y + '"><span class="s">' + d + '</span><span class="l' + (L.day === 1 || L.day === 15 ? " m" : "") + '">' + lt + "</span></div>";
     }
@@ -173,7 +214,7 @@
   }
   function renderSel() {
     if (!selD) return;
-    var d = selD[0], m = selD[1], y = selD[2], dt = new Date(y, m - 1, d), L = Lunar.solar2Lunar(d, m, y), hol = holidays(d, m, y, L);
+    var d = selD[0], m = selD[1], y = selD[2], dt = new Date(y, m - 1, d), L = Lunar.solar2Lunar(d, m, y), hol = holidays(d, m, y, L).concat(leKhac(d, m, y, L));
     $("selDay").innerHTML = '<div class="bx"><b>' + d + "</b><span>" + THU_N[dt.getDay()] + " · Tuần " + Lunar.isoWeek(d, m, y) + '</span></div><div class="tx"><b>Âm lịch ' +
       amText(L) + " " + Lunar.canChiYear(L.year) + "</b><br>Ngày " + Lunar.canChiDay(L.jd) + " · Tiết " + Lunar.tietKhi(L.jd) +
       "<br>Hoàng đạo: " + Lunar.gioHoangDao(L.jd).map(function (g) { return g.split(" ")[0]; }).join(", ") +
@@ -194,6 +235,19 @@
       '<div class="dtl"><span>Sao (28 tú)</span><b class="' + (s.tot ? "ok" : "bad") + '">' + s.day + " – " + (s.tot ? "tốt" : "xấu") + "</b></div><div class=\"dtn\">" + esc(s.y) + "</div>" +
       '<div class="dtl"><span>Hướng xuất hành</span><b>Hỷ thần ' + h.hy + " · Tài thần " + h.tai + "</b></div>" +
       (ky.length ? ky.map(function (k) { return '<div class="dtl"><span>Ngày kỵ</span><b class="bad">' + k.ten + '</b></div><div class="dtn">' + k.y + "</div>"; }).join("") : '<div class="dtl"><span>Ngày kỵ</span><b class="ok">Không phạm Tam Nương, Nguyệt Kỵ, Dương Công</b></div>') +
+      (function () {
+        var tk = Lunar.tietKhiInfo ? Lunar.tietKhiInfo(L.jd) : null; if (!tk) return "";
+        var f = function (o) { return pad(o.d) + "/" + pad(o.m) + " khoảng " + pad(o.h) + ":" + pad(o.mi); };
+        return '<div class="dtl"><span>Tiết khí</span><b>' + tk.ten + "<small>bắt đầu " + f(tk.start) + " · tiếp theo " + tk.next.ten + " " + f(tk.next.at) + "</small></b></div>";
+      })() +
+      (function () {
+        var gs = Lunar.gioSao ? Lunar.gioSao(L.jd) : null; if (!gs) return "";
+        var ct = (function () { var tt = tuoiInfo(); return tt ? tt.chi : -1; })();
+        return '<details class="dtx"><summary>Giờ hoàng – hắc đạo (12 sao)</summary>' + gs.map(function (g) {
+          var note = g.xungNgay ? " · xung ngày" : (ct >= 0 && (g.i - ct + 12) % 12 === 6 ? " · xung tuổi bạn" : "");
+          return '<div class="dtl"><span>' + g.chi + "<small>" + g.khung + '</small></span><b class="' + (g.tot && !note ? "ok" : g.tot ? "" : "bad") + '">' + g.sao + "<small>" + (g.tot ? "Hoàng đạo – tốt" : "Hắc đạo – xấu") + note + "</small></b></div>";
+        }).join("") + "</details>";
+      })() +
       '<details class="dtx"><summary>Giờ xuất hành (Lý Thuần Phong)</summary>' + xh.map(function (x) {
         return '<div class="dtl"><span>' + x.gio + "<small>" + x.khung + '</small></span><b class="' + (x.tot ? "ok" : "bad") + '">' + x.ten + "<small>" + x.y + "</small></b></div>";
       }).join("") + "</details>" +
@@ -560,6 +614,8 @@
   new MutationObserver(fitSoon).observe(document.getElementById("homeList") || document.body, { childList: true, subtree: true, characterData: true });
 
   window.LV = window.LV || {};
+  window.LV.leKhac = leKhac; LV.LE_NHOM = LE_NHOM; LV.holGroups = holGroups;
+  window.LV.renderAll = function () { try { renderDayInfo(); renderAgeCard(); renderCal(); renderSel(); renderEvents(); if (window.LV.renderDem) window.LV.renderDem(); } catch (e) {} };
   LV.NB = NB; LV.$ = $; LV.esc = esc; LV.pad = pad; LV.toast = toast; LV.openTab = openTab; LV.THU = THU; LV.THU_N = THU_N; LV.THANG_AM = THANG_AM;
   LV.curTab = function () { return curTab; };
   LV.gotoDate = function (d, m, y) { viewY = y; viewM = m; selD = [d, m, y]; openTab("tab-cal"); renderCal(); };

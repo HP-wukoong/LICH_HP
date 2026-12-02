@@ -4,8 +4,11 @@ set -u
 PKG=vn.cuong.lichviet
 OUT=${1:-device-out}
 mkdir -p "$OUT"
+# adb trên máy ảo CI đôi khi rớt kết nối: chờ máy & thử lại
+adb() { local i; for i in 1 2 3 4 5; do timeout 120 command adb wait-for-device; if command adb "$@"; then return 0; fi; sleep 5; command adb reconnect >/dev/null 2>&1; done; return 1; }
 APK=$(ls dist/*.apk | head -1)
 echo "Cài $APK"; adb install -r "$APK" || exit 1
+sleep 5; adb shell getprop sys.boot_completed
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 
 # 1) Xuất ảnh widget (dữ liệu mẫu, không đụng dữ liệu thật)

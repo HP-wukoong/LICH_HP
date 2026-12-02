@@ -128,6 +128,35 @@
     }
     return out;
   }
+  /* Giờ hoàng đạo / hắc đạo kèm tên sao (Thanh Long khởi theo chi ngày) */
+  var SAO_GIO = [["Thanh Long", 1], ["Minh Đường", 1], ["Thiên Hình", 0], ["Chu Tước", 0], ["Kim Quỹ", 1], ["Bảo Quang", 1],
+    ["Bạch Hổ", 0], ["Ngọc Đường", 1], ["Thiên Lao", 0], ["Huyền Vũ", 0], ["Tư Mệnh", 1], ["Câu Trận", 0]];
+  function gioSao(jd) {
+    var chiDay = (jd + 1) % 12, start = [8, 10, 0, 2, 4, 6][chiDay % 6], out = [];
+    for (var i = 0; i < 12; i++) {
+      var s = SAO_GIO[(i - start + 12) % 12];
+      out.push({ chi: CHI[i], i: i, khung: ((i * 2 + 23) % 24) + "–" + ((i * 2 + 1) % 24) + "h", sao: s[0], tot: !!s[1], xungNgay: (i - chiDay + 12) % 12 === 6 });
+    }
+    return out;
+  }
+  /* Thời điểm bắt đầu tiết khí (giờ VN) – theo kinh độ mặt trời, sai số vài phút */
+  function lonDeg(x) { return sunLongitudeRad(x) * 180 / PI; }
+  function crossAt(target, a, b) {
+    function f(x) { var d = lonDeg(x) - target; d = ((d + 540) % 360) - 180; return d; }
+    for (var k = 0; k < 50; k++) { var mid = (a + b) / 2; if (f(mid) >= 0) b = mid; else a = mid; }
+    return (a + b) / 2;
+  }
+  function fromJdFrac(x) {
+    var day = Math.floor(x), mins = Math.round((x - day) * 1440);
+    if (mins >= 1440) { day++; mins -= 1440; }
+    var d = jdToDate(day);
+    return { d: d[0], m: d[1], y: d[2], h: Math.floor(mins / 60), mi: mins % 60 };
+  }
+  function tietKhiInfo(jd) {
+    var lon = lonDeg(jd + 1), i = Math.floor(lon / 15) % 24;
+    var st = crossAt(i * 15, jd - 18, jd + 1), nx = crossAt(((i + 1) % 24) * 15, jd, jd + 18);
+    return { ten: TIETKHI[i], start: fromJdFrac(st), next: { ten: TIETKHI[(i + 1) % 24], at: fromJdFrac(nx) } };
+  }
   function canChiHour(jd, hour) { // giờ Tý bắt đầu 23h
     var chiIdx = INT(((hour + 1) % 24) / 2);
     var d = hour >= 23 ? jd + 1 : jd; // 23h thuộc giờ Tý của ngày hôm sau
@@ -202,7 +231,7 @@
   root.Lunar = {
     jdFromDate: jdFromDate, jdToDate: jdToDate, solar2Lunar: solar2Lunar, lunar2Solar: lunar2Solar, nextTet: nextTet,
     canChiYear: canChiYear, canChiMonth: canChiMonth, canChiDay: canChiDay,
-    canChiHour: canChiHour, tietKhi: tietKhi, gioHoangDao: gioHoangDao,
+    canChiHour: canChiHour, tietKhi: tietKhi, gioHoangDao: gioHoangDao, gioSao: gioSao, tietKhiInfo: tietKhiInfo,
     tuoi: tuoi, danhGia: danhGia, isoWeek: isoWeek, CHI: CHI
   };
   if (typeof module !== "undefined") module.exports = root.Lunar;

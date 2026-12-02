@@ -279,6 +279,20 @@
     call("testNotifLater", null, 60); toast("Đã hẹn nhắc thử sau 1 phút – hãy tắt màn hình và chờ");
   };
   $("nAuto").onclick = function () { call("openAutoStart"); };
+  function renderHolGroups() {
+    var g = LV.holGroups ? LV.holGroups() : {};
+    $("holGroups").innerHTML = Object.keys(LV.LE_NHOM || {}).map(function (k) {
+      return '<div class="tg">' + LV.LE_NHOM[k].ten + ' <input type="checkbox" data-g="' + k + '"' + (g[k] ? " checked" : "") + ' aria-label="' + LV.LE_NHOM[k].ten + '"></div>';
+    }).join("");
+    $("holGroups").querySelectorAll("input").forEach(function (c) {
+      c.onchange = function () {
+        var g2 = LV.holGroups(); g2[c.getAttribute("data-g")] = c.checked; var s = JSON.stringify(g2);
+        if (NB && NB.setKV) NB.setKV("holgroups", s); else localStorage.setItem("kv_holgroups", s);
+        if (LV.renderAll) LV.renderAll();
+      };
+    });
+  }
+  renderHolGroups();
   window.onPermChanged = function () { if (LV.curTab() === "tab-set") { renderNotif(); renderLoc(); renderBattery(); } renderRems(); updResume(); };
 
   /* ---------------- Cài đặt: cỡ chữ ---------------- */
