@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 3.10.2
+- Sửa lag: bỏ hiệu ứng nền chạy liên tục làm kính mờ phải vẽ lại mỗi khung hình; tắt kính mờ lồng nhau trong màn công cụ và bảng nhắc (nhìn như cũ).
+- Đồng hồ trang chủ không còn ghi lại chữ và co chữ mỗi giây; ngừng hẹn giờ khi app ở nền.
+- Widget vẽ trên luồng nền riêng (không còn chặn app khi mở lại / đổi sáng-tối, không chặn launcher khi đổi cỡ, bấm tháng trước/sau); gộp các lần vẽ dồn dập.
+- Sao lưu tự động lúc nửa đêm chạy nền thay vì luồng chính.
+- WebView tạm dừng khi rời app: đỡ tốn pin, không nóng máy.
+
 ## 3.10.1
 - Hạn niên (bát hạn) theo tuổi mụ & giới trong Sao hạn năm: Huỳnh Tuyền, Tam Kheo, Ngũ Mộ, Thiên Tinh, Toán Tận, Thiên La, Địa Võng, Diêm Vương.
 - Ngày kỵ thêm Thụ Tử (Thọ Tử), Sát Chủ Dương, Sát Chủ Âm (theo tháng âm & chi ngày) trong chi tiết ngày.

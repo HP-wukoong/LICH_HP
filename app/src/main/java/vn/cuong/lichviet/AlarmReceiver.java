@@ -20,8 +20,11 @@ public class AlarmReceiver extends BroadcastReceiver {
             Reminders.schedule(c);
             return;
         }
-        WidgetRenderer.updateAll(c);
         WidgetRenderer.scheduleMidnight(c);
-        try { AutoBackup.maybeRun(c); } catch (Throwable e) { CrashLog.note("bk: " + e); }
+        final Context app = c.getApplicationContext();
+        WidgetRenderer.inBackground(this, () -> {
+            WidgetRenderer.updateAll(app);
+            try { AutoBackup.maybeRun(app); } catch (Throwable e) { CrashLog.note("bk: " + e); }
+        });
     }
 }

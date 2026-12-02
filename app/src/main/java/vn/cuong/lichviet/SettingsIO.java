@@ -85,7 +85,7 @@ public final class SettingsIO {
             if (ws != null) {
                 Weather.prefs(c).edit().putString("wcfg_last", ws.toString()).apply();
             }
-            WidgetRenderer.updateAll(c);
+            WidgetRenderer.updateAllAsync(c);
             WeatherJob.schedule(c);
             return "Đã khôi phục " + n + " mục cài đặt";
         } catch (Exception e) {

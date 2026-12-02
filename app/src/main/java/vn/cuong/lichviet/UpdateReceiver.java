@@ -12,7 +12,7 @@ public class UpdateReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         // Receiver này export để nhận broadcast hệ thống; không làm việc nặng theo lệnh từ app khác.
-        WidgetRenderer.updateAll(c);
+        WidgetRenderer.updateAllAsync(c);
         WidgetRenderer.scheduleMidnight(c);
         WidgetRenderer.schedulePeriodic(c);
         Reminders.schedule(c);

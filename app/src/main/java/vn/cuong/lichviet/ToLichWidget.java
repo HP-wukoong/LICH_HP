@@ -39,12 +39,13 @@ public class ToLichWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
-        for (int id : ids) render(c, m, id);
+        final int[] ids2 = ids.clone();
+        WidgetRenderer.inBackground(this, () -> { for (int id : ids2) render(c, m, id); });
         WidgetRenderer.scheduleMidnight(c);
     }
 
     @Override
-    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) { render(c, m, id); }
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) { WidgetRenderer.inBackground(this, () -> render(c, m, id)); }
 
     @Override
     public void onDeleted(Context c, int[] ids) {
@@ -60,7 +61,7 @@ public class ToLichWidget extends AppWidgetProvider {
             int id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
             if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 setOffset(c, id, offset(c, id) + (ACT_NEXT.equals(a) ? 1 : -1));
-                render(c, AppWidgetManager.getInstance(c), id);
+                WidgetRenderer.inBackground(this, () -> render(c, AppWidgetManager.getInstance(c), id));
             }
             return;
         }

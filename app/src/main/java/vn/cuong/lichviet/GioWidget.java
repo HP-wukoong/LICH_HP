@@ -52,7 +52,8 @@ public class GioWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
-        for (int id : ids) render(c, m, id);
+        final int[] ids2 = ids.clone();
+        WidgetRenderer.inBackground(this, () -> { for (int id : ids2) render(c, m, id); });
         WidgetRenderer.scheduleMidnight(c);
     }
 
@@ -74,5 +75,5 @@ public class GioWidget extends AppWidgetProvider {
     }
 
     @Override
-    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) { render(c, m, id); }
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) { WidgetRenderer.inBackground(this, () -> render(c, m, id)); }
 }

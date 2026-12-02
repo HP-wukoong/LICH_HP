@@ -202,7 +202,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getBirth() { return Weather.birth(MainActivity.this); }
         @JavascriptInterface public void setBirth(String b) {
             Weather.setBirth(MainActivity.this, b);
-            main.post(() -> WidgetRenderer.updateAll(MainActivity.this));
+            WidgetRenderer.updateAllAsync(MainActivity.this);
         }
 
         /* ---- widget ---- */
@@ -449,7 +449,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void setMyQuotes(String text, String mode) {
             Quotes.setMine(MainActivity.this, text, mode);
-            WidgetRenderer.updateAll(MainActivity.this);
+            WidgetRenderer.updateAllAsync(MainActivity.this);
         }
         /** Thông tin tín chủ cho văn khấn {name, addr} */
         @JavascriptInterface public String getTinChu() { return Weather.prefs(MainActivity.this).getString("tinchu", "{}"); }
@@ -565,7 +565,7 @@ public class MainActivity extends Activity {
     private void refreshInBackground() {
         new Thread(() -> {
             boolean ok = Weather.refresh(getApplicationContext());
-            WidgetRenderer.updateAll(getApplicationContext());
+            WidgetRenderer.updateAllAsync(getApplicationContext());
             WeatherAlerts.check(getApplicationContext());
             String err = ok ? "null" : JSONObject.quote(Weather.hasLocation(this) ? "Không tải được thời tiết (kiểm tra mạng)" : "Chưa có vị trí");
             js("window.onNativeWeather(" + JSONObject.quote(cachedPayload()) + "," + err + ")");
@@ -598,7 +598,7 @@ public class MainActivity extends Activity {
                 sendError();
             }
         } else if (requestCode == REQ_CAL) {
-            WidgetRenderer.updateAll(this);
+            WidgetRenderer.updateAllAsync(this);
             js("window.onCalendarChanged && window.onCalendarChanged()");
         } else if (requestCode == REQ_NOTIF) {
             js("window.onPermChanged && window.onPermChanged()");
@@ -718,13 +718,24 @@ public class MainActivity extends Activity {
         super.onConfigurationChanged(newConfig);
         applyBars();
         js("window.setDark && window.setDark(" + WidgetRenderer.isNight(this) + ");window.applyInsets && window.applyInsets()");
-        WidgetRenderer.updateAll(this);
+        WidgetRenderer.updateAllAsync(this);
+    }
+
+    private long lastWidgetSync = 0;
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Dừng vẽ & hẹn giờ JS khi app ở nền: không tốn pin, không nóng máy, không giật app khác
+        if (web != null) { web.onPause(); web.pauseTimers(); }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        WidgetRenderer.updateAll(this);
+        if (web != null) { web.resumeTimers(); web.onResume(); }
+        long now = System.currentTimeMillis();
+        if (now - lastWidgetSync > 60_000L) { lastWidgetSync = now; WidgetRenderer.updateAllAsync(this); }
         js("window.onPermChanged && window.onPermChanged()");
     }
 

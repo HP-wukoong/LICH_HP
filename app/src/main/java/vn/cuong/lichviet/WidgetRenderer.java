@@ -7,7 +7,11 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.BroadcastReceiver;
 import java.util.Calendar;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONObject;
 
 /** Điều phối widget: cấu hình, chọn bộ vẽ (Wg), lịch cập nhật nửa đêm / định kỳ. */
@@ -110,7 +114,33 @@ public final class WidgetRenderer {
         }
     }
 
-    public static void updateAll(Context c) {
+    /** Một luồng nền duy nhất để vẽ widget: không chặn giao diện app/launcher, không vẽ chồng nhau. */
+    static final ExecutorService BG = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "widget-render");
+        t.setPriority(Thread.NORM_PRIORITY - 2);
+        return t;
+    });
+    private static final AtomicBoolean pending = new AtomicBoolean(false);
+
+    /** Vẽ lại mọi widget ở nền; nhiều lần gọi dồn dập chỉ vẽ 1 lần. */
+    public static void updateAllAsync(Context c) {
+        final Context app = c.getApplicationContext();
+        if (!pending.compareAndSet(false, true)) return;
+        BG.execute(() -> {
+            pending.set(false);
+            try { updateAll(app); } catch (Throwable e) { CrashLog.note("updateAllAsync: " + e); }
+        });
+    }
+
+    /** Chạy việc của BroadcastReceiver trên luồng nền (giữ receiver sống tới khi xong). */
+    static void inBackground(BroadcastReceiver r, Runnable job) {
+        final BroadcastReceiver.PendingResult pr = r.goAsync();
+        BG.execute(() -> {
+            try { job.run(); } catch (Throwable e) { CrashLog.note("bg: " + e); } finally { try { pr.finish(); } catch (Throwable ignored) { } }
+        });
+    }
+
+    public static synchronized void updateAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         for (Class<? extends BaseWidget> cls : PROVIDERS) {
             String type = typeOf(cls);

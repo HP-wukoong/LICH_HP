@@ -125,7 +125,8 @@
   var lastKey = "";
   function tick() {
     var n = new Date(), d = n.getDate(), m = n.getMonth() + 1, y = n.getFullYear();
-    $("clock").textContent = pad(n.getHours()) + ":" + pad(n.getMinutes());
+    var ck = pad(n.getHours()) + ":" + pad(n.getMinutes()), ce = $("clock");
+    if (ce.textContent !== ck) ce.textContent = ck;   // chỉ ghi khi đổi phút: tránh vẽ lại & co chữ mỗi giây
     var key = d + "/" + m + "/" + y + "/" + n.getHours();
     if (key === lastKey) return;
     lastKey = key;
@@ -594,10 +595,13 @@
 
   /* Tự co chữ các số lớn khi không đủ chỗ (cỡ chữ hệ thống/app lớn, màn hẹp) */
   var FIT = ["#clock", "#lunarBig", "#tlDay", "#wTemp", "#hTemp", ".tl-big", ".tl-mid", ".tl-right"];
+  function fitSig(el) { var b = el.parentElement; return el.textContent + "|" + el.clientWidth + "|" + el.scrollWidth + "|" + (b ? b.clientWidth + "/" + b.scrollWidth : ""); }
   function fitText() {
     FIT.forEach(function (sel) {
       document.querySelectorAll(sel).forEach(function (el) {
         if (!el.offsetParent) return;
+        var sig = fitSig(el);
+        if (el.__fitSig === sig) return;   // không đổi chữ/khung: khỏi đo lại
         if (el.dataset.fitOrig === undefined) el.dataset.fitOrig = el.style.fontSize || "";
         el.style.fontSize = el.dataset.fitOrig;   // về cỡ gốc rồi mới đo lại
         var base = parseFloat(getComputedStyle(el).fontSize), fs = base, box = el.parentElement, i = 0;
@@ -605,6 +609,7 @@
         el.style.whiteSpace = "";
         while (tooWide() && i++ < 14 && fs > base * 0.5) { fs *= 0.92; el.style.fontSize = fs + "px"; }
         if (tooWide()) el.style.whiteSpace = "normal"; // máy có phông rộng: cho xuống dòng thay vì tràn
+        el.__fitSig = fitSig(el);
       });
     });
   }
@@ -625,7 +630,7 @@
   LV.fitText = fitText;
   LV.holidays = holidays;
 
-  tick(); setInterval(tick, 1000);
+  tick(); setInterval(function () { if (!document.hidden) tick(); }, 1000);
   showTab("tab-today");
   autoRefresh();
   setInterval(autoRefresh, 60 * 1000);

@@ -62,11 +62,13 @@
   function greet(h) { return h < 5 ? "Khuya rồi" : h < 11 ? "Chào buổi sáng" : h < 13 ? "Chào buổi trưa" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối"; }
   var off = 0; // số ngày đang lật so với hôm nay (kiểu B)
   function viewDate() { var n = new Date(); n.setHours(12, 0, 0, 0); n.setDate(n.getDate() + off); return n; }
+  function setTx(el, s) { if (el && el.textContent !== s) el.textContent = s; }   // ghi chỉ khi khác: không kích hoạt vẽ lại thừa
   function renderB() {
     var now = new Date(), n = viewDate(), d = n.getDate(), m = n.getMonth() + 1, y = n.getFullYear();
-    $("tlClock").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
-    $("tlClock").hidden = off !== 0; $("tlToday").hidden = off === 0;
-    $("hbSub").textContent = greet(now.getHours()) + " · " + LV.THU[now.getDay()];
+    setTx($("tlClock"), pad(now.getHours()) + ":" + pad(now.getMinutes()));
+    if ($("tlClock").hidden !== (off !== 0)) $("tlClock").hidden = off !== 0;
+    if ($("tlToday").hidden !== (off === 0)) $("tlToday").hidden = off === 0;
+    setTx($("hbSub"), greet(now.getHours()) + " · " + LV.THU[now.getDay()]);
     var key = d + "/" + m + "/" + y;
     if (key === lastDay) return;
     lastDay = key;
@@ -133,7 +135,7 @@
   LV.flipDay = flip; LV.dayOffset = function () { return off; };
   LV.homeDate = function () { return cfg.mode === "B" ? viewDate() : new Date(); };
   function syncDay() { if (LV.refreshDay) LV.refreshDay(); }
-  setInterval(renderB, 1000);
+  setInterval(function () { if (!document.hidden) renderB(); }, 1000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { off = 0; lastDay = ""; renderB(); syncDay(); } });
 
   /* ---------- nhấn giữ & kéo để sắp xếp ---------- */

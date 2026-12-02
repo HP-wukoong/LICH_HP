@@ -26,7 +26,9 @@ public abstract class BaseWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
-        for (int id : ids) WidgetRenderer.render(c, m, id, type());
+        final String t = type();
+        final int[] ids2 = ids.clone();
+        WidgetRenderer.inBackground(this, () -> { for (int id : ids2) WidgetRenderer.render(c, m, id, t); });
         WidgetRenderer.scheduleMidnight(c);
         WidgetRenderer.schedulePeriodic(c);
         long stale = Weather.interval(c) * 60000L - 60000L;
@@ -35,7 +37,8 @@ public abstract class BaseWidget extends AppWidgetProvider {
 
     @Override
     public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) {
-        WidgetRenderer.render(c, m, id, type()); // đổi kích thước -> vẽ lại đúng cỡ
+        final String t = type();
+        WidgetRenderer.inBackground(this, () -> WidgetRenderer.render(c, m, id, t)); // đổi kích thước -> vẽ lại đúng cỡ
     }
 
     @Override
@@ -46,11 +49,12 @@ public abstract class BaseWidget extends AppWidgetProvider {
             refreshAsync(c, this);
         } else if (ACTION_NEXT_QUOTE.equals(a)) {
             Quotes.next(c);
-            WidgetRenderer.updateAll(c);
+            WidgetRenderer.inBackground(this, () -> WidgetRenderer.updateAll(c));
         } else if ((ACTION_PREV.equals(a) || ACTION_NEXT.equals(a) || ACTION_HOME.equals(a)) && id != AppWidgetManager.INVALID_APPWIDGET_ID) {
             int off = ACTION_HOME.equals(a) ? 0 : Wg.monthOffset(c, id) + (ACTION_NEXT.equals(a) ? 1 : -1);
             Wg.setMonthOffset(c, id, off);
-            WidgetRenderer.render(c, AppWidgetManager.getInstance(c), id, type());
+            final String t = type();
+            WidgetRenderer.inBackground(this, () -> WidgetRenderer.render(c, AppWidgetManager.getInstance(c), id, t));
         } else {
             super.onReceive(c, i);
         }
@@ -66,7 +70,7 @@ public abstract class BaseWidget extends AppWidgetProvider {
         final BroadcastReceiver.PendingResult pr = r.goAsync();
         final Context app = c.getApplicationContext();
         WidgetRenderer.refreshing = true;
-        WidgetRenderer.updateAll(app);
+        WidgetRenderer.updateAllAsync(app);
         new Thread(() -> {
             try {
                 Weather.tryUpdateLocation(app);
