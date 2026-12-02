@@ -6,7 +6,8 @@ OUT=${1:-device-out}
 mkdir -p "$OUT"
 # adb trên máy ảo CI đôi khi rớt kết nối: chờ máy & thử lại
 ADB=$(command -v adb)
-adb() { timeout 60 "$ADB" wait-for-device >/dev/null 2>&1; timeout 180 "$ADB" "$@"; }
+alive() { [ "$(timeout 10 "$ADB" get-state 2>/dev/null)" = "device" ]; }
+adb() { timeout 60 "$ADB" wait-for-device >/dev/null 2>&1 || return 1; timeout 120 "$ADB" "$@"; }
 APK=$(ls dist/*.apk | head -1)
 echo "Cài $APK"
 ok=0; for i in 1 2 3; do if adb install -r "$APK"; then ok=1; break; fi; sleep 10; "$ADB" reconnect >/dev/null 2>&1; done
@@ -15,9 +16,9 @@ sleep 8; echo "boot=$(adb shell getprop sys.boot_completed)"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 
 # 1) Xuất ảnh widget (dữ liệu mẫu, không đụng dữ liệu thật)
-adb shell am start -W -n $PKG/.MainActivity --es lv_export_widgets 1 >/dev/null
+adb shell am start -n $PKG/.MainActivity --es lv_export_widgets 1 >/dev/null
 DIR=/sdcard/Android/data/$PKG/files/wprev
-for i in $(seq 1 90); do adb shell ls $DIR/done.txt >/dev/null 2>&1 && break; sleep 2; done
+for i in $(seq 1 90); do alive || { echo "::error::Máy ảo đã dừng"; break; }; adb shell ls $DIR/done.txt >/dev/null 2>&1 && break; sleep 2; done
 echo "chờ xuất ảnh: $i lần"
 adb pull $DIR "$OUT/" >/dev/null || { echo "::error::Không lấy được ảnh widget"; exit 1; }
 echo "---- nhật ký xuất widget ----"; cat "$OUT/wprev/done.txt"
@@ -30,6 +31,7 @@ sleep 4; adb shell screencap -p /sdcard/app_open.png && adb pull /sdcard/app_ope
 
 # 3) Thử ghim 3 widget ra màn hình chính qua launcher
 for T in tolich gio clock; do
+  alive || { echo "::warning::Máy ảo đã dừng – bỏ qua thử ghim"; break; }
   adb shell input keyevent HOME; sleep 2
   adb shell am start -n $PKG/.MainActivity --es lv_pin_test $T >/dev/null; sleep 7
   adb shell screencap -p /sdcard/pin.png && adb pull /sdcard/pin.png "$OUT/pin_${T}_dialog.png" >/dev/null

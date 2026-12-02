@@ -49,8 +49,17 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        launchAction = getIntent() != null ? getIntent().getStringExtra(EXTRA_ACTION) : null;
-        handleTestExtras(getIntent());
+        Intent in0 = getIntent();
+        if (in0 != null && (in0.getStringExtra("lv_export_widgets") != null || in0.getStringExtra("lv_pin_test") != null)) {
+            // chế độ kiểm thử trên máy ảo: không dựng WebView (nhẹ cho máy ảo CI)
+            android.widget.TextView tv = new android.widget.TextView(this);
+            tv.setText("Lịch Việt – chế độ kiểm thử widget");
+            tv.setPadding(40, 120, 40, 40);
+            setContentView(tv);
+            handleTestExtras(in0);
+            return;
+        }
+        launchAction = in0 != null ? in0.getStringExtra(EXTRA_ACTION) : null;
         web = new WebView(this);
         applyBars();
         WebSettings s = web.getSettings();
