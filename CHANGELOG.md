@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 3.10.3
+- Sửa lỗi nghiêm trọng: widget ngoài màn hình chính không cập nhật (lỗi "gio render: StackOverflowError" trong Báo lỗi). Hàm gửi hình widget tự gọi lại chính nó thay vì gửi lên launcher – ảnh hưởng mọi widget từ bản 3.10.0.
+- Test máy ảo giờ kiểm tra cả nhật ký lỗi của app sau khi ghim widget để lỗi kiểu này không lọt nữa.
+
 ## 3.10.2
 - Sửa lag: bỏ hiệu ứng nền chạy liên tục làm kính mờ phải vẽ lại mỗi khung hình; tắt kính mờ lồng nhau trong màn công cụ và bảng nhắc (nhìn như cũ).
 - Đồng hồ trang chủ không còn ghi lại chữ và co chữ mỗi giây; ngừng hẹn giờ khi app ở nền.

@@ -24,6 +24,7 @@ public final class CrashLog {
     }
 
     static synchronized void note(String msg) {
+        try { android.util.Log.w("LichVietLog", msg); } catch (Throwable ignored) { } // để test máy ảo đọc được qua logcat
         File f = file;
         if (f == null || msg == null) {
             return;

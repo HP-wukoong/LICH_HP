@@ -60,4 +60,7 @@ done
 # 4) Nhật ký lỗi của app
 adb logcat -d -s AndroidRuntime:E > "$OUT/crash.txt" 2>/dev/null
 if grep -q "$PKG" "$OUT/crash.txt"; then echo "::error::App bị crash"; cat "$OUT/crash.txt" | tail -40; FAIL=1; fi
+# 5) Lỗi app tự ghi (vẽ widget, sao lưu…): phải sạch
+adb logcat -d -s LichVietLog:W > "$OUT/applog.txt" 2>/dev/null
+if grep -qiE "error|exception|render" "$OUT/applog.txt"; then echo "::error::App ghi lỗi"; tail -30 "$OUT/applog.txt"; FAIL=1; fi
 exit $FAIL

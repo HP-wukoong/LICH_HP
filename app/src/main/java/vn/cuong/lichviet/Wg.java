@@ -49,7 +49,7 @@ final class Wg {
 
     static String remJson(Context c) { return sampleRem != null ? sampleRem : Weather.prefs(c).getString("reminders", "[]"); }
 
-    static void push(AppWidgetManager m, int id, RemoteViews v) { if (!capture) push(m, id, v); }
+    static void push(AppWidgetManager m, int id, RemoteViews v) { if (!capture) m.updateAppWidget(id, v); }
 
     static final String[] THU = {"Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"};
     static final String[] THU_UP = {"CHỦ NHẬT", "THỨ HAI", "THỨ BA", "THỨ TƯ", "THỨ NĂM", "THỨ SÁU", "THỨ BẢY"};
