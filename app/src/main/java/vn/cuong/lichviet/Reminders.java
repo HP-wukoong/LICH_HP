@@ -21,7 +21,7 @@ public final class Reminders {
     static JSONObject notifCfg(Context c) {
         JSONObject d = new JSONObject();
         try {
-            d.put("hour", 7).put("mung1", true).put("ram", true).put("rain", true).put("heat", true);
+            d.put("hour", 7).put("mung1", true).put("ram", true).put("rain", true).put("heat", true).put("le", true);
             String s = Weather.prefs(c).getString("notif", null);
             if (s != null) {
                 JSONObject j = new JSONObject(s);
@@ -43,7 +43,7 @@ public final class Reminders {
             JSONObject in = new JSONObject(json), d = notifCfg(c);
             int h = in.optInt("hour", d.optInt("hour"));
             d.put("hour", Math.max(0, Math.min(23, h)));
-            for (String k : new String[]{"mung1", "ram", "rain", "heat"}) {
+            for (String k : new String[]{"mung1", "ram", "rain", "heat", "le"}) {
                 d.put(k, in.optBoolean(k, d.optBoolean(k)));
             }
             Weather.prefs(c).edit().putString("notif", d.toString()).apply();
@@ -104,6 +104,12 @@ public final class Reminders {
         }
         if (cfg.optBoolean("ram")) {
             list.add(new ReminderRules.Rule("Rằm (15 âm lịch)", 15, 0, ReminderRules.EVERY_MONTH, 0));
+        }
+        if (cfg.optBoolean("le")) { // lễ tết cổ truyền trong năm: nhắc trước 1 ngày để chuẩn bị lễ
+            String[][] le = {{"23", "12", "Ông Công ông Táo (cúng trước 12h trưa)"}, {"30", "12", "Tất niên – Giao thừa"}, {"3", "3", "Tết Hàn thực"},
+                    {"10", "3", "Giỗ Tổ Hùng Vương"}, {"15", "4", "Lễ Phật đản"}, {"5", "5", "Tết Đoan ngọ"}, {"15", "7", "Rằm tháng Bảy – Vu Lan"},
+                    {"15", "8", "Tết Trung thu"}, {"15", "1", "Rằm tháng Giêng"}, {"15", "10", "Tết Hạ nguyên"}};
+            for (String[] x : le) list.add(new ReminderRules.Rule(x[2], Integer.parseInt(x[0]), Integer.parseInt(x[1]), ReminderRules.EVERY_YEAR, 1));
         }
         try {
             JSONArray a = new JSONArray(raw(c));

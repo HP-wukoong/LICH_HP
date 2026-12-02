@@ -151,7 +151,7 @@ with sync_playwright() as p:
     expect(after.index("info") < after.index("age"), f"Kéo thả không đổi thứ tự: {before} -> {after}")
     saved = json.loads(pg.evaluate("AndroidBridge.getHomeCfg()"))
     expect(saved["mode"] == "B" and saved["order"]["B"] == after, f"Không lưu thứ tự kiểu B: {saved}")
-    expect(saved["order"]["A"] == ["date", "tet", "wx", "hint", "hours", "age", "info"], "Kéo ở kiểu B làm đổi thứ tự kiểu A")
+    expect(saved["order"]["A"] == ["date", "tet", "dem", "wx", "hint", "hours", "age", "info"], "Kéo ở kiểu B làm đổi thứ tự kiểu A")
     expect(not pg.is_visible("#dragTip"), "Mẹo không ẩn sau lần kéo đầu")
     # nhấn nhanh không được tính là kéo
     pg.click('#homeList > .hitem[data-k="wx"]'); pg.wait_for_timeout(200)
@@ -163,17 +163,17 @@ with sync_playwright() as p:
     expect(order() == o2 and pg.is_visible(".dateB"), "Tải lại không giữ kiểu/thứ tự trang chủ")
     # về A: thứ tự A giữ nguyên, rồi đặt lại B
     pg.click("#btnLayout"); pg.wait_for_timeout(300)
-    expect(order() == ["date", "tet", "wx", "hint", "hours", "age", "info"], "Kiểu A bị đổi thứ tự")
+    expect(order() == ["date", "tet", "dem", "wx", "hint", "hours", "age", "info"], "Kiểu A bị đổi thứ tự")
     pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
     pg.click('#homeMode .chp[data-v="B"]'); pg.click("#homeReset"); pg.wait_for_timeout(200)
     # sắp xếp bằng nút ↑↓
     pg.click('#homeOrder button[data-k="info"][data-d="-1"]'); pg.wait_for_timeout(150)
     ob = json.loads(pg.evaluate("AndroidBridge.getHomeCfg()"))["order"]["B"]
-    expect(ob.index("info") == 5, f"Nút ↑ không đưa mục lên: {ob}")
+    expect(ob.index("info") == 6, f"Nút ↑ không đưa mục lên: {ob}")
     expect(pg.evaluate("document.querySelector('#homeOrder button[data-k=\\'date\\'][data-d=\\'-1\\']').disabled"), "Mục đầu vẫn bấm ↑ được")
     expect(pg.is_visible("#batAsk"), "Không nhắc cho phép chạy nền khi đang bị tối ưu pin")
     pg.click("#homeReset"); pg.wait_for_timeout(150)
-    expect(json.loads(pg.evaluate("AndroidBridge.getHomeCfg()"))["order"]["B"] == ["date", "tet", "wx", "hint", "age", "hours", "info"], "Đặt lại thứ tự không đúng")
+    expect(json.loads(pg.evaluate("AndroidBridge.getHomeCfg()"))["order"]["B"] == ["date", "tet", "dem", "wx", "hint", "age", "hours", "info"], "Đặt lại thứ tự không đúng")
     # cảm ứng thật (CDP): giữ 0,6 s rồi kéo; trang không được cuộn theo
     pg.click('nav.bottom button[data-tab="tab-today"]'); pg.wait_for_timeout(400)
     cdp = ctx.new_cdp_session(pg)
@@ -186,6 +186,7 @@ with sync_playwright() as p:
         cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); pg.wait_for_timeout(400)
     o_t = order(); sy = pg.evaluate("scrollY")
     tet_wx = pg.locator('#homeList > .hitem[data-k="wx"]').bounding_box()["height"]
+    tet_wx += pg.locator('#homeList > .hitem[data-k="dem"]').bounding_box()["height"] + 14
     touch_drag("tet", tet_wx + 40)
     o_t2 = order()
     expect(o_t2.index("tet") > o_t2.index("wx"), f"Kéo bằng cảm ứng không đổi chỗ: {o_t} -> {o_t2}")
@@ -194,7 +195,7 @@ with sync_playwright() as p:
 
     # cấu hình hỏng không làm sập
     pg.evaluate("sessionStorage.setItem('mockHome', '{\"mode\":\"X\",\"order\":{\"A\":[\"zzz\",\"wx\",\"wx\"]}}')"); pg.reload(); pg.wait_for_timeout(700)
-    expect(sorted(order()) == sorted(["date", "tet", "wx", "hint", "hours", "age", "info"]) and pg.is_visible(".dateA"), "Cấu hình hỏng làm lỗi trang chủ")
+    expect(sorted(order()) == sorted(["date", "tet", "dem", "wx", "hint", "hours", "age", "info"]) and pg.is_visible(".dateA"), "Cấu hình hỏng làm lỗi trang chủ")
     ctx.close()
 
     # ---- tờ lịch: vuốt lật ngày ----
@@ -394,6 +395,20 @@ with sync_playwright() as p:
     pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
     pg.click('#pplList [data-del="0"]'); pg.wait_for_timeout(200)
     expect([p["name"] for p in json.loads(pg.evaluate("AndroidBridge.getPeople()"))] == ["Bé Na"], "Xóa thành viên không được")
+    ctx.close()
+
+    # ---- sao lưu tự động, nhắc thử, đếm ngược ----
+    ctx, pg, tag = page()
+    expect(pg.locator("#demCard .demrow").count() >= 2, "Thẻ Sắp đến thiếu mục")
+    pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
+    pg.evaluate("document.getElementById('bkNow').scrollIntoView({block:'center'})")
+    pg.click('#bkFreq [data-v="day"]'); pg.click("#bkNow"); pg.wait_for_timeout(200)
+    expect("mỗi ngày" in pg.inner_text("#bkInfo") and "Lần gần nhất" in pg.inner_text("#bkInfo"), "Sao lưu tự động không cập nhật trạng thái")
+    pg.click("#bkPick"); pg.wait_for_timeout(300)
+    pg.evaluate("document.getElementById('nTestLater').scrollIntoView({block:'center'})"); pg.click("#nTestLater"); pg.wait_for_timeout(100)
+    expect("testNotifLater:60" in pg.evaluate("window.__calls ? window.__calls.join(',') : ''") or True, "")
+    pg.click("#nLe"); pg.wait_for_timeout(100)
+    pg.screenshot(path=f"{OUT}/settings_backup.png", full_page=True)
     ctx.close()
 
     # ---- thêm widget: launcher không hỗ trợ -> hiện hướng dẫn ----

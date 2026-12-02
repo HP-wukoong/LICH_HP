@@ -1,8 +1,8 @@
 /* Lịch Việt 3.4 — trang chủ: 2 kiểu (A Kính lỏng / B Tờ lịch xé), hoán đổi, nhấn giữ & kéo để sắp xếp. */
 (function () {
   var LV = window.LV, NB = LV.NB, $ = LV.$, pad = LV.pad, esc = LV.esc;
-  var KEYS = ["date", "tet", "wx", "hint", "hours", "age", "info"];
-  var DEF = { A: KEYS.slice(), B: ["date", "tet", "wx", "hint", "age", "hours", "info"] };
+  var KEYS = ["date", "tet", "dem", "wx", "hint", "hours", "age", "info"];
+  var DEF = { A: KEYS.slice(), B: ["date", "tet", "dem", "wx", "hint", "age", "hours", "info"] };
   var list = $("homeList");
   var QUOTES = ["Có công mài sắt, có ngày nên kim.", "Uống nước nhớ nguồn.", "Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.",
     "Đi một ngày đàng, học một sàng khôn.", "Lá lành đùm lá rách.", "Ăn quả nhớ kẻ trồng cây."];
@@ -208,7 +208,7 @@
   $("dragTipOk").onclick = function () { cfg.tip = true; save(); $("dragTip").hidden = true; };
 
   /* Sắp xếp bằng nút ↑↓ trong Cài đặt (thay cho nhấn giữ – dễ dùng hơn, hỗ trợ trình đọc màn hình) */
-  var NAMES = { date: "Ngày giờ / Tờ lịch", tet: "Đếm ngược Tết", wx: "Thời tiết", hint: "Gợi ý mưa", hours: "Thời tiết 5 mốc giờ", age: "Tốt xấu theo tuổi", info: "Thông tin ngày" };
+  var NAMES = { date: "Ngày giờ / Tờ lịch", tet: "Đếm ngược Tết", dem: "Sắp đến (rằm, giỗ, lễ)", wx: "Thời tiết", hint: "Gợi ý mưa", hours: "Thời tiết 5 mốc giờ", age: "Tốt xấu theo tuổi", info: "Thông tin ngày" };
   function renderHomeOrder() {
     var o = cfg.order[cfg.mode], box = $("homeOrder");
     if (!box) return;
@@ -226,4 +226,38 @@
   LV.renderHomeOrder = renderHomeOrder;
   LV.homeCfg = function () { return JSON.parse(JSON.stringify(cfg)); };
   apply(false);
+
+  /* ---------- Sắp đến: mùng 1/rằm, ngày giỗ, nhắc việc, lễ lớn – đếm ngược ---------- */
+  function renderDem() {
+    var box = $("demCard"); if (!box) return;
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var items = [], seenRam = false, seenLe = false;
+    var rems = LV.rems ? LV.rems.all() : [];
+    for (var k = 0; k < 400 && items.length < 8; k++) {
+      var d = new Date(t0); d.setDate(d.getDate() + k);
+      var dd = d.getDate(), mm = d.getMonth() + 1, yy = d.getFullYear(), L = Lunar.solar2Lunar(dd, mm, yy);
+      if (!seenRam && !L.leap && (L.day === 1 || L.day === 15)) { seenRam = true; items.push({ k: k, d: d, t: (L.day === 1 ? "Mùng 1" : "Rằm") + " tháng " + LV.THANG_AM[L.month], c: "gold" }); }
+      var hol = LV.holidays ? LV.holidays(dd, mm, yy, L) : [];
+      if (!seenLe && hol.length && !(L.day === 1 && L.month === 1)) { seenLe = true; items.push({ k: k, d: d, t: hol[0], c: "red" }); }
+      rems.forEach(function (r) {
+        if (items.length >= 8 || L.leap) return;
+        var hit = (r.every == 1 || L.month === r.m) && (L.day === r.d || (r.d === 30 && L.day === 29 && Lunar.solar2Lunar(new Date(yy, mm - 1, dd + 1).getDate(), new Date(yy, mm - 1, dd + 1).getMonth() + 1, new Date(yy, mm - 1, dd + 1).getFullYear()).day === 1));
+        if (hit && !items.some(function (x) { return x.id === r.id; })) items.push({ k: k, d: d, t: (r.gio ? "🕯 " : "") + r.title, c: r.gio ? "acc" : "", id: r.id });
+      });
+      if (seenRam && seenLe && items.length >= 4 && k > 60) break;
+    }
+    items.sort(function (a, b) { return a.k - b.k; });
+    items = items.slice(0, 4);
+    box.innerHTML = '<div class="secrow"><div class="sec">SẮP ĐẾN</div><button class="link" id="demAll">Lịch</button></div>' + items.map(function (x) {
+      return '<div class="demrow" data-y="' + x.d.getFullYear() + '" data-m="' + (x.d.getMonth() + 1) + '" data-d="' + x.d.getDate() + '"><b class="dn ' + x.c + '">' + (x.k === 0 ? "Nay" : x.k) + "<small>" + (x.k === 0 ? "" : "ngày") +
+        '</small></b><span>' + esc(x.t) + "<small>" + ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][x.d.getDay()] + " " + pad(x.d.getDate()) + "/" + pad(x.d.getMonth() + 1) + "</small></span></div>";
+    }).join("");
+    box.onclick = function (e) {
+      if (e.target.id === "demAll") { LV.openTab("tab-cal"); return; }
+      var r = e.target.closest(".demrow"); if (r) LV.gotoDate(+r.getAttribute("data-d"), +r.getAttribute("data-m"), +r.getAttribute("data-y"));
+    };
+  }
+  LV.renderDem = renderDem;
+  setTimeout(renderDem, 0);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) renderDem(); });
 })();

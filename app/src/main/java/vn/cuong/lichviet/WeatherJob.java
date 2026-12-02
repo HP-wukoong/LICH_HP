@@ -36,6 +36,7 @@ public class WeatherJob extends JobService {
     @Override
     public boolean onStartJob(JobParameters params) {
         final Context app = getApplicationContext();
+        try { AutoBackup.maybeRun(app); } catch (Throwable e) { CrashLog.note("bk: " + e); }
         if (!Weather.hasLocation(app)) {
             return false;
         }

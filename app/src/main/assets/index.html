@@ -65,6 +65,7 @@
         </div>
       </div>
       <div class="hitem" data-k="tet"><button class="tet" id="tet" hidden></button></div>
+      <div class="hitem" data-k="dem"><div class="card" id="demCard"></div></div>
       <div class="hitem" data-k="wx">
         <div class="wx">
           <div class="top"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-7.6 7-12a7 7 0 1 0-14 0c0 4.4 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span id="place">Đang lấy vị trí…</span></span><span id="upd"></span></div>
@@ -163,11 +164,22 @@
       <div id="batteryRow"></div>
       <div class="tg">Nhắc mùng 1 âm lịch <input type="checkbox" id="nMung1" aria-label="Nhắc mùng 1"></div>
       <div class="tg">Nhắc ngày rằm <input type="checkbox" id="nRam" aria-label="Nhắc rằm"></div>
+      <div class="tg">Nhắc lễ Tết cổ truyền (ông Táo, Hàn thực, Đoan ngọ, Vu Lan, Trung thu… – trước 1 ngày) <input type="checkbox" id="nLe" aria-label="Nhắc lễ Tết"></div>
       <div class="tg">Cảnh báo sắp mưa <input type="checkbox" id="nRain" aria-label="Cảnh báo mưa"></div>
       <div class="tg">Cảnh báo nắng nóng / UV <input type="checkbox" id="nHeat" aria-label="Cảnh báo nắng nóng"></div>
       <div class="lab2">Giờ nhắc việc mỗi ngày</div>
       <div class="chips" id="nHour"></div>
-      <button class="link" id="nTest">Gửi thông báo thử</button>
+      <div class="row2" style="margin-top:6px"><button class="small" id="nTest">Gửi thông báo thử</button><button class="small" id="nTestLater">Thử nhắc sau 1 phút</button></div>
+      <details class="dtx"><summary>Nhắc việc không hiện / hiện trễ? (vivo, OPPO, Xiaomi)</summary>
+        <ol class="glol">
+          <li>Bấm <b>Thử nhắc sau 1 phút</b> rồi <b>tắt màn hình</b> chờ. Thấy thông báo “Nhắc thử thành công” là máy đã cho phép.</li>
+          <li>Không thấy: mở <b>Cài đặt › Pin › Quản lý điện năng nền</b> (hoặc “Tiêu thụ điện năng nền cao”) › bật <b>Lịch Việt</b>.</li>
+          <li>Bật <b>Tự khởi động</b> cho Lịch Việt (nút bên dưới; vivo: i Quản lý › Quản lý ứng dụng › Tự khởi động).</li>
+          <li>Trong màn đa nhiệm, kéo thẻ Lịch Việt xuống để <b>khóa</b> – máy sẽ không dọn app.</li>
+          <li>Thông báo của app: cho phép hiện trên <b>màn hình khóa</b> và <b>biểu ngữ</b>.</li>
+        </ol>
+        <div class="row2"><button class="small" id="nAuto">Mở quyền tự khởi động / chạy nền</button></div>
+      </details>
     </div>
     <div class="grp">Thời tiết</div>
     <div class="card">
@@ -220,8 +232,12 @@
     <div class="grp">Dữ liệu & ứng dụng</div>
     <div class="card">
       <div class="sec">SAO LƯU &amp; KHÔI PHỤC</div>
-      <div class="muted" style="margin-bottom:10px">Ngày sinh, nhắc việc, thông báo, vị trí cố định, nguồn dự báo, cỡ chữ, kiểu widget.</div>
-      <div class="row2"><button class="small" id="bkExport">Xuất / gửi đi</button><button class="small" id="bkImport">Nhập từ bản sao lưu</button></div>
+      <div class="muted" style="margin-bottom:8px">Gồm ngày sinh, gia đình, sổ giỗ, nhắc việc, dữ liệu Gia lễ, châm ngôn của bạn, cài đặt, kiểu widget.</div>
+      <div class="lab2">Tự động sao lưu vào máy</div>
+      <div class="chips" id="bkFreq"><button class="chp" data-v="off">Tắt</button><button class="chp" data-v="day">Hằng ngày</button><button class="chp" data-v="week">Hằng tuần</button></div>
+      <div class="muted" id="bkInfo" style="margin:8px 0 10px"></div>
+      <div class="row2"><button class="small primary" id="bkNow">Sao lưu ngay</button><button class="small" id="bkPick">Khôi phục từ file…</button></div>
+      <div class="row2" style="margin-top:8px"><button class="small" id="bkExport">Gửi bản sao lưu (Zalo, Drive…)</button><button class="small" id="bkImport">Dán nội dung sao lưu</button></div>
       <div id="bkBox" hidden><textarea id="bkText" rows="5" placeholder="Dán nội dung sao lưu vào đây" aria-label="Nội dung sao lưu"></textarea><button class="small" id="bkApply">Khôi phục</button></div>
     </div>
     <div class="card">

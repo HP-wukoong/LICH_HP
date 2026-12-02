@@ -548,7 +548,9 @@
         el.style.fontSize = el.dataset.fitOrig;   // về cỡ gốc rồi mới đo lại
         var base = parseFloat(getComputedStyle(el).fontSize), fs = base, box = el.parentElement, i = 0;
         var tooWide = function () { return el.scrollWidth > el.clientWidth + 1 || (box && box.scrollWidth > box.clientWidth + 1); };
-        while (tooWide() && i++ < 12 && fs > base * 0.55) { fs *= 0.92; el.style.fontSize = fs + "px"; }
+        el.style.whiteSpace = "";
+        while (tooWide() && i++ < 14 && fs > base * 0.5) { fs *= 0.92; el.style.fontSize = fs + "px"; }
+        if (tooWide()) el.style.whiteSpace = "normal"; // máy có phông rộng: cho xuống dòng thay vì tràn
       });
     });
   }

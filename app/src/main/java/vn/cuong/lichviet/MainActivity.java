@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     private static final int REQ_LOC = 101;
     private static final int REQ_CAL = 102;
     private static final int REQ_NOTIF = 104;
+    private static final int REQ_PICK = 105;
     private final Handler main = new Handler(Looper.getMainLooper());
     private WebView printView; // giữ tham chiếu khi đang in
     private WebView web;
@@ -290,12 +291,61 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        /** Thông báo thử sau N giây qua báo thức thật – kiểm tra máy có chặn chạy nền không. */
+        @JavascriptInterface public void testNotifLater(int sec) {
+            android.app.AlarmManager am = getSystemService(android.app.AlarmManager.class);
+            if (am == null) return;
+            Intent i = new Intent(MainActivity.this, AlarmReceiver.class).setAction(AlarmReceiver.ACTION_TEST);
+            Reminders.setAlarm(am, System.currentTimeMillis() + Math.max(10, Math.min(sec, 600)) * 1000L,
+                    PendingIntent.getBroadcast(MainActivity.this, 83, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        }
+        /** Mở màn tự khởi động / chạy nền của hãng (vivo, OPPO, Xiaomi…), không có thì mở thông tin app. */
+        @JavascriptInterface public void openAutoStart() {
+            main.post(() -> {
+                String[][] cands = {{"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+                        {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"},
+                        {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+                        {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                        {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"}};
+                for (String[] cn : cands) {
+                    try {
+                        startActivity(new Intent().setComponent(new ComponentName(cn[0], cn[1])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        return;
+                    } catch (Exception ignored) {
+                    }
+                }
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) {
+                }
+            });
+        }
         @JavascriptInterface public void testNotif() {
             Notifier.post(MainActivity.this, Notifier.CH_REMIND, 2999, "Lịch Việt", "Thông báo hoạt động bình thường ✓");
         }
 
         /* ---- sao lưu ---- */
         @JavascriptInterface public String exportSettings() { return SettingsIO.export(MainActivity.this); }
+        /* ---- sao lưu tự động ---- */
+        @JavascriptInterface public String getBackupInfo() {
+            try {
+                return new JSONObject().put("freq", AutoBackup.freq(MainActivity.this)).put("last", AutoBackup.last(MainActivity.this))
+                        .put("name", AutoBackup.lastName(MainActivity.this)).put("dir", Build.VERSION.SDK_INT >= 29 ? "Tải về › LichViet" : "thư mục riêng của app").toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface public void setBackupFreq(String f) { AutoBackup.setFreq(MainActivity.this, f); }
+        @JavascriptInterface public String backupNow() { String n = AutoBackup.run(MainActivity.this); return n == null ? "" : n; }
+        @JavascriptInterface public void pickBackup() {
+            main.post(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                            .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
+                    startActivityForResult(i, REQ_PICK);
+                } catch (Exception e) {
+                    js("window.LV && LV.onBackupPicked && LV.onBackupPicked('')");
+                }
+            });
+        }
         @JavascriptInterface public String importSettings(String json) {
             String r = SettingsIO.importJson(MainActivity.this, json == null ? "" : json);
             Reminders.schedule(MainActivity.this);
@@ -641,6 +691,25 @@ public class MainActivity extends Activity {
         super.onResume();
         WidgetRenderer.updateAll(this);
         js("window.onPermChanged && window.onPermChanged()");
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_PICK) return;
+        String text = "";
+        if (res == RESULT_OK && data != null && data.getData() != null) {
+            try (java.io.InputStream in = getContentResolver().openInputStream(data.getData())) {
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n, total = 0;
+                while (in != null && (n = in.read(buf)) > 0 && total < 4_000_000) { bo.write(buf, 0, n); total += n; }
+                text = bo.toString("UTF-8");
+            } catch (Exception e) {
+                CrashLog.note("pick backup: " + e);
+            }
+        }
+        js("window.LV && LV.onBackupPicked && LV.onBackupPicked(" + JSONObject.quote(text) + ")");
     }
 
     @Override

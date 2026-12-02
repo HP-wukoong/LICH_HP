@@ -125,7 +125,7 @@
     }
     return null;
   }
-  LV.rems = { all: function () { loadRems(); return rems.slice(); }, save: function (list) { rems = list; saveRems(); },
+  LV.rems = { all: function () { loadRems(); return rems.slice(); }, save: function (list) { rems = list; saveRems(); if (LV.renderDem) LV.renderDem(); },
     next: function (r) { return nextOccur(r); }, when: function (o) { return whenText(o); } };
   function whenText(o) {
     if (!o) return "";
@@ -258,7 +258,7 @@
     var c = notifCfg(), perm = call("hasNotifPermission", true);
     $("notifPerm").innerHTML = perm ? "" : '<div class="muted" style="margin-bottom:8px">Thông báo đang tắt nên nhắc việc và cảnh báo thời tiết sẽ không hiện.</div><button class="small primary" id="nAsk">Bật thông báo</button>';
     if (!perm) $("nAsk").onclick = function () { call("requestNotifPermission"); };
-    $("nMung1").checked = !!c.mung1; $("nRam").checked = !!c.ram; $("nRain").checked = !!c.rain; $("nHeat").checked = !!c.heat;
+    $("nMung1").checked = !!c.mung1; $("nRam").checked = !!c.ram; $("nRain").checked = !!c.rain; $("nHeat").checked = !!c.heat; $("nLe").checked = c.le !== false;
     $("nHour").innerHTML = [5, 6, 7, 8, 19, 20].map(function (h) { return '<button class="chp' + (h === c.hour ? " on" : "") + '" data-v="' + h + '">' + h + "h</button>"; }).join("");
   }
   function renderBattery() {
@@ -269,11 +269,16 @@
     if (!(free && exact)) $("batAsk").onclick = function () { call("requestBatteryFree"); };
   }
   function setNotif(patch) { var c = notifCfg(); for (var k in patch) c[k] = patch[k]; call("setNotif", null, JSON.stringify(c)); renderNotif(); renderRems(); }
-  [["nMung1", "mung1"], ["nRam", "ram"], ["nRain", "rain"], ["nHeat", "heat"]].forEach(function (x) {
+  [["nMung1", "mung1"], ["nRam", "ram"], ["nRain", "rain"], ["nHeat", "heat"], ["nLe", "le"]].forEach(function (x) {
     $(x[0]).onchange = function () { var o = {}; o[x[1]] = this.checked; setNotif(o); };
   });
   $("nHour").onclick = function (e) { var b = e.target.closest(".chp"); if (b) setNotif({ hour: +b.getAttribute("data-v") }); };
   $("nTest").onclick = function () { if (!call("hasNotifPermission", false)) { call("requestNotifPermission"); return; } call("testNotif"); toast("Đã gửi thông báo thử"); };
+  $("nTestLater").onclick = function () {
+    if (!call("hasNotifPermission", false)) { call("requestNotifPermission"); return; }
+    call("testNotifLater", null, 60); toast("Đã hẹn nhắc thử sau 1 phút – hãy tắt màn hình và chờ");
+  };
+  $("nAuto").onclick = function () { call("openAutoStart"); };
   window.onPermChanged = function () { if (LV.curTab() === "tab-set") { renderNotif(); renderLoc(); renderBattery(); } renderRems(); updResume(); };
 
   /* ---------------- Cài đặt: cỡ chữ ---------------- */
@@ -290,6 +295,24 @@
     if (!s) return toast("Không xuất được");
     call("shareText", null, "Sao lưu Lịch Việt", s);
   };
+  function renderBk() {
+    var o = {}; try { o = JSON.parse(call("getBackupInfo", "{}") || "{}"); } catch (e) {}
+    var f = o.freq || "week";
+    [].forEach.call($("bkFreq").children, function (b) { b.classList.toggle("on", b.getAttribute("data-v") === f); });
+    var when = o.last ? new Date(o.last) : null;
+    $("bkInfo").innerHTML = (f === "off" ? "Đang tắt sao lưu tự động. " : "Tự lưu " + (f === "day" ? "mỗi ngày" : "mỗi tuần") + " vào <b>" + esc(o.dir || "Tải về › LichViet") + "</b> (giữ 6 bản mới nhất). ") +
+      (when ? "Lần gần nhất: " + pad(when.getDate()) + "/" + pad(when.getMonth() + 1) + "/" + when.getFullYear() + " " + pad(when.getHours()) + ":" + pad(when.getMinutes()) : "Chưa có bản sao lưu nào.") +
+      "<br>Đổi máy / cài lại: bấm “Khôi phục từ file…” rồi chọn file LichViet-saoluu-….json.";
+  }
+  $("bkFreq").onclick = function (e) { var b = e.target.closest("[data-v]"); if (!b) return; call("setBackupFreq", null, b.getAttribute("data-v")); renderBk(); };
+  $("bkNow").onclick = function () { var n = call("backupNow", ""); toast(n ? "Đã sao lưu: " + n : "Sao lưu không thành công"); renderBk(); };
+  $("bkPick").onclick = function () { if (NB) call("pickBackup", null); else toast("Chỉ dùng được trong app"); };
+  LV.onBackupPicked = function (s) {
+    if (!s) return toast("Chưa chọn file sao lưu");
+    var r = call("importSettings", "Chỉ khôi phục được trong app", s);
+    toast(r); if (/^Đã/.test(r)) { loadRems(); renderRems(); LV.renderAll && LV.renderAll(); renderBk(); }
+  };
+  renderBk();
   $("bkImport").onclick = function () { $("bkBox").hidden = !$("bkBox").hidden; if (!$("bkBox").hidden) $("bkText").focus(); };
   $("bkApply").onclick = function () {
     var s = $("bkText").value.trim(); if (!s) return toast("Dán nội dung sao lưu trước");
