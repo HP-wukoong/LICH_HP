@@ -59,8 +59,17 @@
 
   // Ngày kỵ theo âm lịch
   var DUONG_CONG = { "1/13": 1, "2/11": 1, "3/9": 1, "4/7": 1, "5/5": 1, "6/3": 1, "7/1": 1, "7/29": 1, "8/27": 1, "9/25": 1, "10/23": 1, "11/21": 1, "12/19": 1 };
-  function ngayKy(ld, lm) {
+  // Theo tháng âm & chi ngày (Tý=0). Nguồn: Ngọc Hạp Chính Tông (theo đối chiếu xemlicham.com)
+  var SAT_CHU_AM = [5, 0, 7, 3, 8, 10, 11, 1, 6, 9, 2, 4];       // th1 Tỵ, th2 Tý, th3 Mùi, th4 Mão, th5 Thân, th6 Tuất, th7 Hợi, th8 Sửu, th9 Ngọ, th10 Dậu, th11 Dần, th12 Thìn
+  var SAT_CHU_DUONG = [0, 1, 1, 10, 4, 4, 1, 4, 1, 4, 7, 4];    // th1 Tý; 2,3,7,9 Sửu; 4 Tuất; 11 Mùi; 5,6,8,10,12 Thìn
+  var THU_TU = [10, 4, 11, 5, 0, 6, 1, 7, 2, 8, 3, 9];           // th1 Tuất, 2 Thìn, 3 Hợi, 4 Tỵ, 5 Tý, 6 Ngọ, 7 Sửu, 8 Mùi, 9 Dần, 10 Thân, 11 Mão, 12 Dậu
+  function ngayKy(ld, lm, chiDay) {
     var out = [];
+    if (chiDay !== undefined && chiDay !== null && lm >= 1 && lm <= 12) {
+      if (THU_TU[lm - 1] === chiDay) out.push({ ten: "Thụ Tử (Thọ Tử)", y: "xấu mọi việc lớn: cưới hỏi, khởi công, khai trương, xuất hành" });
+      if (SAT_CHU_DUONG[lm - 1] === chiDay) out.push({ ten: "Sát Chủ Dương", y: "kỵ cất nhà, cưới gả, mua bán lớn" });
+      if (SAT_CHU_AM[lm - 1] === chiDay) out.push({ ten: "Sát Chủ Âm", y: "kỵ mai táng, sửa mộ, cất nhà, cưới gả" });
+    }
     if ([3, 7, 13, 18, 22, 27].indexOf(ld) >= 0) out.push({ ten: "Tam Nương", y: "kỵ cưới hỏi, khai trương, xuất hành, khởi công" });
     if ([5, 14, 23].indexOf(ld) >= 0) out.push({ ten: "Nguyệt Kỵ", y: "dân gian kiêng đi xa, làm việc lớn" });
     if (DUONG_CONG[lm + "/" + ld]) out.push({ ten: "Dương Công Kỵ Nhật", y: "kỵ khởi công, cưới hỏi, đi xa" });

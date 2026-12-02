@@ -470,6 +470,7 @@ with sync_playwright() as p:
     expect(len(set(ws)) == 1, f"Ô lịch lệch kích thước: {sorted(set(ws))}")
     pg.evaluate("LV.gotoDate(1,12,2026)"); pg.wait_for_timeout(300)
     dt = pg.inner_text("#selDetail")
+    expect("Sát Chủ Âm" in dt, "1/12/2026 phải là Sát Chủ Âm")
     expect("Chủy" in dt and "Hỷ thần Đông Bắc" in dt and "Tài thần Chính Nam" in dt, "Chi tiết ngày 1/12/2026 sai: " + dt[:200])
     pg.click("#selDetail summary:has-text('Lý Thuần Phong')"); pg.wait_for_timeout(100)
     expect("Tốc Hỷ" in pg.inner_text("#selDetail"), "Thiếu giờ xuất hành")

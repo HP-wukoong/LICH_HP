@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 3.10.1
+- Hạn niên (bát hạn) theo tuổi mụ & giới trong Sao hạn năm: Huỳnh Tuyền, Tam Kheo, Ngũ Mộ, Thiên Tinh, Toán Tận, Thiên La, Địa Võng, Diêm Vương.
+- Ngày kỵ thêm Thụ Tử (Thọ Tử), Sát Chủ Dương, Sát Chủ Âm (theo tháng âm & chi ngày) trong chi tiết ngày.
+
 ## 3.10.0
 **Widget – sửa lỗi nghiêm trọng, viết lại toàn bộ**
 - Sửa: thêm widget từ trong app bị màn hình chính gỡ ngay (màn tùy chỉnh trả về "hủy"); nay widget luôn được giữ, tùy chỉnh là tùy chọn. Máy không cho app tự thêm (vivo, OPPO, Xiaomi) có hướng dẫn thêm tay + nút mở quyền "Lối tắt màn hình chính".

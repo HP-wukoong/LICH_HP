@@ -383,7 +383,7 @@
         row("Mệnh năm " + x.namXem.canChi + " (" + x.namXem.napAm.ten + ")", x.namXem.quanHe) + row("Tuổi với năm", x.chiNam.ten, x.chiNam.diem >= 2 ? "ok" : x.chiNam.diem === 0 ? "bad" : "") + "</div>" +
         '<div class="card"><div class="sec">Sao chiếu mệnh</div><div class="glhero ' + (s.loai === "tốt" ? "ok" : s.loai === "xấu" ? "bad" : "") + '"><b>' + s.ten + "</b><small>Sao " + s.loai + "</small></div><div class=\"muted\">" + s.y + "</div>" +
         (s.loai === "xấu" ? '<div class="muted" style="margin-top:6px">Dân gian thường làm lễ dâng sao giải hạn đầu năm (rằm tháng Giêng) và sống điềm đạm, làm việc thiện.</div>' : "") + "</div>" +
-        '<div class="card"><div class="sec">Hạn năm</div>' + row("Tam Tai", x.tamTai.pham ? "Phạm – năm thứ " + x.tamTai.lan + " (" + x.tamTai.nam.join(", ") + ")" : "Không phạm", x.tamTai.pham ? "bad" : "ok") +
+        '<div class="card"><div class="sec">Hạn năm</div>' + (x.han ? row("Hạn niên (bát hạn)", x.han.ten + " – " + x.han.y, /Huỳnh Tuyền|Toán Tận|Diêm Vương|Thiên La|Địa Võng/.test(x.han.ten) ? "bad" : "") : "") + row("Tam Tai", x.tamTai.pham ? "Phạm – năm thứ " + x.tamTai.lan + " (" + x.tamTai.nam.join(", ") + ")" : "Không phạm", x.tamTai.pham ? "bad" : "ok") +
         row("Kim Lâu", x.kimLau.pham ? x.kimLau.ten : "Không phạm", x.kimLau.pham ? "bad" : "ok") + (x.thaiTue ? row("Thái tuế", x.thaiTue, "bad") : row("Thái tuế", "Không phạm", "ok")) + note(CAN_CHU) + "</div>";
     }
   };

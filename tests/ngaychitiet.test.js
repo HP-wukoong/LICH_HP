@@ -7,4 +7,9 @@ const x = N.xuatHanh(23, 10); eq([x[0].ten, x[1].ten, x[2].ten, x[3].ten, x[4].t
 eq(N.ngayKy(5, 5).map(k => k.ten), ["Nguyệt Kỵ", "Dương Công Kỵ Nhật"], "ngày kỵ 5/5");
 // thứ trong tuần khớp tú (Phòng = Chủ nhật)
 let ok = true; for (let i = 0; i < 60; i++) { const d = new Date(2026, 0, 1 + i), s = N.saoTu(d.getDate(), d.getMonth() + 1, d.getFullYear()); const idx = N.TU.findIndex(t => t[0] === s.ten); if ((idx % 7 + 4) % 7 !== d.getDay()) ok = false; } eq(ok, true, "tú khớp thứ");
+// Thụ Tử: 18/11/2026 (10/10 ÂL, ngày Thân); Sát Chủ Âm: 1/12/2026 (23/10 ÂL, ngày Dậu) – theo xemlicham
+const a1 = L.solar2Lunar(18, 11, 2026); eq(N.ngayKy(a1.day, a1.month, (a1.jd + 1) % 12).map(k => k.ten).includes("Thụ Tử (Thọ Tử)"), true, "thụ tử 18/11/2026");
+eq(N.ngayKy(l.day, l.month, (l.jd + 1) % 12).map(k => k.ten).includes("Sát Chủ Âm"), true, "sát chủ âm 1/12/2026");
+const a3 = L.solar2Lunar(19, 11, 2026); eq(N.ngayKy(a3.day, a3.month, (a3.jd + 1) % 12).map(k => k.ten).includes("Sát Chủ Âm"), true, "sát chủ âm 19/11/2026 (xemlicham)");
+const a2 = L.solar2Lunar(20, 11, 2026); eq(N.ngayKy(a2.day, a2.month, (a2.jd + 1) % 12).map(k => k.ten).some(t => /Thụ Tử|Sát Chủ/.test(t)), false, "20/11 không phạm");
 if (f) { console.error(f + " lỗi ngaychitiet"); process.exit(1); } console.log("ngaychitiet OK");

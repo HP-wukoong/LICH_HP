@@ -156,7 +156,7 @@
       ["Giờ hoàng đạo", Lunar.gioHoangDao(L.jd).map(function (g) { return g.split(" ")[0]; }).join(", ")]
     ];
     if (window.NCT) {
-      var st = NCT.saoTu(d, m, y), hh = NCT.huong(L.jd), kk = NCT.ngayKy(L.day, L.month);
+      var st = NCT.saoTu(d, m, y), hh = NCT.huong(L.jd), kk = NCT.ngayKy(L.day, L.month, (L.jd + 1) % 12);
       rows.push(["Sao", st.day + " (" + (st.tot ? "tốt" : "xấu") + ")"]);
       rows.push(["Xuất hành", "Hỷ thần " + hh.hy + " · Tài thần " + hh.tai]);
       if (kk.length) rows.push(["Ngày kỵ", kk.map(function (k) { return k.ten; }).join(", "), "hol"]);
@@ -230,11 +230,11 @@
   /* Chi tiết ngày đang chọn: 28 tú, hướng xuất hành, giờ Lý Thuần Phong, ngày kỵ + lối tắt */
   function renderDetail(d, m, y, L) {
     if (!window.NCT) return;
-    var s = NCT.saoTu(d, m, y), h = NCT.huong(L.jd), ky = NCT.ngayKy(L.day, L.month), xh = NCT.xuatHanh(L.day, L.month);
+    var s = NCT.saoTu(d, m, y), h = NCT.huong(L.jd), ky = NCT.ngayKy(L.day, L.month, (L.jd + 1) % 12), xh = NCT.xuatHanh(L.day, L.month);
     var html = '<div class="sec">CHI TIẾT NGÀY</div>' +
       '<div class="dtl"><span>Sao (28 tú)</span><b class="' + (s.tot ? "ok" : "bad") + '">' + s.day + " – " + (s.tot ? "tốt" : "xấu") + "</b></div><div class=\"dtn\">" + esc(s.y) + "</div>" +
       '<div class="dtl"><span>Hướng xuất hành</span><b>Hỷ thần ' + h.hy + " · Tài thần " + h.tai + "</b></div>" +
-      (ky.length ? ky.map(function (k) { return '<div class="dtl"><span>Ngày kỵ</span><b class="bad">' + k.ten + '</b></div><div class="dtn">' + k.y + "</div>"; }).join("") : '<div class="dtl"><span>Ngày kỵ</span><b class="ok">Không phạm Tam Nương, Nguyệt Kỵ, Dương Công</b></div>') +
+      (ky.length ? ky.map(function (k) { return '<div class="dtl"><span>Ngày kỵ</span><b class="bad">' + k.ten + '</b></div><div class="dtn">' + k.y + "</div>"; }).join("") : '<div class="dtl"><span>Ngày kỵ</span><b class="ok">Không phạm Tam Nương, Nguyệt Kỵ, Dương Công, Thụ Tử, Sát Chủ</b></div>') +
       (function () {
         var tk = Lunar.tietKhiInfo ? Lunar.tietKhiInfo(L.jd) : null; if (!tk) return "";
         var f = function (o) { return pad(o.d) + "/" + pad(o.m) + " khoảng " + pad(o.h) + ":" + pad(o.mi); };

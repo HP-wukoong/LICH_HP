@@ -175,6 +175,21 @@
     var t = tuoiMu(y, nam_xem), ten = (nam ? CUU_NAM : CUU_NU)[t % 9];
     return { ten: ten, loai: CUU[ten][0], y: CUU[ten][1], tuoiMu: t };
   }
+  /* Bát hạn (hạn niên) theo tuổi mụ & giới – bảng dân gian phổ biến (tuổi 11–98) */
+  var HAN = {
+    "Huỳnh Tuyền": [[18, 27, 36, 45, 54, 63, 72, 81, 89, 90, 98], [14, 23, 32, 41, 49, 50, 58, 67, 76, 85, 94], "đại hạn – phòng bệnh nặng, hao tài"],
+    "Tam Kheo": [[11, 19, 20, 28, 37, 46, 55, 64, 73, 82, 91], [13, 22, 31, 39, 40, 48, 57, 66, 75, 84, 93], "tiểu hạn – tay chân nhức mỏi, cẩn thận té ngã"],
+    "Ngũ Mộ": [[12, 21, 29, 30, 38, 47, 56, 65, 74, 83, 92], [12, 21, 29, 30, 38, 47, 56, 65, 74, 83, 92], "tiểu hạn – hao tiền tốn của"],
+    "Thiên Tinh": [[13, 22, 31, 39, 40, 48, 57, 66, 75, 84, 93], [11, 19, 20, 28, 37, 46, 55, 64, 73, 82, 91], "phòng thưa kiện, thị phi, bị lừa"],
+    "Toán Tận": [[14, 23, 32, 41, 49, 50, 58, 67, 76, 85, 94], [18, 27, 36, 45, 54, 63, 72, 81, 89, 90, 98], "đại hạn – dễ tai nạn, hao tán tiền bạc"],
+    "Thiên La": [[15, 24, 33, 42, 51, 59, 60, 68, 77, 86, 95], [17, 26, 35, 44, 53, 62, 71, 79, 80, 88, 97], "bị phá rối, việc không thành, tinh thần bất an"],
+    "Địa Võng": [[16, 25, 34, 43, 52, 61, 69, 70, 78, 87, 96], [16, 25, 34, 43, 52, 61, 69, 70, 78, 87, 96], "dễ dính tai tiếng, chuyện pháp lý"],
+    "Diêm Vương": [[17, 26, 35, 44, 53, 62, 71, 79, 80, 88, 97], [15, 24, 33, 42, 51, 59, 60, 68, 77, 86, 95], "phòng bệnh, người thân đau ốm – nữ kỵ sinh nở xa"]
+  };
+  function hanNien(tuoiMu, nam) {
+    for (var k in HAN) if (HAN[k][nam ? 0 : 1].indexOf(tuoiMu) >= 0) return { ten: k, y: HAN[k][2] };
+    return null;
+  }
   /** Thái tuế: năm tuổi / xung tuổi. */
   function thaiTue(y, nam_xem) {
     var d = ((chi(nam_xem) - chi(y)) % 12 + 12) % 12;
@@ -187,7 +202,7 @@
     var na = napAm(y), nx = napAm(nam_xem), q = quanHe(na.hanh, nx.hanh);
     return {
       canChi: canChi(y), con: CON[chi(y)], napAm: na, mau: MAU[na.hanh], tuoiMu: tuoiMu(y, nam_xem),
-      sao: saoChieuMenh(y, nam, nam_xem), tamTai: tamTai(y, nam_xem), kimLau: kimLau(tuoiMu(y, nam_xem)), thaiTue: thaiTue(y, nam_xem),
+      sao: saoChieuMenh(y, nam, nam_xem), han: hanNien(tuoiMu(y, nam_xem), nam), tamTai: tamTai(y, nam_xem), kimLau: kimLau(tuoiMu(y, nam_xem)), thaiTue: thaiTue(y, nam_xem),
       namXem: { canChi: canChi(nam_xem), napAm: nx, quanHe: q === "sinh" ? (sinh(nx.hanh, na.hanh) ? "Năm sinh mệnh (tốt)" : "Mệnh sinh năm (hao sức, vẫn khá)") : q === "khac" ? (khac(nx.hanh, na.hanh) ? "Năm khắc mệnh (cần thận trọng)" : "Mệnh khắc năm (vất vả mới thành)") : "Bình hòa" },
       chiNam: chiQuanHe(chi(y), chi(nam_xem))
     };
@@ -258,7 +273,7 @@
   root.PT = {
     CAN: CAN, CHI: CHI, CON: CON, can: can, chi: chi, canChi: canChi, napAm: napAm, MAU: MAU, quanHe: quanHe,
     cungPhi: cungPhi, saoCuaHuong: saoCuaHuong, HUONG_TEN: HUONG_TEN, QUAI_HUONG: QUAI_HUONG,
-    tuoiMu: tuoiMu, kimLau: kimLau, hoangOc: hoangOc, tamTai: tamTai, lamNha: lamNha, muonTuoi: muonTuoi, namDuocTuoi: namDuocTuoi,
+    tuoiMu: tuoiMu, hanNien: hanNien, kimLau: kimLau, hoangOc: hoangOc, tamTai: tamTai, lamNha: lamNha, muonTuoi: muonTuoi, namDuocTuoi: namDuocTuoi,
     chiQuanHe: chiQuanHe, hopTuoi: hopTuoi, thangCuoi: thangCuoi, saoChieuMenh: saoChieuMenh, tuViNam: tuViNam,
     xongDat: xongDat, LOBAN: LOBAN, loBan: loBan, loBanGan: loBanGan, son24: son24, nhipSinhHoc: nhipSinhHoc, cungHoangDao: cungHoangDao
   };

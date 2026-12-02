@@ -27,4 +27,10 @@ eq(PT.saoChieuMenh(2017, true, 2026).ten, "La Hầu", "nam 10t La Hầu"); eq(PT
 eq(PT.thangCuoi(1996, 2026).daiLoi, [6, 12], "Tý cưới 6,12");
 eq(PT.xongDat(1980, 2027, 1960, 2005).every(x => PT.chiQuanHe(PT.chi(1980), PT.chi(x.nam)).ten !== "Lục xung"), true, "xông đất không xung");
 eq(PT.cungHoangDao(15, 8), "Sư Tử", "hoang dao");
+// bát hạn (đối chiếu: 1997/2029 nam Thiên La – nữ Diêm Vương; 1949/2029 nam Huỳnh Tuyền – nữ Toán Tận; 1984/2024 nam Toán Tận – nữ Huỳnh Tuyền)
+eq([PT.hanNien(33, true).ten, PT.hanNien(33, false).ten], ["Thiên La", "Diêm Vương"], "han 33");
+eq([PT.hanNien(81, true).ten, PT.hanNien(81, false).ten], ["Huỳnh Tuyền", "Toán Tận"], "han 81");
+eq([PT.hanNien(41, true).ten, PT.hanNien(41, false).ten], ["Toán Tận", "Huỳnh Tuyền"], "han 41");
+eq([PT.hanNien(21, true).ten, PT.hanNien(79, true).ten, PT.hanNien(79, false).ten], ["Ngũ Mộ", "Diêm Vương", "Thiên La"], "han 21/79");
+let cover = true; for (let a = 11; a <= 98; a++) { if (!PT.hanNien(a, true) || !PT.hanNien(a, false)) cover = false; } eq(cover, true, "han phủ 11-98");
 if (fail) { console.error(fail + " lỗi phongthuy"); process.exit(1); } else console.log("phongthuy OK");
