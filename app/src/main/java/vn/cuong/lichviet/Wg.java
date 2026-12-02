@@ -355,24 +355,35 @@ final class Wg {
         Day t = Day.of(Calendar.getInstance());
         Wx wx = f.weather ? Wx.of(c) : new Wx();
         bg(g, p);
-        float pad = Math.max(8, Math.min(16, H * 0.1f));
-        float clockSize = Math.min(H * 0.42f, W * 0.2f);
+        float pad = Math.max(8, Math.min(16, Math.min(W, H) * 0.09f));
+        boolean narrow = W < 230, tiny = H < 70;
         float right = W - pad;
-        // thời tiết góc phải trên
-        float wxW = 0;
-        if (wx.ok) {
-            float ic = Math.min(H * 0.3f, 40);
+        // thời tiết góc phải trên (bỏ khi quá hẹp)
+        float wxW = 0, ic = 0;
+        boolean showWx = wx.ok && W >= 170;
+        if (showWx) {
+            ic = Math.min(Math.min(H * 0.3f, 40), W * 0.16f);
             String tt = wx.temp + "°";
-            float ts = Math.min(H * 0.24f, 28);
+            float ts = Math.min(ic * 0.72f, 28);
             float tw = g.measure(tt, ts, Typeface.BOLD, false);
             wxW = ic + 4 + tw;
             g.icon(wx.icon(), right - wxW, pad, ic);
             g.text(tt, right, pad + ic * 0.78f, ts, p.fg, Typeface.BOLD, false, 2, 0);
-            if (H >= 90) g.text(wx.desc + " · " + wx.max + "°/" + wx.min + "°", right, pad + ic + 13, 11, p.fg2, Typeface.NORMAL, false, 2, W * 0.42f);
         }
-        float y = pad + clockSize * 0.98f + 4;
-        String l1 = THU[t.wd] + ", " + two(t.d) + "/" + two(t.m) + "/" + t.y + (f.week ? " · Tuần " + t.week : "");
-        float ls = Math.max(11, Math.min(15, H * 0.12f));
+        // cỡ đồng hồ: vừa chiều cao và phần chiều ngang còn lại ("00:00" ≈ 2,55 em)
+        float clockSize = Math.max(18, Math.min(Math.min(H * (tiny ? 0.62f : 0.42f), 84), (W - pad * 2 - wxW - 10) / 2.55f));
+        float ls = Math.max(11, Math.min(16, Math.min(H * 0.12f, W * 0.055f)));
+        int lines = H >= 58 ? 1 : 0;
+        if (f.lunar && H >= 78) lines++;
+        boolean bottom = wx.ok && H >= 104;
+        float block = clockSize * 0.98f + 4 + lines * (ls + 3);
+        float avail = H - pad * 2 - (bottom ? 16 : 0);
+        float top = pad + Math.max(0, (avail - block) / 2.2f);
+        if (showWx && !narrow && H >= 90 && top + ic + 13 < top + clockSize) {
+            g.text(wx.desc + " · " + wx.max + "°/" + wx.min + "°", right, pad + ic + 13, 11, p.fg2, Typeface.NORMAL, false, 2, Math.max(60, wxW + 30));
+        }
+        float y = top + clockSize * 0.98f + 4;
+        String l1 = (narrow ? THU_N[t.wd] + " " : THU[t.wd] + ", ") + two(t.d) + "/" + two(t.m) + (narrow ? "" : "/" + t.y) + (f.week && !narrow ? " · Tuần " + t.week : "");
         if (H >= 58) {
             y += ls + 2;
             g.text(l1, pad, y, ls, t.red ? p.red : p.fg, Typeface.BOLD, false, 0, W - pad * 2);
@@ -380,22 +391,24 @@ final class Wg {
         if (f.lunar && H >= 78) {
             y += ls + 2;
             String tag = t.lunarTag();
-            g.text("Âm lịch " + t.lunarDM() + " · " + Lunar.canChiYear(t.L.year) + (tag.isEmpty() ? "" : " · " + tag), pad, y, ls - 1,
+            g.text((narrow ? "ÂL " : "Âm lịch ") + t.lunarDM() + " · " + Lunar.canChiYear(t.L.year) + (tag.isEmpty() || narrow ? "" : " · " + tag), pad, y, ls - 1,
                     !tag.isEmpty() ? p.gold : p.fg2, Typeface.NORMAL, false, 0, W - pad * 2);
         }
-        if (wx.ok && H >= 104) {
-            String b = (wx.rain.isEmpty() ? "" : wx.rain + "  ·  ") + (f.place && !wx.place.isEmpty() ? wx.place + "  ·  " : "") + (WidgetRenderer.refreshing ? "Đang cập nhật…" : "⟳ " + wx.updated);
-            g.text(b, pad, H - pad + 1, 11, p.fg3, Typeface.NORMAL, false, 0, W - pad * 2);
+        if (bottom) {
+            String b = (wx.rain.isEmpty() ? "" : wx.rain) + (f.place && !wx.place.isEmpty() && !narrow ? "  ·  " + wx.place : "")
+                    + (WidgetRenderer.refreshing ? "  ·  Đang cập nhật…" : wx.updated.isEmpty() || narrow ? "" : "  ·  Cập nhật " + wx.updated);
+            g.text(b.startsWith("  ·  ") ? b.substring(5) : b, pad, H - pad + 1, 11, p.fg3, Typeface.NORMAL, false, 0, W - pad * 2);
         }
         if (capture) {
             Calendar n = Calendar.getInstance();
-            g.text(two(n.get(Calendar.HOUR_OF_DAY)) + ":" + two(n.get(Calendar.MINUTE)), pad - 1, pad + clockSize * 0.84f, clockSize, p.acc, Typeface.NORMAL, false, 0, 0);
+            g.text(two(n.get(Calendar.HOUR_OF_DAY)) + ":" + two(n.get(Calendar.MINUTE)), pad - 1, top + clockSize * 0.84f, clockSize, p.acc, Typeface.NORMAL, false, 0, 0);
         }
+        final float clockTop = top;
         RemoteViews v = frame(c, g, openApp(c, 100 + id, null));
         // đồng hồ chạy thật bằng TextClock đặt đúng chỗ
         float dens = c.getResources().getDisplayMetrics().density;
         v.setViewVisibility(R.id.wc_clock_box, View.VISIBLE);
-        v.setViewPadding(R.id.wc_clock_box, Math.round((pad - 1) * dens), Math.round((pad - clockSize * 0.12f) * dens), 0, 0);
+        v.setViewPadding(R.id.wc_clock_box, Math.round((pad - 1) * dens), Math.round((clockTop - clockSize * 0.12f) * dens), 0, 0);
         v.setTextViewTextSize(R.id.wc_clock, TypedValue.COMPLEX_UNIT_PX, clockSize * dens);
         v.setTextColor(R.id.wc_clock, p.acc);
         v.setCharSequence(R.id.wc_clock, "setFormat24Hour", f.h24 ? "HH:mm" : "h:mm");
@@ -412,20 +425,12 @@ final class Wg {
         Pal p = pal(c, f);
         Day t = Day.of(Calendar.getInstance());
         bg(g, p);
-        float pad = Math.max(7, Math.min(12, H * 0.08f));
-        float lw = Math.min(W * 0.36f, H * 1.05f);
+        float pad = Math.max(7, Math.min(12, Math.min(W, H) * 0.07f));
         int dayCol = t.red ? p.red : p.acc;
-        g.rr(pad, pad, lw, H - pad * 2, 16, p.card);
-        float cx = pad + lw / 2;
-        g.text(THU_UP[t.wd], cx, pad + Math.min(18, H * 0.16f), Math.min(13, H * 0.12f), t.sunday ? p.red : p.fg, Typeface.BOLD, false, 1, lw - 8);
-        float big = Math.min(H * 0.5f, lw * 0.62f);
-        g.text(String.valueOf(t.d), cx, H * 0.5f + big * 0.36f, big, dayCol, Typeface.BOLD, true, 1, lw - 6);
-        g.text("Th" + t.m + "/" + t.y + (f.week ? " · T" + t.week : ""), cx, H - pad - Math.max(5, H * 0.06f), Math.min(12, H * 0.11f), p.fg2, Typeface.NORMAL, false, 1, lw - 8);
-        float x = pad * 2 + lw + 4, mw = W - x - pad;
         int ct = f.tuoi ? WidgetRenderer.chiTuoi(c) : -1;
         Lunar.DanhGia dg = Lunar.danhGia(t.d, t.m, t.y, ct);
-        List<String[]> rows = new ArrayList<>();
         String tag = t.lunarTag();
+        List<String[]> rows = new ArrayList<>();
         rows.add(new String[]{"Âm lịch " + t.L.day + " tháng " + Lunar.THANG[t.L.month] + (t.L.leap ? " nhuận" : ""), "B", tag.isEmpty() ? "fg" : "gold"});
         if (!tag.isEmpty()) rows.add(new String[]{tag, "B", "red"});
         rows.add(new String[]{"Ngày " + Lunar.canChiDay(t.L.jd) + " · tháng " + Lunar.canChiMonth(t.L.month, t.L.year), "N", "fg"});
@@ -433,14 +438,39 @@ final class Wg {
         rows.add(new String[]{ct >= 0 ? "Tuổi " + Lunar.CHI[ct] + ": " + dg.muc : (dg.hoangDao ? "Ngày Hoàng đạo" : "Ngày Hắc đạo") + " · trực " + dg.truc, "B",
                 ct >= 0 ? (dg.diem >= 4 ? "good" : dg.diem <= 2 ? "red" : "fg") : (dg.hoangDao ? "good" : "fg2")});
         rows.add(new String[]{"Giờ tốt: " + Lunar.gioTot(t.L.jd, ct, 4), "N", "fg2"});
-        float avail = H - pad * 2, rh = Math.max(14, Math.min(20, avail / rows.size()));
-        int n = Math.max(1, Math.min(rows.size(), (int) (avail / rh)));
-        float fs = Math.min(14, rh * 0.68f), yy = pad + (avail - n * rh) / 2;
-        for (int i = 0; i < n; i++) {
-            String[] r = rows.get(i);
-            int col = "gold".equals(r[2]) ? p.gold : "red".equals(r[2]) ? p.red : "good".equals(r[2]) ? p.good : "fg2".equals(r[2]) ? p.fg2 : p.fg;
-            yy += rh;
-            g.text(r[0], x, yy - rh * 0.28f, i == 0 ? fs + 1 : fs, col, "B".equals(r[1]) ? Typeface.BOLD : Typeface.NORMAL, false, 0, mw);
+        boolean vertical = W < 220 || H >= W * 0.75f;
+        float bx, by, bw, bh, x, y0, mw, avail;
+        if (vertical) { // khối ngày ở trên, thông tin bên dưới
+            bx = pad; by = pad; bw = W - pad * 2; bh = Math.min(H * (H < 130 ? 0.62f : 0.46f), W * 0.62f);
+            x = pad + 4; y0 = by + bh + 4; mw = W - pad * 2 - 8; avail = H - y0 - pad;
+        } else {
+            bw = Math.min(W * 0.36f, H * 1.05f); bx = pad; by = pad; bh = H - pad * 2;
+            x = pad * 2 + bw + 4; y0 = pad; mw = W - x - pad; avail = H - pad * 2;
+        }
+        g.rr(bx, by, bw, bh, 16, p.card);
+        float cx = bx + bw / 2;
+        if (vertical && bw > bh * 1.4f) { // khối ngang: số ngày bên trái, thứ + tháng bên phải
+            float big = Math.min(bh * 0.72f, bw * 0.34f);
+            g.text(String.valueOf(t.d), bx + bw * 0.3f, by + bh / 2 + big * 0.36f, big, dayCol, Typeface.BOLD, true, 1, bw * 0.55f);
+            float rx = bx + bw * 0.58f, rw = bw * 0.4f;
+            g.text(THU_UP[t.wd], rx, by + bh * 0.44f, Math.min(15, bh * 0.2f), t.sunday ? p.red : p.fg, Typeface.BOLD, false, 0, rw);
+            g.text("Th" + t.m + "/" + t.y + (f.week ? " · T" + t.week : ""), rx, by + bh * 0.44f + Math.min(15, bh * 0.2f) + 3, Math.min(12, bh * 0.16f), p.fg2, Typeface.NORMAL, false, 0, rw);
+        } else {
+            g.text(THU_UP[t.wd], cx, by + Math.min(18, bh * 0.16f), Math.min(13, bh * 0.12f), t.sunday ? p.red : p.fg, Typeface.BOLD, false, 1, bw - 8);
+            float big = Math.min(bh * 0.5f, bw * 0.62f);
+            g.text(String.valueOf(t.d), cx, by + bh * 0.5f + big * 0.36f, big, dayCol, Typeface.BOLD, true, 1, bw - 6);
+            g.text("Th" + t.m + "/" + t.y + (f.week ? " · T" + t.week : ""), cx, by + bh - Math.max(5, bh * 0.06f), Math.min(12, bh * 0.11f), p.fg2, Typeface.NORMAL, false, 1, bw - 8);
+        }
+        if (avail >= 14) {
+            float rh = Math.max(15, Math.min(22, avail / rows.size()));
+            int n = Math.max(1, Math.min(rows.size(), (int) (avail / rh)));
+            float fs = Math.max(10, Math.min(14.5f, rh * 0.68f)), yy = y0 + (avail - n * rh) / 2;
+            for (int i = 0; i < n; i++) {
+                String[] r = rows.get(i);
+                int col = "gold".equals(r[2]) ? p.gold : "red".equals(r[2]) ? p.red : "good".equals(r[2]) ? p.good : "fg2".equals(r[2]) ? p.fg2 : p.fg;
+                yy += rh;
+                g.text(r[0], x, yy - rh * 0.28f, i == 0 ? fs + 1 : fs, col, "B".equals(r[1]) ? Typeface.BOLD : Typeface.NORMAL, false, 0, mw);
+            }
         }
         push(m, id, frame(c, g, openApp(c, 200 + id, dateAction(t))));
     }
@@ -464,7 +494,7 @@ final class Wg {
         g.text(String.valueOf(t.d), x, cy + big * 0.36f, big, t.red ? p.red : p.acc, Typeface.BOLD, true, 0, 0);
         x += g.measure(String.valueOf(t.d), big, Typeface.BOLD, true) + 8;
         float rw = 0;
-        if (wx.ok) {
+        if (wx.ok && W >= 230) {
             float ic = Math.min(rowH * 0.55f, 30), ts = Math.min(rowH * 0.36f, 20);
             String tt = wx.temp + "°";
             rw = ic + 2 + g.measure(tt, ts, Typeface.BOLD, false);
@@ -474,7 +504,7 @@ final class Wg {
         }
         float mw = W - x - pad - rw, fs = Math.max(10, Math.min(14, rowH * 0.27f));
         String tag = t.lunarTag();
-        g.text(THU[t.wd] + ", " + two(t.d) + "/" + two(t.m) + (f.week ? " · T" + t.week : ""), x, cy - 2, fs, t.sunday ? p.red : p.fg, Typeface.BOLD, false, 0, mw);
+        g.text((W < 230 ? THU_N[t.wd] + " " : THU[t.wd] + ", ") + two(t.d) + "/" + two(t.m) + (f.week && W >= 230 ? " · T" + t.week : ""), x, cy - 2, fs, t.sunday ? p.red : p.fg, Typeface.BOLD, false, 0, mw);
         g.text("ÂL " + t.lunarDM() + " · " + Lunar.canChiYear(t.L.year) + (tag.isEmpty() ? "" : " · " + tag), x, cy + fs + 1, fs - 1.5f, tag.isEmpty() ? p.fg2 : p.gold, Typeface.NORMAL, false, 0, mw);
         if (H >= 80) {
             float y2 = pad + rowH + 4;
@@ -501,12 +531,15 @@ final class Wg {
         float pad = Math.max(8, Math.min(14, H * 0.07f));
         // hàng 1: chào + thời tiết
         float y = pad + 13;
-        g.text(greeting(now.get(Calendar.HOUR_OF_DAY)), pad, y, 13, p.fg2, Typeface.BOLD, false, 0, W * 0.5f);
+        float wxw = 0;
         if (wx.ok) {
-            String s = wx.temp + "° " + wx.desc;
-            g.text(s, W - pad, y, 13, p.fg, Typeface.BOLD, false, 2, W * 0.42f);
-            g.icon(wx.icon(), W - pad - Math.min(W * 0.42f, g.measure(s, 13, Typeface.BOLD, false)) - 22, y - 15, 19);
+            String s = W < 300 ? wx.temp + "°" : wx.temp + "° " + wx.desc;
+            wxw = Math.min(W * 0.45f, g.measure(s, 13, Typeface.BOLD, false));
+            g.text(s, W - pad, y, 13, p.fg, Typeface.BOLD, false, 2, W * 0.45f);
+            g.icon(wx.icon(), W - pad - wxw - 22, y - 15, 19);
+            wxw += 26;
         }
+        g.text(greeting(now.get(Calendar.HOUR_OF_DAY)), pad, y, 13, p.fg2, Typeface.BOLD, false, 0, W - pad * 2 - wxw - 6);
         // hàng 2: số ngày lớn + âm lịch
         float big = Math.min(H * 0.3f, 60);
         y += 6 + big * 0.86f;
@@ -578,15 +611,20 @@ final class Wg {
             g.text("Chưa có dữ liệu thời tiết", W / 2, H / 2 - 4, 15, p.fg, Typeface.BOLD, false, 1, W - pad * 2);
             g.text("Mở app → Thời tiết để chọn vị trí", W / 2, H / 2 + 16, 12, p.fg2, Typeface.NORMAL, false, 1, W - pad * 2);
         } else {
-            float ic = Math.min(H * 0.32f, 64);
+            float ic = Math.min(Math.min(H * 0.32f, 64), W * 0.2f);
             g.icon(wx.icon(), pad, pad, ic);
             float x = pad + ic + 8;
             float ts = Math.min(ic * 0.72f, 44);
             g.text(wx.temp + "°", x, pad + ts * 0.9f, ts, p.fg, Typeface.BOLD, false, 0, 0);
-            float x2 = x + g.measure(wx.temp + "°", ts, Typeface.BOLD, false) + 10, mw = W - x2 - pad;
-            g.text(wx.desc, x2, pad + 16, 14, p.fg, Typeface.BOLD, false, 0, mw);
-            g.text("Cao " + wx.max + "° · Thấp " + wx.min + "°", x2, pad + 33, 12, p.fg2, Typeface.NORMAL, false, 0, mw);
-            g.text("Cảm giác " + wx.feels + "° · Ẩm " + wx.hum + "%", x2, pad + 49, 12, p.fg2, Typeface.NORMAL, false, 0, mw);
+            float x2 = x + g.measure(wx.temp + "°", ts, Typeface.BOLD, false) + 10, mw = W - x2 - pad - 34;
+            if (mw >= 60) {
+                g.text(wx.desc, x2, pad + 16, 14, p.fg, Typeface.BOLD, false, 0, mw);
+                g.text("Cao " + wx.max + "° · Thấp " + wx.min + "°", x2, pad + 33, 12, p.fg2, Typeface.NORMAL, false, 0, mw);
+                if (ic >= 50) g.text("Cảm giác " + wx.feels + "° · Ẩm " + wx.hum + "%", x2, pad + 49, 12, p.fg2, Typeface.NORMAL, false, 0, mw);
+            } else {
+                g.text(wx.desc + " · " + wx.max + "°/" + wx.min + "°", pad, pad + ic + 14, 12, p.fg, Typeface.BOLD, false, 0, W - pad * 2);
+                ic += 16;
+            }
             float y = pad + ic + 16;
             g.text((wx.place.isEmpty() ? "" : wx.place + " · ") + THU[t.wd] + " " + two(t.d) + "/" + two(t.m) + " · ÂL " + t.lunarDM(), pad, y, 12, p.fg2, Typeface.BOLD, false, 0, W - pad * 2);
             y += 4;
@@ -602,18 +640,19 @@ final class Wg {
                     int i0 = Weather.currentHourIndex(wx.raw);
                     int cols = Math.max(4, Math.min(8, (int) ((W - pad * 2) / 44)));
                     float cw = (W - pad * 2) / cols, top = y + 8;
-                    boolean showDays = rest >= 130;
+                    boolean showDays = rest >= 100;
                     for (int k = 0; k < cols; k++) {
                         int i = i0 + k * (showDays ? 2 : 3);
                         if (i >= hr.getJSONArray("time").length()) break;
                         float cx = pad + cw * k + cw / 2;
                         g.text(k == 0 ? "Giờ này" : Weather.hourOf(hr.getJSONArray("time").getString(i)) + "h", cx, top + 11, 10.5f, p.fg2, Typeface.NORMAL, false, 1, cw - 2);
-                        g.icon(Weather.iconVivid(hr.getJSONArray("weather_code").optInt(i, 3), hr.getJSONArray("is_day").optInt(i, 1) == 1), cx - 10, top + 15, 20);
-                        g.text(Math.round(hr.getJSONArray("temperature_2m").optDouble(i, 0)) + "°", cx, top + 48, 12, p.fg, Typeface.BOLD, false, 1, cw - 2);
+                        float hi = Math.min(26, cw * 0.55f);
+                        g.icon(Weather.iconVivid(hr.getJSONArray("weather_code").optInt(i, 3), hr.getJSONArray("is_day").optInt(i, 1) == 1), cx - hi / 2, top + 14, hi);
+                        g.text(Math.round(hr.getJSONArray("temperature_2m").optDouble(i, 0)) + "°", cx, top + 18 + hi + 12, 12, p.fg, Typeface.BOLD, false, 1, cw - 2);
                     }
                     if (showDays) {
                         JSONObject dl = wx.raw.getJSONObject("daily");
-                        float dt = top + 58;
+                        float dt = top + 64;
                         g.line(pad, dt, W - pad, dt, p.line, 1);
                         int rows = Math.min(dl.getJSONArray("time").length() - 1, (int) ((H - dt - pad) / 19));
                         Calendar k = Calendar.getInstance();
@@ -631,7 +670,7 @@ final class Wg {
                 }
             } catch (Exception ignored) {
             }
-            g.text(WidgetRenderer.refreshing ? "Đang cập nhật…" : "⟳ " + wx.updated, W - pad, pad + 10, 10.5f, p.fg3, Typeface.NORMAL, false, 2, 0);
+            if (W >= 280) g.text(WidgetRenderer.refreshing ? "Đang cập nhật…" : wx.updated.isEmpty() ? "" : "Cập nhật " + wx.updated, W - pad, pad + 10, 10.5f, p.fg3, Typeface.NORMAL, false, 2, 0);
         }
         RemoteViews v = frame(c, g, openApp(c, 500 + id, "tab:tab-weather"));
         v.setOnClickPendingIntent(R.id.wc_corner, broadcast(c, MapWidget.class, BaseWidget.ACTION_REFRESH, id, 1300 + id));
@@ -738,8 +777,11 @@ final class Wg {
         g.rrGrad(0, 0, W, hh + r, r, 0xFFC8372B, 0xFFA82A20);
         g.rr(0, hh, W, r + 1, 0, paper);
         float pad = Math.max(10, W * 0.06f);
-        g.text("THÁNG " + t.m + " · " + t.y + (off == 0 ? " · HÔM NAY" : ""), pad, hh * 0.66f, Math.min(13, hh * 0.42f), 0xFFFFF4E6, Typeface.BOLD, false, 0, W * 0.68f);
-        g.text("TUẦN " + t.week, W - pad, hh * 0.66f, Math.min(12, hh * 0.4f), 0xFFFFF4E6, Typeface.BOLD, false, 2, 0);
+        float hs = Math.min(13, hh * 0.42f);
+        String wk = (W >= 200 ? "TUẦN " : "T") + t.week;
+        float wkw = g.measure(wk, hs - 1, Typeface.BOLD, false);
+        g.text(wk, W - pad, hh * 0.66f, hs - 1, 0xFFFFF4E6, Typeface.BOLD, false, 2, 0);
+        g.text("THÁNG " + t.m + " · " + t.y + (off == 0 && W >= 230 ? " · HÔM NAY" : ""), pad, hh * 0.66f, hs, 0xFFFFF4E6, Typeface.BOLD, false, 0, W - pad * 2 - wkw - 8);
         // bố cục: số âm lớn | thứ | tháng âm | (đường kẻ) | dương lịch + can chi | châm ngôn
         float bottomH = H >= 150 ? Math.max(40, H * 0.27f) : 30;
         boolean quote = H >= 200;
@@ -802,7 +844,7 @@ final class Wg {
             g.text(it.k <= 1 ? "" : "ngày", pad + bw / 2, y + rh * 0.82f, 9.5f, mut, Typeface.NORMAL, false, 1, bw - 4);
             float x = pad + bw + 8, mw = W - x - pad;
             g.text(it.name, x, y + rh * 0.45f, Math.min(13.5f, rh * 0.33f), ink, Typeface.BOLD, false, 0, mw);
-            String sub = (it.k == 1 ? "Hôm nay cáo giỗ · " : "") + two(it.d) + "/" + two(it.m) + " · ÂL " + it.ld + "/" + it.lm;
+            String sub = it.k == 0 ? "Hôm nay · ÂL " + it.ld + "/" + it.lm : it.k == 1 ? "Cáo giỗ hôm nay · ÂL " + it.ld + "/" + it.lm : two(it.d) + "/" + two(it.m) + " · ÂL " + it.ld + "/" + it.lm;
             g.text(sub, x, y + rh * 0.8f, Math.min(11.5f, rh * 0.28f), mut, Typeface.NORMAL, false, 0, mw);
         }
         push(m, id, frame(c, g, openApp(c, 7000 + id, "tool:sogio")));

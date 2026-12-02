@@ -17,7 +17,7 @@ final class WidgetExport {
     private WidgetExport() {
     }
 
-    static final int[][] SIZES = {{320, 150}, {320, 70}, {400, 250}, {320, 320}, {250, 250}, {250, 160}, {180, 180}, {160, 110}};
+    static final int[][] SIZES = {{320, 150}, {320, 70}, {400, 250}, {320, 320}, {250, 250}, {250, 160}, {180, 180}, {160, 110}, {110, 48}, {200, 110}};
     static final String[] TYPES = {"clock", "date", "compact", "summaryq", "map", "art", "tolich", "gio"};
 
     static String sampleWeather() throws Exception {
