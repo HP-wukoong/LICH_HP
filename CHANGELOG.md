@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 3.13.3
+- Sửa "Thực đo" không hiện (lỗi w obs: HTTP 204 – API JSON của aviationweather không trả dữ liệu sân bay VN): đổi sang đọc thẳng bản tin METAR của NOAA theo từng trạm (3 sân bay gần nhất trong 150 km), tự giải mã giờ đo, nhiệt độ, gió, mưa/dông, mây; tối đa 1 lần / 20 phút.
+- Thêm unit test giải mã METAR.
+
 ## 3.13.2
 - Giọng đọc tiếng Việt chuẩn: tự dò bộ đọc có giọng Việt thật (ưu tiên Google), không còn đọc giọng Trung trên máy vivo/OPPO/Xiaomi; máy chưa có giọng Việt thì hiện hướng dẫn cài (CH Play, tải giọng Việt).
 - Đọc tự nhiên hơn: 03/12/2026 → "ngày 3 tháng 12 năm 2026", ÂL → âm lịch, 14h–17h → "14 giờ đến 17 giờ", °, %, km/h, mm, T2…CN, QĐND, TP.HCM…

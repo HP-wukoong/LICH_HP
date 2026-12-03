@@ -9,7 +9,7 @@ import org.json.JSONObject;
 /**
  * Thời tiết nâng cao – để dự báo sát thực tế, không "báo ảo":
  *  1) Đồng thuận nhiều mô hình (ECMWF, GFS, ICON, JMA): một giờ chỉ được coi là "có mưa" khi đa số mô hình cùng cho mưa.
- *  2) Số thực đo METAR từ trạm sân bay gần nhất (aviationweather.gov – NOAA, công khai).
+ *  2) Số thực đo METAR từ trạm sân bay gần nhất (file trạm công khai của NOAA – tgftp.nws.noaa.gov).
  *  3) Thời tiết theo khu vực: ~80 điểm trên cả nước (gắn tên tỉnh mới) và 9 điểm quanh vị trí (~20 km).
  */
 final class WeatherPlus {
@@ -40,53 +40,56 @@ final class WeatherPlus {
 
     /* ===================== 2) số thực đo trạm gần nhất ===================== */
 
-    static final String VN_AIRPORTS = "VVNB,VVTS,VVDN,VVCR,VVPQ,VVCT,VVPB,VVVH,VVCI,VVDL,VVPK,VVBM,VVTH,VVPC,VVCA,VVDH,VVRG,VVCM,VVCS,VVTX,VVDB,VVVD,VVVT";
+    /** Sân bay VN báo METAR: mã, vĩ độ, kinh độ. */
+    static final Object[][] AIRPORTS = {
+        {"VVNB", 21.221, 105.807}, {"VVTS", 10.819, 106.652}, {"VVDN", 16.044, 108.199}, {"VVCR", 11.998, 109.219},
+        {"VVPQ", 10.170, 103.993}, {"VVCT", 10.085, 105.712}, {"VVPB", 16.401, 107.703}, {"VVVH", 18.737, 105.671},
+        {"VVCI", 20.819, 106.725}, {"VVDL", 11.750, 108.367}, {"VVPK", 14.004, 108.017}, {"VVBM", 12.668, 108.120},
+        {"VVTH", 13.050, 109.334}, {"VVPC", 13.955, 109.042}, {"VVCA", 15.403, 108.706}, {"VVDH", 17.515, 106.591},
+        {"VVRG", 9.958, 105.132}, {"VVCM", 9.177, 105.178}, {"VVCS", 8.732, 106.633}, {"VVTX", 19.902, 105.468},
+        {"VVDB", 21.398, 103.008}, {"VVVD", 21.118, 107.414}
+    };
 
+    /**
+     * Số thực đo trạm gần nhất. Nguồn: bản tin METAR thô của NOAA (mỗi trạm một file chữ, cập nhật 30 phút/lần);
+     * thử 3 sân bay gần nhất trong 150 km, lấy bản tin còn mới (≤ 3 giờ).
+     */
     static void refreshObs(Context c, double lat, double lon) {
-        JSONObject best = null;
-        double bestD = 1e9;
+        // NOAA đề nghị không tải liên tục: mỗi vị trí tối đa 1 lần / 20 phút
+        SharedPreferences p0 = Weather.prefs(c);
+        String at = String.format(Locale.US, "%.2f,%.2f", lat, lon);
+        if (at.equals(p0.getString("w_obs_at", "")) && System.currentTimeMillis() - p0.getLong("w_obs_fetch", 0) < 20 * 60_000L) return;
+        p0.edit().putString("w_obs_at", at).putLong("w_obs_fetch", System.currentTimeMillis()).apply();
+        java.util.List<Object[]> near = new java.util.ArrayList<>();
+        for (Object[] a : AIRPORTS) near.add(new Object[]{a[0], km(lat, lon, (Double) a[1], (Double) a[2])});
+        near.sort((x, y) -> Double.compare((Double) x[1], (Double) y[1]));
         String why = "";
-        String[] urls = {
-            "https://aviationweather.gov/api/data/metar?format=json&hours=3&bbox="
-                + String.format(Locale.US, "%.2f,%.2f,%.2f,%.2f", lat - 1.4, lon - 1.4, lat + 1.4, lon + 1.4),
-            "https://aviationweather.gov/api/data/metar?format=json&hours=3&ids=" + VN_AIRPORTS   // dự phòng: hỏi thẳng các sân bay VN
-        };
-        for (String u : urls) {
-            try {
-                String body = Weather.httpGet(u).trim();
-                if (body.isEmpty() || !body.startsWith("[")) { why = "trống"; continue; }
-                JSONArray a = new JSONArray(body);
-                for (int i = 0; i < a.length(); i++) {
-                    JSONObject o = a.getJSONObject(i);
-                    if (!o.has("lat") || o.isNull("temp")) continue;
-                    double d = km(lat, lon, o.getDouble("lat"), o.getDouble("lon"));
-                    long obs = o.optLong("obsTime", 0);
-                    if (d < bestD - 0.5 || (Math.abs(d - bestD) <= 0.5 && best != null && obs > best.optLong("obsTime", 0))) { best = o; bestD = d; }
-                }
-                if (best != null && bestD <= 150) break;
-            } catch (Exception ex) {
-                why = String.valueOf(ex.getMessage());
-            }
-        }
         SharedPreferences.Editor e = Weather.prefs(c).edit();
-        try {
-            if (best == null || bestD > 150) {
-                if (!why.isEmpty()) CrashLog.note("w obs: " + why);
-                e.putString("w_obs", new JSONObject().put("none", true).put("r", 150).toString()).apply();
+        for (int i = 0; i < Math.min(3, near.size()); i++) {
+            String id = (String) near.get(i)[0];
+            double d = (Double) near.get(i)[1];
+            if (d > 150) break;
+            try {
+                String txt = Weather.httpGet("https://tgftp.nws.noaa.gov/data/observations/metar/stations/" + id + ".TXT");
+                Metar m = Metar.parse(txt, id);
+                if (m == null) { why = id + ": không đọc được bản tin"; continue; }
+                if (System.currentTimeMillis() - m.ts > 3 * 3600_000L) { why = id + ": bản tin cũ"; continue; }
+                JSONArray cl = new JSONArray();
+                for (String[] x : m.clouds) cl.put(new JSONObject().put("cover", x[0]));
+                JSONObject o = new JSONObject().put("id", id).put("name", stationName(id, id)).put("km", Math.round(d))
+                    .put("t", m.t).put("ts", m.ts).put("wx", m.wx).put("clouds", cl).put("raw", m.raw)
+                    .put("wspd", m.wspd == null ? JSONObject.NULL : m.wspd).put("wgst", m.wgst == null ? JSONObject.NULL : m.wgst)
+                    .put("wdir", m.wdir == null ? JSONObject.NULL : m.wdir).put("vis", m.vis == null ? JSONObject.NULL : m.vis);
+                e.putString("w_obs", o.toString()).apply();
                 return;
+            } catch (Exception ex) {
+                why = id + ": " + ex.getMessage();
             }
-            JSONObject out = new JSONObject()
-                .put("id", best.optString("icaoId")).put("name", stationName(best.optString("icaoId"), best.optString("name")))
-                .put("km", Math.round(bestD)).put("t", best.optDouble("temp")).put("dew", best.optDouble("dewp", Double.NaN))
-                .put("wdir", best.opt("wdir")).put("wspd", Math.round(best.optDouble("wspd", 0) * 1.852))
-                .put("wgst", best.isNull("wgst") ? JSONObject.NULL : Math.round(best.optDouble("wgst", 0) * 1.852))
-                .put("vis", best.opt("visib")).put("wx", best.isNull("wxString") ? "" : best.optString("wxString", ""))
-                .put("clouds", best.optJSONArray("clouds") == null ? new JSONArray() : best.optJSONArray("clouds"))
-                .put("ts", best.optLong("obsTime", 0) * 1000L).put("raw", best.optString("rawOb", ""));
-            e.putString("w_obs", out.toString()).apply();
-        } catch (Exception ex) {
-            CrashLog.note("w obs: " + ex.getMessage());
         }
+        try {
+            if (!why.isEmpty() && !why.contains("HTTP 404")) CrashLog.note("w obs: " + why);
+            e.putString("w_obs", new JSONObject().put("none", true).put("r", 150).toString()).apply();
+        } catch (Exception ignored) { }
     }
 
     private static String stationName(String id, String fallback) {
