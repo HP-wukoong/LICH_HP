@@ -48,7 +48,8 @@ def run():
             name = body if kind == "body" else "disp-" + disp
             for tab in tabs:
                 pg.evaluate(f"document.querySelector('nav.bottom button[data-tab=\"{tab}\"]').click()"); pg.wait_for_timeout(350)
-                pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(150)
+                settle = "document.fonts.ready.then(() => { if (window.LV && LV.fitText) LV.fitText(); return 1; })"
+                pg.evaluate(settle); pg.wait_for_timeout(250); pg.evaluate(settle); pg.wait_for_timeout(150)   # phông nạp xong + chữ đã tự co xong
                 items = pg.evaluate(FIND)
                 # 1) tràn ngang không có dấu "…"
                 for it in items:
@@ -58,6 +59,8 @@ def run():
                 cand = [it for it in items if it["clip"]]
                 if cand:
                     full1 = Image.open(io.BytesIO(pg.screenshot()))
+                    if ImageChops.difference(full1.convert("L"), Image.open(io.BytesIO(pg.screenshot())).convert("L")).getbbox():   # màn còn đang đổi → chờ thêm
+                        pg.wait_for_timeout(600); pg.evaluate(settle); full1 = Image.open(io.BytesIO(pg.screenshot()))
                     pg.add_style_tag(content="[data-ftclip]{overflow:visible!important;text-overflow:clip!important}")
                     pg.wait_for_timeout(120)
                     full2 = Image.open(io.BytesIO(pg.screenshot()))
