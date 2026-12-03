@@ -111,7 +111,8 @@ def run():
                                     ";sessionStorage.setItem('mockKV_onboard','\"1\"');sessionStorage.setItem('mockKV_setopen','\"all\"')")
                 pg = ctx.new_page(); pe = []; pg.on("pageerror", lambda e: pe.append(str(e)))
                 pg.goto("file://" + A + "/index.html"); pg.wait_for_timeout(700)
-                pg.add_style_tag(content="#toast{display:none!important}")
+                # phông rộng (như phông riêng của hãng điện thoại) – kết quả giống nhau trên mọi máy, thử trường hợp xấu nhất
+                pg.add_style_tag(content="#toast{display:none!important}html,body,button,input,select,textarea{font-family:'DejaVu Sans',sans-serif!important}")
                 def zoom(): pg.evaluate(ZOOM_JS, z); pg.evaluate("window.LV && LV.fitText && LV.fitText()"); pg.wait_for_timeout(150)
                 def check(where):
                     zoom()
