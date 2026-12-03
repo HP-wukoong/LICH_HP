@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     private static final int REQ_CAL = 102;
     private static final int REQ_NOTIF = 104;
     private static final int REQ_PICK = 105;
+    private static final int REQ_ICON = 106;
     private final Handler main = new Handler(Looper.getMainLooper());
     private WebView printView; // giữ tham chiếu khi đang in
     private android.speech.tts.TextToSpeech tts;
@@ -346,6 +347,31 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void setBackupFreq(String f) { AutoBackup.setFreq(MainActivity.this, f); }
         @JavascriptInterface public String backupNow() { String n = AutoBackup.run(MainActivity.this); return n == null ? "" : n; }
+        /* ---- cộng đồng: lượt tải, góp ý, icon riêng ---- */
+        @JavascriptInterface public void loadDownloadStats() {
+            new Thread(() -> { String s = CongDong.downloadStats(MainActivity.this); js("window.LV && LV.onDlStats && LV.onDlStats(" + s + ")"); }, "dl-stats").start();
+        }
+        @JavascriptInterface public void loadFeedback() {
+            new Thread(() -> { String s = CongDong.feedbackList(MainActivity.this); js("window.LV && LV.onFeedback && LV.onFeedback(" + s + ")"); }, "feedback").start();
+        }
+        @JavascriptInterface public void sendFeedbackGithub(String kind, String title, String body) {
+            final String url = CongDong.feedbackUrl(kind, title, body);
+            main.post(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+                catch (Exception e) { CrashLog.note("feedback open: " + e); }
+            });
+        }
+        @JavascriptInterface public String iconPreview(String kind) {
+            return "classic".equals(kind) ? CongDong.classicPreview(MainActivity.this) : "custom".equals(kind) ? CongDong.customPreview(MainActivity.this) : "";
+        }
+        @JavascriptInterface public void pickIconImage() {
+            main.post(() -> {
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), REQ_ICON);
+                } catch (Exception e) { js("window.LV && LV.onIconPicked && LV.onIconPicked('')"); }
+            });
+        }
+        @JavascriptInterface public String pinIcon(String kind, String label) { return CongDong.pinIcon(MainActivity.this, kind, label); }
         @JavascriptInterface public void pickBackup() {
             main.post(() -> {
                 try {
@@ -748,6 +774,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_ICON) {
+            final Uri u = res == RESULT_OK && data != null ? data.getData() : null;
+            if (u == null) { js("window.LV && LV.onIconPicked && LV.onIconPicked('')"); return; }
+            new Thread(() -> {
+                String url = "";
+                try { url = CongDong.saveCustom(MainActivity.this, u); } catch (Exception e) { CrashLog.note("icon pick: " + e); }
+                js("window.LV && LV.onIconPicked && LV.onIconPicked(" + JSONObject.quote(url) + ")");
+            }, "icon-pick").start();
+            return;
+        }
         if (req != REQ_PICK) return;
         String text = "";
         if (res == RESULT_OK && data != null && data.getData() != null) {

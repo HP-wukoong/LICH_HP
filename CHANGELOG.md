@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 3.11.0
+- Icon mới “Vạn Niên”: cuộn thư pháp trên nền đỏ son, có bản đơn sắc cho giao diện icon theo chủ đề (Android 13+).
+- Biểu tượng app (Cài đặt › Giao diện): chọn mẫu Vạn Niên / Cổ điển hoặc ảnh của bạn (tự cắt vuông, xoay đúng chiều), đặt tên tùy ý rồi đặt ra màn hình chính.
+- Lượt tải app (Cài đặt › Cộng đồng): tổng lượt tải và theo từng phiên bản, lấy từ trang phát hành.
+- Hòm thư góp ý: viết góp ý / báo lỗi / ý tưởng (tự kèm đời máy, phiên bản, nhật ký lỗi nếu muốn), gửi lên Hòm thư hoặc qua Zalo/Email; xem các góp ý, trạng thái xử lý và phản hồi.
+
 ## 3.10.3
 - Sửa lỗi nghiêm trọng: widget ngoài màn hình chính không cập nhật (lỗi "gio render: StackOverflowError" trong Báo lỗi). Hàm gửi hình widget tự gọi lại chính nó thay vì gửi lên launcher – ảnh hưởng mọi widget từ bản 3.10.0.
 - Test máy ảo giờ kiểm tra cả nhật ký lỗi của app sau khi ghim widget để lỗi kiểu này không lọt nữa.

@@ -237,6 +237,29 @@
     </div>
     <div class="card"><div class="sec">WIDGET ĐANG DÙNG</div><div id="myWidgets"></div></div>
     <div class="card"><div class="sec">LỊCH CỦA MÁY</div><div id="calPerm"></div></div>
+    <div class="card" id="icCard">
+      <div class="sec">BIỂU TƯỢNG APP</div>
+      <div class="icopts">
+        <button class="icopt on" data-k="vn"><img id="icImgVn" src="icon_vn.png" alt=""><span>Vạn Niên</span></button>
+        <button class="icopt" data-k="classic"><img id="icImgClassic" alt=""><span>Cổ điển</span></button>
+        <button class="icopt" data-k="custom"><img id="icImgCustom" alt="" hidden><i id="icPlus">＋</i><span>Ảnh của bạn</span></button>
+      </div>
+      <div class="field" style="margin-top:10px"><input id="icLabel" maxlength="24" placeholder="Tên dưới icon (mặc định: Lịch Việt)"></div>
+      <div class="row2" style="margin-top:10px"><button class="small" id="icPick">Chọn ảnh…</button><button class="small primary" id="icPin">Đặt ra màn hình chính</button></div>
+      <div class="muted" id="icMsg" style="margin-top:8px">Icon chính của app là <b>Vạn Niên</b>. Chọn mẫu khác hoặc ảnh của bạn rồi bấm “Đặt ra màn hình chính” để tạo icon mở app với hình đó. Có thể gom icon gốc vào thư mục cho gọn.</div>
+    </div>
+
+    <div class="grp">Cộng đồng</div>
+    <div class="card" id="dlCard">
+      <div class="sec">LƯỢT TẢI APP</div>
+      <div class="secrow"><div><div class="dlbig" id="dlTotal">–</div><div class="muted" id="dlSub">Tổng lượt tải file cài đặt từ trang phát hành</div></div><button class="small" id="dlMore">Chi tiết</button></div>
+    </div>
+    <div class="card" id="gyCard">
+      <div class="sec">HÒM THƯ GÓP Ý</div>
+      <div class="muted" id="gyInfo">Gửi góp ý, báo lỗi, ý tưởng cho người làm app.</div>
+      <div class="row2" style="margin-top:10px"><button class="small primary" id="gyWrite">Viết góp ý</button><button class="small" id="gyInbox">Hòm thư</button></div>
+    </div>
+
     <div class="grp">Dữ liệu & ứng dụng</div>
     <div class="card">
       <div class="sec">SAO LƯU &amp; KHÔI PHỤC</div>
@@ -341,6 +364,40 @@
   </div>
 </div>
 
+<!-- BẢNG LƯỢT TẢI -->
+<div class="sheet" id="dlSheet" hidden>
+  <div class="sheetbox">
+    <div class="sh"><button class="shClose" aria-label="Đóng">‹</button><b>Lượt tải Lịch Việt</b></div>
+    <div class="dlhead"><div class="dlbig" id="dlTotal2">–</div><div class="muted" id="dlSub2"></div></div>
+    <div id="dlList"></div>
+    <div class="note" style="text-align:left">Số liệu lấy từ GitHub: mỗi lần tải file APK (cài mới hoặc cập nhật trong app) tính 1 lượt, nên lượt tải nhiều hơn số người dùng thật. App không thu thập dữ liệu người dùng.</div>
+    <div class="row2" style="margin-top:8px"><button class="small" id="dlReload">Tải lại</button></div>
+  </div>
+</div>
+
+<!-- BẢNG GÓP Ý -->
+<div class="sheet" id="gySheet" hidden>
+  <div class="sheetbox">
+    <div class="sh"><button class="shClose" aria-label="Đóng">‹</button><b>Hòm thư góp ý</b></div>
+    <div class="chips" id="gyTabs"><button class="chp on" data-v="write">Viết góp ý</button><button class="chp" data-v="inbox">Hòm thư</button></div>
+    <div id="gyWritePane">
+      <div class="chips" id="gyKind" style="margin-top:10px"><button class="chp on" data-v="Góp ý">Góp ý</button><button class="chp" data-v="Báo lỗi">Báo lỗi</button><button class="chp" data-v="Ý tưởng">Ý tưởng</button><button class="chp" data-v="Sai lịch">Sai ngày/lịch</button></div>
+      <div class="field" style="margin-top:10px"><input id="gyTitle" maxlength="80" placeholder="Tiêu đề ngắn"></div>
+      <div class="field" style="margin-top:8px"><textarea id="gyBody" rows="6" maxlength="3000" placeholder="Nội dung góp ý…"></textarea></div>
+      <div class="field" style="margin-top:8px"><input id="gyContact" maxlength="80" placeholder="Tên / SĐT / Zalo để phản hồi (không bắt buộc)"></div>
+      <label class="ck" style="margin-top:8px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="gyLog" checked> Kèm phiên bản app, đời máy và nhật ký lỗi</label>
+      <div class="row2" style="margin-top:10px"><button class="small primary" id="gySendGh">Gửi lên Hòm thư</button><button class="small" id="gySendShare">Gửi qua Zalo / Email…</button></div>
+      <div class="muted" id="gyNote" style="margin-top:8px">“Gửi lên Hòm thư” mở trang góp ý trên GitHub đã điền sẵn nội dung, bấm <b>Create / Submit</b> là xong (cần tài khoản GitHub, góp ý sẽ hiện công khai). Không có tài khoản thì chọn “Gửi qua Zalo / Email…”.</div>
+    </div>
+    <div id="gyInboxPane" hidden>
+      <div class="muted" id="gyState" style="margin:10px 2px">Đang tải…</div>
+      <div id="gyList"></div>
+      <div id="gyMine"></div>
+      <div class="row2" style="margin-top:8px"><button class="small" id="gyReload">Tải lại</button><button class="small" id="gyAll">Mở trên GitHub</button></div>
+    </div>
+  </div>
+</div>
+
 <!-- BẢNG VĂN KHẤN -->
 <div class="sheet" id="vkSheet" hidden>
   <div class="sheetbox">
@@ -404,6 +461,7 @@
 <script src="tenhay.js"></script>
 <script src="giale.js"></script>
 <script src="tienich.js"></script>
+<script src="congdong.js"></script>
 <script src="anime.js"></script>
 </body>
 </html>

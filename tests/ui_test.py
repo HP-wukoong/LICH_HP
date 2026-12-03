@@ -488,7 +488,7 @@ with sync_playwright() as p:
     expect(pg.input_value("#remD") == "23" and pg.input_value("#remM") == "10", "Nhắc việc từ lịch không điền sẵn ngày âm")
     pg.go_back(); pg.wait_for_timeout(300)
     pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
-    expect(pg.locator("#tab-set .grp").count() == 5, "Cài đặt chưa chia nhóm")
+    expect(pg.locator("#tab-set .grp").count() == 6, "Cài đặt chưa chia nhóm")
     ctx.close()
 
     # ---- Gia lễ: mở từng công cụ ----
@@ -615,6 +615,32 @@ with sync_playwright() as p:
     pg.screenshot(path=f"{OUT}/flow_vankhan.png")
     pg.go_back(); pg.wait_for_timeout(300)
     expect(not pg.is_visible("#vkSheet"), "Back không đóng bảng văn khấn")
+    ctx.close()
+
+    # biểu tượng app + lượt tải + hòm thư góp ý
+    ctx, pg, tag = page()
+    pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(400)
+    expect(pg.inner_text("#dlTotal").replace(".", "") == "1234", "Không hiện tổng lượt tải: " + pg.inner_text("#dlTotal"))
+    pg.click("#icPick"); pg.wait_for_timeout(200)
+    expect(pg.is_visible("#icImgCustom") and pg.evaluate("document.querySelector('.icopt.on').dataset.k") == "custom", "Chọn ảnh icon không hiện xem trước")
+    pg.fill("#icLabel", "Lịch nhà"); pg.click("#icPin"); pg.wait_for_timeout(100)
+    expect(pg.evaluate("window.__pin && window.__pin.k + '|' + window.__pin.l") == "custom|Lịch nhà", "Không gọi tạo icon riêng đúng")
+    pg.locator("#icCard").scroll_into_view_if_needed(); pg.screenshot(path=f"{OUT}/set_icon.png")
+    pg.click("#dlMore"); pg.wait_for_timeout(200)
+    expect(pg.locator("#dlList .dlrow").count() == 3, "Bảng lượt tải thiếu phiên bản")
+    pg.screenshot(path=f"{OUT}/sheet_dl.png"); pg.go_back(); pg.wait_for_timeout(250)
+    expect(not pg.is_visible("#dlSheet"), "Back không đóng bảng lượt tải")
+    pg.click("#gyWrite"); pg.wait_for_timeout(200)
+    pg.click('#gyKind .chp[data-v="Báo lỗi"]'); pg.fill("#gyBody", "Widget giỗ bị trống\nchi tiết"); pg.fill("#gyContact", "Zalo 09xx")
+    pg.click("#gySendGh"); pg.wait_for_timeout(100)
+    g = pg.evaluate("window.__gy")
+    expect(g and g["k"] == "Báo lỗi" and g["t"] == "Widget giỗ bị trống" and "Zalo 09xx" in g["b"] and "Lịch Việt" in g["b"], "Góp ý gửi đi thiếu nội dung: " + str(g))
+    pg.screenshot(path=f"{OUT}/sheet_gy_write.png")
+    pg.click('#gyTabs .chp[data-v="inbox"]'); pg.wait_for_timeout(200)
+    expect(pg.locator("#gyList .gyitem").count() == 2 and "BẠN ĐÃ GỬI" in pg.inner_text("#gyMine"), "Hòm thư không hiện góp ý")
+    pg.screenshot(path=f"{OUT}/sheet_gy_inbox.png"); pg.go_back(); pg.wait_for_timeout(250)
+    expect(not pg.is_visible("#gySheet"), "Back không đóng hòm thư")
+    check_overflow(pg, tag, "settings-congdong")
     ctx.close()
 
     # chế độ tiết kiệm pin
