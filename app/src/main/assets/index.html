@@ -134,16 +134,30 @@
       <div class="main"><div class="ic" id="hIcon"></div><div><div class="t" id="hTemp">--°</div><div class="d" id="hDesc"></div></div></div>
       <div class="met" id="hMet"></div>
     </div>
+    <div class="card wxobs" id="wxObs" hidden></div>
     <div class="hint" id="hint2"></div>
-    <div><div class="sec" style="padding-left:4px">24 GIỜ TỚI</div><div class="h24" id="h24"></div></div>
+    <div class="card" id="wxSum"><div class="sec">NHẬN ĐỊNH HÔM NAY</div><div class="wxsum" id="wxSumTx"></div></div>
+    <div class="card"><div class="sec">HÔM NAY THEO BUỔI</div><div class="wxparts" id="wxParts"></div></div>
+    <div><div class="sec" style="padding-left:4px">24 GIỜ TỚI <span class="muted" style="font-weight:500;text-transform:none">· % khả năng mưa · số mô hình đồng ý · gió km/h</span></div><div class="h24" id="h24"></div></div>
+    <div class="card"><div class="sec">GIÓ, NẮNG &amp; KHÔNG KHÍ</div><div class="wxdet" id="wxDet"></div></div>
     <div class="card"><div class="sec">7 NGÀY TỚI</div><div id="d7"></div></div>
+    <div class="card" id="wxNearCard"><div class="sec">QUANH BẠN (~20 KM)</div><div id="wxNear"><div class="muted">Mở tab Thời tiết khi có mạng để tải.</div></div></div>
+    <div class="card" id="wxVnCard">
+      <div class="sec">TOÀN QUỐC THEO KHU VỰC</div>
+      <div class="chips" id="wxVnDay" style="margin-top:6px"><button class="chp on" data-v="0">Hôm nay</button><button class="chp" data-v="1">Ngày mai</button></div>
+      <div id="wxVnMap"></div><div id="wxVnList"></div>
+      <div class="row2" style="margin-top:8px"><button class="small" id="wxRegReload">Tải lại khu vực</button></div>
+    </div>
     <div class="src" id="src"></div>
   </section>
 
   <!-- CÀI ĐẶT -->
   <section id="tab-set" class="tab">
-    <div class="head"><div><div class="s">Lịch Việt</div><div class="b">Cài đặt</div></div></div>
-    <div class="grp">Hồ sơ</div>
+<div class="head"><div><div class="s">Lịch Việt</div><div class="b">Cài đặt</div></div></div>
+    <div class="sgtools"><button class="small" id="sgAll">Mở tất cả</button></div>
+    <div class="sgrp" data-g="canhan">
+      <button class="sgh" aria-expanded="false"><span class="sgi">👤</span><span class="sgt"><b>Cá nhân & gia đình</b><small>Ngày sinh, người thân xem theo tuổi</small></span><i class="sgc">›</i></button>
+      <div class="sgb">
     <div class="card">
       <div class="sec">NGÀY SINH CỦA BẠN</div>
       <label class="field">Ngày sinh (dương lịch) – dùng để xem ngày tốt xấu theo tuổi
@@ -159,7 +173,11 @@
         <div class="row2" style="margin-top:10px"><button class="small" id="pplCancel">Hủy</button><button class="small primary" id="pplSave">Lưu</button></div>
       </div>
     </div>
-    <div class="grp">Thông báo & nhắc việc</div>
+      </div>
+    </div>
+    <div class="sgrp" data-g="thongbao">
+      <button class="sgh" aria-expanded="false"><span class="sgi">🔔</span><span class="sgt"><b>Thông báo & lịch</b><small>Nhắc mùng 1, rằm, lễ Tết · ngày lễ hiển thị · lịch của máy</small></span><i class="sgc">›</i></button>
+      <div class="sgb">
     <div class="card">
       <div class="sec">THÔNG BÁO</div>
       <div id="notifPerm"></div>
@@ -188,7 +206,75 @@
       <div class="muted" style="margin-bottom:6px">Lễ chính thức và lễ âm lịch truyền thống luôn hiện (chấm đỏ). Các nhóm dưới đây hiện chấm xám và ghi chú trong ngày.</div>
       <div id="holGroups"></div>
     </div>
-    <div class="grp">Thời tiết</div>
+    <div class="card"><div class="sec">LỊCH CỦA MÁY</div><div id="calPerm"></div></div>
+      </div>
+    </div>
+    <div class="sgrp" data-g="giaodien">
+      <button class="sgh" aria-expanded="false"><span class="sgi">🎨</span><span class="sgt"><b>Giao diện</b><small>Trang chủ · phông chữ · cỡ chữ · biểu tượng app · châm ngôn</small></span><i class="sgc">›</i></button>
+      <div class="sgb">
+    <div class="card">
+      <div class="sec">TRANG CHỦ</div>
+      <div class="chips" id="homeMode"><button class="chp" data-v="A">Kính lỏng</button><button class="chp" data-v="B">Tờ lịch xé</button></div>
+      <div class="muted" style="margin:8px 0">Nhấn giữ một mục ở trang chủ rồi kéo để sắp xếp. Mỗi kiểu nhớ thứ tự riêng.</div>
+      <div class="lab2">Thứ tự các mục (hoặc nhấn giữ để kéo ở trang chủ)</div>
+      <div id="homeOrder"></div>
+      <button class="small" id="homeReset">Đặt lại thứ tự mặc định</button>
+      <div class="tg" style="margin-top:6px">Nút &amp; hiệu ứng anime <input type="checkbox" id="animeOn" aria-label="Nút và hiệu ứng anime"></div>
+    </div>
+    <div class="card" id="fontCard">
+      <div class="sec">PHÔNG CHỮ</div>
+      <div class="fprev" id="fPrev"><div class="fpd">Thứ Năm, 3 tháng 12</div><div class="fpb">Âm lịch 25/10 năm Bính Ngọ · Giờ hoàng đạo: Tý, Sửu, Thìn, Tỵ. Việc nên làm: cưới hỏi, khai trương, xuất hành.</div></div>
+      <details class="fdet"><summary>Chữ thường (toàn app): <b id="fBodyCur"></b></summary><div id="fBody"></div></details>
+      <details class="fdet"><summary>Ngày lớn, số lớn &amp; tiêu đề: <b id="fDispCur"></b></summary><div id="fDisp"></div></details>
+      <div id="fMine"></div>
+      <div class="row2" style="margin-top:10px"><button class="small" id="fAdd">Thêm phông từ máy (.ttf, .otf)…</button></div>
+      <div class="note" style="text-align:left;margin-top:8px">Muốn dùng SVN-Sunflora, 1FTV Ranoya, Hatton, 1FTV Photograph Signature, Pecita, 1FTV VIP Blacksword…: tải file phông về máy rồi bấm “Thêm phông từ máy”. Phông kèm sẵn đều miễn phí (Google Fonts), hỗ trợ đủ dấu tiếng Việt.</div>
+    </div>
+    <div class="card">
+      <div class="sec">CỠ CHỮ TRONG APP</div>
+      <div class="chips" id="zoom"></div>
+      <div class="tg" style="margin-top:8px">Chế độ người lớn tuổi (chữ to, nút to, tắt hiệu ứng) <input type="checkbox" id="seniorTg" aria-label="Chế độ người lớn tuổi"></div>
+      <button class="link" id="obAgain">Xem lại hướng dẫn sử dụng</button>
+    </div>
+    <div class="card" id="icCard">
+      <div class="sec">BIỂU TƯỢNG APP</div>
+      <div class="icopts">
+        <button class="icopt on" data-k="vn"><img id="icImgVn" src="icon_vn.png" alt=""><span>Vạn Niên</span></button>
+        <button class="icopt" data-k="classic"><img id="icImgClassic" alt=""><span>Cổ điển</span></button>
+        <button class="icopt" data-k="custom"><img id="icImgCustom" alt="" hidden><i id="icPlus">＋</i><span>Ảnh của bạn</span></button>
+      </div>
+      <div class="field" style="margin-top:10px"><input id="icLabel" maxlength="24" placeholder="Tên dưới icon (mặc định: Lịch Việt)"></div>
+      <div class="row2" style="margin-top:10px"><button class="small" id="icPick">Chọn ảnh…</button><button class="small primary" id="icPin">Đặt ra màn hình chính</button></div>
+      <div class="muted" id="icMsg" style="margin-top:8px">Icon chính của app là <b>Vạn Niên</b>. Chọn mẫu khác hoặc ảnh của bạn rồi bấm “Đặt ra màn hình chính” để tạo icon mở app với hình đó. Có thể gom icon gốc vào thư mục cho gọn.</div>
+    </div>
+    <div class="card">
+      <div class="sec">CHÂM NGÔN CỦA TÔI</div>
+      <div class="muted" style="margin-bottom:8px">Mỗi dòng một câu, ghi tác giả sau dấu " — ". VD: <i>Câu nói — Tên người (nguồn)</i>. Câu của bạn hiện trên tờ lịch và widget.</div>
+      <textarea id="myQ" rows="5" placeholder="Câu nói — Tác giả" aria-label="Châm ngôn của tôi"></textarea>
+      <details class="myqpaste" style="margin-top:8px"><summary class="link">Dán nhanh cả danh sách (tự gắn tên tác giả)</summary>
+        <label class="field" style="margin-top:6px">Tác giả gắn cho các câu<input type="text" id="myQAuth" maxlength="80" placeholder="VD: Tên người (tên sách)"></label>
+        <textarea id="myQPaste" rows="4" placeholder="Dán danh sách có dấu ngoặc kép, gạch đầu dòng… App tự lấy phần trong ngoặc kép" aria-label="Dán danh sách châm ngôn"></textarea>
+        <button class="small" id="myQAdd">Thêm vào danh sách</button>
+      </details>
+      <div class="chips" id="myQMode" style="margin-top:8px"><button class="chp" data-v="mix">Trộn với kho của app</button><button class="chp" data-v="mine">Chỉ câu của tôi</button></div>
+      <div class="secrow" style="margin-top:8px"><div class="muted" id="myQInfo"></div><button class="small primary" id="myQSave">Lưu</button></div>
+    </div>
+      </div>
+    </div>
+    <div class="sgrp" data-g="widget">
+      <button class="sgh" aria-expanded="false"><span class="sgi">🧩</span><span class="sgt"><b>Widget màn hình chính</b><small>Thêm widget · widget đang dùng</small></span><i class="sgc">›</i></button>
+      <div class="sgb">
+    <div class="card">
+      <div class="sec">THÊM WIDGET RA MÀN HÌNH CHÍNH</div>
+      <div class="wgrid" id="addWidgets"></div>
+      <div class="muted" style="margin-top:10px">Hoặc giữ lâu màn hình chính → Tiện ích (Widget) → Lịch Việt.</div>
+    </div>
+    <div class="card"><div class="sec">WIDGET ĐANG DÙNG</div><div id="myWidgets"></div></div>
+      </div>
+    </div>
+    <div class="sgrp" data-g="thoitiet">
+      <button class="sgh" aria-expanded="false"><span class="sgi">⛅</span><span class="sgt"><b>Thời tiết</b><small>Vị trí · nguồn dự báo · tự cập nhật</small></span><i class="sgc">›</i></button>
+      <div class="sgb">
     <div class="card">
       <div class="sec">VỊ TRÍ THỜI TIẾT</div>
       <div class="chips" id="locMode"><button class="chp" data-v="gps">Theo GPS</button><button class="chp" data-v="fixed">Cố định một nơi</button></div>
@@ -203,75 +289,11 @@
       <div class="sec">TỰ CẬP NHẬT THỜI TIẾT (APP &amp; WIDGET)</div>
       <div class="chips" id="interval"></div>
     </div>
-    <div class="grp">Giao diện & widget</div>
-    <div class="card">
-      <div class="sec">TRANG CHỦ</div>
-      <div class="chips" id="homeMode"><button class="chp" data-v="A">Kính lỏng</button><button class="chp" data-v="B">Tờ lịch xé</button></div>
-      <div class="muted" style="margin:8px 0">Nhấn giữ một mục ở trang chủ rồi kéo để sắp xếp. Mỗi kiểu nhớ thứ tự riêng.</div>
-      <div class="lab2">Thứ tự các mục (hoặc nhấn giữ để kéo ở trang chủ)</div>
-      <div id="homeOrder"></div>
-      <button class="small" id="homeReset">Đặt lại thứ tự mặc định</button>
-      <div class="tg" style="margin-top:6px">Nút &amp; hiệu ứng anime <input type="checkbox" id="animeOn" aria-label="Nút và hiệu ứng anime"></div>
-    </div>
-    <div class="card">
-      <div class="sec">CỠ CHỮ TRONG APP</div>
-      <div class="chips" id="zoom"></div>
-      <div class="tg" style="margin-top:8px">Chế độ người lớn tuổi (chữ to, nút to, tắt hiệu ứng) <input type="checkbox" id="seniorTg" aria-label="Chế độ người lớn tuổi"></div>
-      <button class="link" id="obAgain">Xem lại hướng dẫn sử dụng</button>
-    </div>
-    <div class="card">
-      <div class="sec">CHÂM NGÔN CỦA TÔI</div>
-      <div class="muted" style="margin-bottom:8px">Mỗi dòng một câu, ghi tác giả sau dấu " — ". VD: <i>Câu nói — Tên người (nguồn)</i>. Câu của bạn hiện trên tờ lịch và widget.</div>
-      <textarea id="myQ" rows="5" placeholder="Câu nói — Tác giả" aria-label="Châm ngôn của tôi"></textarea>
-      <details class="myqpaste" style="margin-top:8px"><summary class="link">Dán nhanh cả danh sách (tự gắn tên tác giả)</summary>
-        <label class="field" style="margin-top:6px">Tác giả gắn cho các câu<input type="text" id="myQAuth" maxlength="80" placeholder="VD: Tên người (tên sách)"></label>
-        <textarea id="myQPaste" rows="4" placeholder="Dán danh sách có dấu ngoặc kép, gạch đầu dòng… App tự lấy phần trong ngoặc kép" aria-label="Dán danh sách châm ngôn"></textarea>
-        <button class="small" id="myQAdd">Thêm vào danh sách</button>
-      </details>
-      <div class="chips" id="myQMode" style="margin-top:8px"><button class="chp" data-v="mix">Trộn với kho của app</button><button class="chp" data-v="mine">Chỉ câu của tôi</button></div>
-      <div class="secrow" style="margin-top:8px"><div class="muted" id="myQInfo"></div><button class="small primary" id="myQSave">Lưu</button></div>
-    </div>
-    <div class="card">
-      <div class="sec">THÊM WIDGET RA MÀN HÌNH CHÍNH</div>
-      <div class="wgrid" id="addWidgets"></div>
-      <div class="muted" style="margin-top:10px">Hoặc giữ lâu màn hình chính → Tiện ích (Widget) → Lịch Việt.</div>
-    </div>
-    <div class="card"><div class="sec">WIDGET ĐANG DÙNG</div><div id="myWidgets"></div></div>
-    <div class="card"><div class="sec">LỊCH CỦA MÁY</div><div id="calPerm"></div></div>
-    <div class="card" id="fontCard">
-      <div class="sec">PHÔNG CHỮ</div>
-      <div class="muted">Chữ thường (toàn app)</div>
-      <div class="chips fchips" id="fBody"></div>
-      <div class="muted" style="margin-top:10px">Ngày lớn, số lớn &amp; tiêu đề</div>
-      <div class="chips fchips" id="fDisp"></div>
-      <div id="fMine"></div>
-      <div class="row2" style="margin-top:10px"><button class="small" id="fAdd">Thêm phông từ máy (.ttf, .otf)…</button></div>
-      <div class="note" style="text-align:left;margin-top:8px">Muốn dùng SVN-Sunflora, 1FTV Ranoya, Hatton, 1FTV Photograph Signature, Pecita, 1FTV VIP Blacksword…: tải file phông về máy rồi bấm “Thêm phông từ máy”. Phông kèm sẵn đều miễn phí (Google Fonts), hỗ trợ đủ dấu tiếng Việt.</div>
-    </div>
-    <div class="card" id="icCard">
-      <div class="sec">BIỂU TƯỢNG APP</div>
-      <div class="icopts">
-        <button class="icopt on" data-k="vn"><img id="icImgVn" src="icon_vn.png" alt=""><span>Vạn Niên</span></button>
-        <button class="icopt" data-k="classic"><img id="icImgClassic" alt=""><span>Cổ điển</span></button>
-        <button class="icopt" data-k="custom"><img id="icImgCustom" alt="" hidden><i id="icPlus">＋</i><span>Ảnh của bạn</span></button>
       </div>
-      <div class="field" style="margin-top:10px"><input id="icLabel" maxlength="24" placeholder="Tên dưới icon (mặc định: Lịch Việt)"></div>
-      <div class="row2" style="margin-top:10px"><button class="small" id="icPick">Chọn ảnh…</button><button class="small primary" id="icPin">Đặt ra màn hình chính</button></div>
-      <div class="muted" id="icMsg" style="margin-top:8px">Icon chính của app là <b>Vạn Niên</b>. Chọn mẫu khác hoặc ảnh của bạn rồi bấm “Đặt ra màn hình chính” để tạo icon mở app với hình đó. Có thể gom icon gốc vào thư mục cho gọn.</div>
     </div>
-
-    <div class="grp">Cộng đồng</div>
-    <div class="card" id="dlCard">
-      <div class="sec">LƯỢT TẢI APP</div>
-      <div class="secrow"><div><div class="dlbig" id="dlTotal">–</div><div class="muted" id="dlSub">Tổng lượt tải file cài đặt từ trang phát hành</div></div><button class="small" id="dlMore">Chi tiết</button></div>
-    </div>
-    <div class="card" id="gyCard">
-      <div class="sec">HÒM THƯ GÓP Ý</div>
-      <div class="muted" id="gyInfo">Gửi góp ý, báo lỗi, ý tưởng cho người làm app.</div>
-      <div class="row2" style="margin-top:10px"><button class="small primary" id="gyWrite">Viết góp ý</button><button class="small" id="gyInbox">Hòm thư</button></div>
-    </div>
-
-    <div class="grp">Dữ liệu & ứng dụng</div>
+    <div class="sgrp" data-g="saoluu">
+      <button class="sgh" aria-expanded="false"><span class="sgi">💾</span><span class="sgt"><b>Sao lưu & khôi phục</b><small>Tự sao lưu · khôi phục · chuyển máy</small></span><i class="sgc">›</i></button>
+      <div class="sgb">
     <div class="card">
       <div class="sec">SAO LƯU &amp; KHÔI PHỤC</div>
       <div class="muted" style="margin-bottom:8px">Gồm ngày sinh, gia đình, sổ giỗ, nhắc việc, dữ liệu Gia lễ, châm ngôn của bạn, cài đặt, kiểu widget.</div>
@@ -282,16 +304,32 @@
       <div class="row2" style="margin-top:8px"><button class="small" id="bkExport">Gửi bản sao lưu (Zalo, Drive…)</button><button class="small" id="bkImport">Dán nội dung sao lưu</button></div>
       <div id="bkBox" hidden><textarea id="bkText" rows="5" placeholder="Dán nội dung sao lưu vào đây" aria-label="Nội dung sao lưu"></textarea><button class="small" id="bkApply">Khôi phục</button></div>
     </div>
+      </div>
+    </div>
+    <div class="sgrp" data-g="ungdung">
+      <button class="sgh" aria-expanded="false"><span class="sgi">ℹ️</span><span class="sgt"><b>Ứng dụng & hỗ trợ</b><small>Cập nhật · lượt tải · hòm thư góp ý · báo lỗi</small></span><i class="sgc">›</i></button>
+      <div class="sgb">
     <div class="card">
       <div class="sec">CẬP NHẬT ỨNG DỤNG</div>
       <div class="secrow"><div class="muted" id="updInfo">Phiên bản …</div><button class="small" id="updCheck">Kiểm tra</button></div>
       <button class="small primary" id="updOpen" hidden>Xem &amp; cập nhật</button>
+    </div>
+    <div class="card" id="dlCard">
+      <div class="sec">LƯỢT TẢI APP</div>
+      <div class="secrow"><div><div class="dlbig" id="dlTotal">–</div><div class="muted" id="dlSub">Tổng lượt tải file cài đặt từ trang phát hành</div></div><button class="small" id="dlMore">Chi tiết</button></div>
+    </div>
+    <div class="card" id="gyCard">
+      <div class="sec">HÒM THƯ GÓP Ý</div>
+      <div class="muted" id="gyInfo">Gửi góp ý, báo lỗi, ý tưởng cho người làm app.</div>
+      <div class="row2" style="margin-top:10px"><button class="small primary" id="gyWrite">Viết góp ý</button><button class="small" id="gyInbox">Hòm thư</button></div>
     </div>
     <div class="card">
       <div class="sec">BÁO LỖI</div>
       <div class="muted" id="logInfo"></div>
       <div class="row2" style="margin-top:10px"><button class="small" id="logView">Xem</button><button class="small" id="logSend">Gửi đi</button><button class="small" id="logClear">Xóa</button></div>
       <pre class="log" id="logText" hidden></pre>
+    </div>
+      </div>
     </div>
     <div class="note">Giao diện sáng/tối tự theo cài đặt của máy.<br>Lịch Việt <span id="verNote">3.3</span> · Liquid Glass · Âm lịch theo thuật toán thiên văn, múi giờ GMT+7<br>Mã nguồn: github.com/HP-wukoong/LICH_HP<br>Hiệu ứng nút: Sakuga VFX © Justin Finkelman (giấy phép MIT)</div>
   </section>
@@ -474,6 +512,7 @@
 <script src="giale.js"></script>
 <script src="tienich.js"></script>
 <script src="congdong.js"></script>
+<script src="wxplus.js"></script>
 <script src="anime.js"></script>
 </body>
 </html>

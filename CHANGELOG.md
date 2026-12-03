@@ -1,5 +1,17 @@
 # Nhật ký thay đổi
 
+## 3.13.0
+- Phông chữ: 27 phông chữ thường chia nhóm (Không chân, Hiện đại, Tròn thân thiện, Có chân) + 14 phông trang trí, đều đủ dấu tiếng Việt; xem trước ngay trong Cài đặt.
+- Sửa mất dấu/cắt nét ở chữ lớn (tiêu đề, giờ, ngày âm) khi đổi phông; tự co chữ lại sau khi phông nạp xong. Có bài kiểm tra tự động cho mọi phông (không mất dấu, không cắt nét, không chữ chồng chữ).
+- Cài đặt chia 7 nhóm đóng/mở: Cá nhân & gia đình · Thông báo & lịch · Giao diện · Widget · Thời tiết · Sao lưu · Ứng dụng & hỗ trợ; nhớ nhóm đang mở; tìm kiếm tự mở đúng nhóm.
+- Thời tiết chi tiết, sát thực tế:
+  - Đối chiếu 4 mô hình (ECMWF, GFS, ICON, JMA): chỉ báo "có mưa" khi đa số mô hình đồng ý, ghi rõ số mô hình đồng ý; 1 nguồn báo thì ghi "ít khả năng".
+  - Số thực đo METAR từ trạm sân bay gần nhất, báo khi dự báo lệch nhiều so với thực đo.
+  - Nhận định hôm nay (nhiệt độ, mưa lúc nào – bao nhiêu mm, nắng/râm, gió hướng – giật, UV, sương mù), bảng theo buổi Sáng/Trưa/Chiều/Tối, 24 giờ có lượng mưa – gió – độ đồng thuận.
+  - Gió, nắng & không khí: gió, gió giật, mây, độ ẩm, UV, giờ nắng, tầm nhìn, mọc/lặn.
+  - Quanh bạn (~20 km, 8 hướng): nơi nào mưa, lúc nào.
+  - Toàn quốc theo khu vực: bản đồ nhiệt ~80 điểm (gắn tỉnh mới, có Hoàng Sa, Trường Sa) và danh sách theo 8 vùng – nhiệt độ, mưa khung giờ nào, gió; xem hôm nay/ngày mai.
+
 ## 3.12.0
 - Icon Vạn Niên làm lại từ bản tách nền gốc (nét hơn, viền sạch).
 - Đầu trang Hôm nay sắp xếp lại: hàng trên là thứ + tuần và các nút gọn, hàng dưới là ngày lớn trọn một dòng (không còn vỡ 3 dòng khi chữ to).

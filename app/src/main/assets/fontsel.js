@@ -7,20 +7,33 @@
   function kvGet(k, d) { try { var s = NB ? call("getKV", "", k) : localStorage.getItem("kv_" + k); return s ? JSON.parse(s) : d; } catch (e) { return d; } }
   function kvSet(k, v) { var s = JSON.stringify(v); if (NB) call("setKV", null, k, s); else try { localStorage.setItem("kv_" + k, s); } catch (e) { } }
   var SYS = 'system-ui,-apple-system,"Roboto","Segoe UI",sans-serif';
+  function F(id, name, fam, fb, grp) { return { id: id, name: name, css: "'LV " + fam + "'," + fb, grp: grp }; }
+  var SERIF = 'Georgia,"Times New Roman",serif', CUR = "cursive";
   var BODY = [
-    { id: "sys", name: "Hệ thống", css: SYS },
-    { id: "roboto", name: "Roboto", css: "'LV Roboto'," + SYS },
-    { id: "bvp", name: "Be Vietnam Pro", css: "'LV Be Vietnam Pro'," + SYS }
+    { id: "sys", name: "Hệ thống", css: SYS, grp: "Không chân (dễ đọc)" },
+    F("roboto", "Roboto", "Roboto", SYS, "Không chân (dễ đọc)"), F("bvp", "Be Vietnam Pro", "Be Vietnam Pro", SYS, "Không chân (dễ đọc)"),
+    F("inter", "Inter", "Inter", SYS, "Không chân (dễ đọc)"), F("notosans", "Noto Sans", "Noto Sans", SYS, "Không chân (dễ đọc)"),
+    F("opensans", "Open Sans", "Open Sans", SYS, "Không chân (dễ đọc)"), F("sourcesans", "Source Sans 3", "Source Sans 3", SYS, "Không chân (dễ đọc)"),
+    F("arimo", "Arimo (kiểu Arial)", "Arimo", SYS, "Không chân (dễ đọc)"), F("lexend", "Lexend", "Lexend", SYS, "Không chân (dễ đọc)"),
+    F("mulish", "Mulish", "Mulish", SYS, "Không chân (dễ đọc)"), F("worksans", "Work Sans", "Work Sans", SYS, "Không chân (dễ đọc)"),
+    F("manrope", "Manrope", "Manrope", SYS, "Hiện đại"), F("jakarta", "Plus Jakarta Sans", "Plus Jakarta Sans", SYS, "Hiện đại"),
+    F("montserrat", "Montserrat", "Montserrat", SYS, "Hiện đại"), F("raleway", "Raleway", "Raleway", SYS, "Hiện đại"),
+    F("barlow", "Barlow", "Barlow", SYS, "Hiện đại"), F("signika", "Signika", "Signika", SYS, "Hiện đại"),
+    F("condensed", "Roboto Condensed (hẹp)", "Roboto Condensed", SYS, "Hiện đại"), F("josefin", "Josefin Sans", "Josefin Sans", SYS, "Hiện đại"),
+    F("nunito", "Nunito", "Nunito", SYS, "Tròn, thân thiện"), F("quicksand", "Quicksand", "Quicksand", SYS, "Tròn, thân thiện"),
+    F("comfortaa", "Comfortaa", "Comfortaa", SYS, "Tròn, thân thiện"), F("baloo", "Baloo 2", "Baloo 2", SYS, "Tròn, thân thiện"),
+    F("notoserif", "Noto Serif", "Noto Serif", SERIF, "Có chân (kiểu sách báo)"), F("lora", "Lora", "Lora", SERIF, "Có chân (kiểu sách báo)"),
+    F("merriweather", "Merriweather", "Merriweather", SERIF, "Có chân (kiểu sách báo)"), F("robotoslab", "Roboto Slab", "Roboto Slab", SERIF, "Có chân (kiểu sách báo)")
   ];
   var DISP = [
-    { id: "same", name: "Như chữ thường", css: "" },
-    { id: "playfair", name: "Playfair (kiểu Hatton)", css: "'LV Playfair',Georgia,serif" },
-    { id: "dancing", name: "Dancing Script", css: "'LV Dancing Script',cursive" },
-    { id: "vibes", name: "Great Vibes (chữ ký)", css: "'LV Great Vibes',cursive" },
-    { id: "pacifico", name: "Pacifico (cọ dày)", css: "'LV Pacifico',cursive" },
-    { id: "lobster", name: "Lobster", css: "'LV Lobster',cursive" },
-    { id: "charm", name: "Charm", css: "'LV Charm',cursive" },
-    { id: "roboto", name: "Roboto", css: "'LV Roboto'," + SYS }
+    { id: "same", name: "Như chữ thường", css: "", grp: "" },
+    F("playfair", "Playfair (kiểu Hatton)", "Playfair", SERIF, "Sang trọng"), F("notoserif", "Noto Serif", "Noto Serif", SERIF, "Sang trọng"),
+    F("lora", "Lora", "Lora", SERIF, "Sang trọng"), F("merriweather", "Merriweather", "Merriweather", SERIF, "Sang trọng"),
+    F("montserrat", "Montserrat", "Montserrat", SYS, "Mạnh, hiện đại"), F("baloo", "Baloo 2", "Baloo 2", SYS, "Mạnh, hiện đại"),
+    F("condensed", "Roboto Condensed", "Roboto Condensed", SYS, "Mạnh, hiện đại"), F("comfortaa", "Comfortaa", "Comfortaa", SYS, "Mạnh, hiện đại"),
+    F("dancing", "Dancing Script", "Dancing Script", CUR, "Viết tay"), F("vibes", "Great Vibes (chữ ký)", "Great Vibes", CUR, "Viết tay"),
+    F("pacifico", "Pacifico (cọ dày)", "Pacifico", CUR, "Viết tay"), F("lobster", "Lobster", "Lobster", CUR, "Viết tay"),
+    F("charm", "Charm", "Charm", CUR, "Viết tay")
   ];
   var cfg = kvGet("font", { body: "sys", disp: "same" });
   var loaded = {};
@@ -51,6 +64,8 @@
     if (window.LV && LV.fitText) setTimeout(function () { document.fonts && document.fonts.ready.then(function () { LV.fitText(); }); }, 0);
   }
   apply();
+  // Phông nạp xong (thường chậm hơn lần vẽ đầu) → đo lại để chữ lớn tự co cho vừa, không tràn/cắt
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { if (window.LV && LV.fitText) LV.fitText(); });
 
   /* ---------- giao diện trong Cài đặt ---------- */
   var box = document.getElementById("fontCard"); if (!box) return;
@@ -63,10 +78,21 @@
   function render() {
     var us = users();
     us.forEach(function (u) { loadUser(u.id); });
-    $("fBody").innerHTML = BODY.map(function (f) { return chip("body", f.id, f.name, f.css, cfg.body === f.id); }).join("") +
-      us.map(function (u) { return chip("body", "u:" + u.id, u.name, "'" + uFam(u.id) + "'", cfg.body === "u:" + u.id); }).join("");
-    $("fDisp").innerHTML = DISP.map(function (f) { return chip("disp", f.id, f.name, f.css, cfg.disp === f.id); }).join("") +
-      us.map(function (u) { return chip("disp", "u:" + u.id, u.name, "'" + uFam(u.id) + "'", cfg.disp === "u:" + u.id); }).join("");
+    function grouped(slot, list) {
+      var html = "", g = null;
+      list.forEach(function (f) {
+        if (f.grp !== g) { if (g !== null) html += "</div>"; g = f.grp; html += (g ? '<div class="fgh">' + esc(g) + "</div>" : "") + '<div class="chips fchips">'; }
+        html += chip(slot, f.id, f.name, f.css, cfg[slot] === f.id);
+      });
+      html += "</div>";
+      if (us.length) html += '<div class="fgh">Phông của bạn</div><div class="chips fchips">' +
+        us.map(function (u) { return chip(slot, "u:" + u.id, u.name, "'" + uFam(u.id) + "'", cfg[slot] === "u:" + u.id); }).join("") + "</div>";
+      return html;
+    }
+    $("fBody").innerHTML = grouped("body", BODY);
+    $("fDisp").innerHTML = grouped("disp", DISP);
+    var cur = function (slot, list) { var v = cfg[slot]; if (v && v.indexOf("u:") === 0) { var u = us.filter(function (x) { return "u:" + x.id === v; })[0]; return u ? u.name : "Phông của bạn"; } for (var i = 0; i < list.length; i++) if (list[i].id === v) return list[i].name; return list[0].name; };
+    $("fBodyCur").textContent = cur("body", BODY); $("fDispCur").textContent = cur("disp", DISP);
     $("fMine").innerHTML = us.length ? '<div class="muted" style="margin:10px 2px 4px">Phông đã nạp (chạm ✕ để xóa):</div>' + us.map(function (u) {
       return '<div class="frow"><span style="font-family:\'' + uFam(u.id) + "'\">" + esc(u.name) + '</span><small>' + u.kb + ' KB</small><button class="small fdel" data-id="' + esc(u.id) + '" aria-label="Xóa">✕</button></div>';
     }).join("") : "";

@@ -37,6 +37,21 @@
     openUrl: function (u) { L("open:" + u); },
     getCrashLog: function () { return store.log; }, clearCrashLog: function () { store.log = ""; },
     logJsError: function (m) { store.log += "2026-11-28 22:00:00  JS " + m + "\n"; L("jserr:" + m); },
+    loadRegional: function (kind) {
+      setTimeout(function () {
+        var pts = kind === "near" ? ["Tây Bắc", "Bắc", "Đông Bắc", "Tây", "Tại chỗ", "Đông", "Tây Nam", "Nam", "Đông Nam"].map(function (n, i) { return { name: n, lat: 14, lon: 108, d: i === 4 ? 0 : 20 }; }) : (M.vnpts || []);
+        var now = new Date(); now.setMinutes(0, 0, 0); var t0 = new Date(now); t0.setHours(0);
+        function iso(d) { var p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":00"; }
+        var data = pts.map(function (p, i) {
+          var hi = Math.round(36 - (p.lat - 8) * 0.9 - (p.reg === "Tây Nguyên" ? 6 : 0)), wet = (i % 3 === 0);
+          var times = [], pr = [], pp = []; for (var h = 0; h < 48; h++) { var d = new Date(t0.getTime() + h * 3600e3); times.push(iso(d)); var r = wet && (d.getHours() >= 15 && d.getHours() < 18); pr.push(r ? 2 : 0); pp.push(r ? 75 : 10); }
+          return { current: { temperature_2m: hi - 3, weather_code: wet ? 61 : 2, wind_speed_10m: 8 + i % 15, wind_direction_10m: (i * 40) % 360, is_day: 1 },
+            hourly: { time: times, precipitation: pr, precipitation_probability: pp },
+            daily: { temperature_2m_min: [hi - 9, hi - 8], temperature_2m_max: [hi, hi + 1], weather_code: [wet ? 80 : 2, 3], precipitation_probability_max: [wet ? 75 : 10, 30], precipitation_sum: [wet ? 6 : 0, 1], wind_speed_10m_max: [10 + i % 30, 12], wind_gusts_10m_max: [20 + i % 40, 25] } };
+        });
+        LV.onRegional({ ok: true, kind: kind, ts: Date.now(), pts: pts, data: data });
+      }, 40);
+    },
     loadDownloadStats: function () { setTimeout(function () { LV.onDlStats({ ok: true, total: 1234, latest: "3.10.3", versions: [{ v: "3.10.3", n: 40, date: "2026-12-02" }, { v: "3.10.2", n: 310, date: "2026-12-02" }, { v: "3.10.0", n: 884, date: "2026-11-30" }] }); }, 30); },
     loadFeedback: function () { setTimeout(function () { LV.onFeedback({ ok: true, items: [{ n: 12, title: "Góp ý: Thêm lịch tiết khí", body: "Mong app có thêm…", state: "open", comments: 1, date: "2026-12-01", url: "https://github.com/HP-wukoong/LICH_HP/issues/12" }, { n: 9, title: "Báo lỗi: widget trống", body: "", state: "closed", comments: 2, date: "2026-11-30", url: "https://github.com/HP-wukoong/LICH_HP/issues/9" }] }); }, 30); },
     sendFeedbackGithub: function (k, t, b) { window.__gy = { k: k, t: t, b: b }; L("gyGh"); },
@@ -52,7 +67,7 @@
     backupNow: function () { var o = JSON.parse(this.getBackupInfo()); o.last = Date.now(); o.name = "LichViet-saoluu-test.json"; sessionStorage.setItem("mockBk", JSON.stringify(o)); return o.name; },
     pickBackup: function () { setTimeout(function () { LV.onBackupPicked(AndroidBridge.exportSettings ? AndroidBridge.exportSettings() : ""); }, 50); },
     testNotifLater: function (s) { L("testNotifLater:" + s); }, openAutoStart: function () { L("openAutoStart"); },
-    getKV: function (k) { var v = sessionStorage.getItem("mockKV_" + k); if (v === null && k === "onboard" && !sessionStorage.getItem("mockFresh")) return "1"; return v || ""; },
+    getKV: function (k) { var v = sessionStorage.getItem("mockKV_" + k); if (v === null && k === "setopen") return '"all"'; if (v === null && k === "onboard" && !sessionStorage.getItem("mockFresh")) return "1"; return v || ""; },
     speak: function (s) { window.__spoken = s; L("speak"); return "ok"; }, stopSpeak: function () {}, setKV: function (k, v) { sessionStorage.setItem("mockKV_" + k, v); return true; },
     getMyQuotes: function () { return sessionStorage.getItem("mockMyQ") || "{}"; }, setMyQuotes: function (t, m) { sessionStorage.setItem("mockMyQ", JSON.stringify({ text: t, mode: m })); L("setMyQuotes"); },
     getTinChu: function () { return sessionStorage.getItem("mockTC") || "{}"; }, setTinChu: function (s) { sessionStorage.setItem("mockTC", s); },

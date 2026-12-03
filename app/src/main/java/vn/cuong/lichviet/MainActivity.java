@@ -349,6 +349,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void setBackupFreq(String f) { AutoBackup.setFreq(MainActivity.this, f); }
         @JavascriptInterface public String backupNow() { String n = AutoBackup.run(MainActivity.this); return n == null ? "" : n; }
         /* ---- cộng đồng: lượt tải, góp ý, icon riêng ---- */
+        @JavascriptInterface public void loadRegional(final String kind, final boolean force) {
+            new Thread(() -> { String s = WeatherPlus.regional(MainActivity.this, kind, force); js("window.LV && LV.onRegional && LV.onRegional(" + s + ")"); }, "wx-reg").start();
+        }
         @JavascriptInterface public void loadDownloadStats() {
             new Thread(() -> { String s = CongDong.downloadStats(MainActivity.this); js("window.LV && LV.onDlStats && LV.onDlStats(" + s + ")"); }, "dl-stats").start();
         }
@@ -591,8 +594,12 @@ public class MainActivity extends Activity {
             return "";
         }
         try {
-            return new JSONObject().put("w", new JSONObject(raw)).put("place", Weather.place(this)).put("ts", Weather.cachedTs(this))
-                .put("model", Weather.model(this)).put("fixed", Weather.isFixed(this)).toString();
+            JSONObject o = new JSONObject().put("w", new JSONObject(raw)).put("place", Weather.place(this)).put("ts", Weather.cachedTs(this))
+                .put("model", Weather.model(this)).put("fixed", Weather.isFixed(this));
+            String cons = Weather.prefs(this).getString("w_cons", null), obs = Weather.prefs(this).getString("w_obs", null);
+            try { if (cons != null) o.put("cons", new JSONObject(cons)); } catch (Exception ignored) { }
+            try { if (obs != null) o.put("obs", new JSONObject(obs)); } catch (Exception ignored) { }
+            return o.toString();
         } catch (Exception e) {
             return "";
         }

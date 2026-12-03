@@ -11,6 +11,36 @@
   function kvSet(k, v) { call("setKV", null, k, JSON.stringify(v)); }
   function chipsOn(box, v) { box.querySelectorAll(".chp").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === v); }); }
 
+  /* ---------- Cài đặt: nhóm đóng/mở (nhớ trạng thái) ---------- */
+  var GRPS = [].slice.call(document.querySelectorAll(".sgrp"));
+  var openSet = kvGet("setopen", []);
+  function isOpen(g) { return openSet === "all" || (Array.isArray(openSet) && openSet.indexOf(g.dataset.g) >= 0); }
+  function setGrp(g, on, save) {
+    g.classList.toggle("open", on); g.querySelector(".sgh").setAttribute("aria-expanded", on ? "true" : "false");
+    if (save) { openSet = GRPS.filter(function (x) { return x.classList.contains("open"); }).map(function (x) { return x.dataset.g; }); kvSet("setopen", openSet); }
+    syncAll();
+    if (on && g.dataset.g === "ungdung") maybeLoadDl();
+    if (on && window.LV && LV.fitText) setTimeout(LV.fitText, 0);
+  }
+  function syncAll() { var all = GRPS.every(function (x) { return x.classList.contains("open"); }); $("sgAll").textContent = all ? "Thu gọn tất cả" : "Mở tất cả"; }
+  GRPS.forEach(function (g) {
+    g.classList.toggle("open", isOpen(g));
+    g.querySelector(".sgh").onclick = function () {
+      var on = !g.classList.contains("open"); setGrp(g, on, true);
+      if (on) setTimeout(function () { g.scrollIntoView({ block: "start", behavior: "smooth" }); }, 30);
+    };
+  });
+  $("sgAll").onclick = function () { var all = GRPS.every(function (x) { return x.classList.contains("open"); }); GRPS.forEach(function (g) { setGrp(g, !all, false); }); setGrp(GRPS[0], !all, true); };
+  /** Mở nhóm chứa phần tử cài đặt rồi cuộn tới (dùng cho tìm kiếm, lối tắt). */
+  LV.revealSetting = function (el) {
+    if (typeof el === "string") el = $(el);
+    if (!el) return;
+    var g = el.closest && el.closest(".sgrp");
+    if (g && !g.classList.contains("open")) setGrp(g, true, true);
+    setTimeout(function () { el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60);
+  };
+  syncAll();
+
   /* ---------- bảng trượt ---------- */
   var SHEETS = ["dlSheet", "gySheet"];
   function openSheet(id) { $(id).hidden = false; history.pushState({ sheet: 1, cd: id }, ""); }
@@ -76,8 +106,8 @@
   $("dlMore").onclick = function () { openSheet("dlSheet"); if (!dlData || !dlData.ok) loadDl(); };
   $("dlReload").onclick = loadDl;
   var dlLoaded = false;
-  function maybeLoadDl() { if (!dlLoaded && $("tab-set").classList.contains("active") && NB) { dlLoaded = true; loadDl(); } }
-  document.addEventListener("click", function () { setTimeout(maybeLoadDl, 50); }, true);
+  function maybeLoadDl() { if (!dlLoaded && NB && $("dlCard").offsetParent) { dlLoaded = true; loadDl(); } }
+  document.addEventListener("click", function () { setTimeout(maybeLoadDl, 80); }, true);
 
   /* ---------- hòm thư góp ý ---------- */
   function gyTab(v) {

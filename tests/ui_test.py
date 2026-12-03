@@ -1,6 +1,6 @@
 """Kiểm thử giao diện trong Chrome headless với bridge Android giả lập.
 Chạy: python3 tests/ui_test.py [thư_mục_ảnh]  (cần: pip install playwright; Chrome/Chromium)"""
-import json, math, os, sys, time, datetime, shutil
+import json, re, math, os, sys, time, datetime, shutil
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,16 +13,36 @@ def weather_payload():
     now = datetime.datetime.now().replace(minute=0, second=0, microsecond=0)
     H = [now + datetime.timedelta(hours=i - now.hour) for i in range(168)]
     codes = [0, 1, 2, 3, 61, 80, 95, 2, 1, 0, 3, 63]
+    hrs = [h.hour for h in H]
+    rain = [1 if 14 <= x < 17 else 0 for x in hrs]
     w = {"current": {"time": now.strftime("%Y-%m-%dT%H:00"), "temperature_2m": 24.6, "relative_humidity_2m": 78, "apparent_temperature": 26.1,
-                     "weather_code": 2, "wind_speed_10m": 9.4, "is_day": 0, "precipitation": 0},
+                     "weather_code": 2, "wind_speed_10m": 9.4, "wind_gusts_10m": 21, "wind_direction_10m": 65, "cloud_cover": 45, "is_day": 0, "precipitation": 0},
          "hourly": {"time": [h.strftime("%Y-%m-%dT%H:00") for h in H], "temperature_2m": [22 + 4 * math.sin(i / 24 * 6.28) for i in range(168)],
-                    "weather_code": [codes[i % 12] for i in range(168)], "precipitation_probability": [(i * 13) % 100 for i in range(168)],
-                    "precipitation": [0.2] * 168, "is_day": [1 if 6 <= h.hour < 18 else 0 for h in H]},
+                    "apparent_temperature": [24 + 5 * math.sin(i / 24 * 6.28) for i in range(168)],
+                    "weather_code": [80 if rain[i] else codes[i % 12] % 4 for i in range(168)], "precipitation_probability": [70 if rain[i] else 10 for i in range(168)],
+                    "precipitation": [1.6 if rain[i] else 0 for i in range(168)], "is_day": [1 if 6 <= h.hour < 18 else 0 for h in H],
+                    "cloud_cover": [30 + (i * 7) % 60 for i in range(168)], "wind_speed_10m": [8 + (i * 3) % 18 for i in range(168)],
+                    "wind_gusts_10m": [18 + (i * 5) % 25 for i in range(168)], "wind_direction_10m": [(i * 25) % 360 for i in range(168)],
+                    "uv_index": [max(0, 9 * math.sin((x - 6) / 12 * 3.14)) if 6 <= x <= 18 else 0 for x in hrs], "relative_humidity_2m": [70] * 168,
+                    "visibility": [800 if 5 <= x <= 7 else 20000 for x in hrs]},
          "daily": {"time": [(now + datetime.timedelta(days=k)).strftime("%Y-%m-%d") for k in range(7)], "weather_code": [2, 61, 80, 3, 1, 95, 0],
                    "temperature_2m_max": [29, 28, 27, 30, 31, 26, 28], "temperature_2m_min": [21, 22, 20, 21, 23, 22, 20],
-                   "precipitation_probability_max": [20, 80, 60, 10, 5, 90, 0], "precipitation_sum": [0, 5, 3, 0, 0, 12, 0],
-                   "sunrise": ["2026-11-28T06:05"] * 7, "sunset": ["2026-11-28T17:22"] * 7, "uv_index_max": [7, 5, 6, 8, 9, 3, 7]}}
-    return json.dumps({"w": w, "place": "Phường Hội Phú, Pleiku", "ts": int(time.time() * 1000)})
+                   "precipitation_probability_max": [20, 80, 60, 10, 5, 90, 0], "precipitation_sum": [4.8, 5, 3, 0, 0, 12, 0], "precipitation_hours": [3, 4, 2, 0, 0, 6, 0],
+                   "sunrise": ["2026-11-28T06:05"] * 7, "sunset": ["2026-11-28T17:22"] * 7, "uv_index_max": [7, 5, 6, 8, 9, 3, 7],
+                   "wind_speed_10m_max": [22, 18, 30, 12, 9, 41, 15], "wind_gusts_10m_max": [38, 30, 52, 20, 18, 70, 25], "wind_direction_10m_dominant": [60, 90, 45, 180, 200, 30, 70],
+                   "sunshine_duration": [21600, 10000, 9000, 30000, 32000, 3000, 25000]}}
+    models = ["ecmwf_ifs", "gfs_seamless", "icon_seamless", "jma_seamless"]
+    ch = {"time": w["hourly"]["time"][:72]}
+    for k, m in enumerate(models):
+        ch["precipitation_" + m] = [(1.2 if (rain[i] and k < 3) else 0) for i in range(72)]
+        ch["temperature_2m_" + m] = w["hourly"]["temperature_2m"][:72]
+    cons = {"hourly": ch, "models": models}
+    obs = {"id": "VVPK", "name": "Sân bay Pleiku", "km": 6, "t": 27.0, "wdir": 70, "wspd": 13, "wgst": None, "wx": "", "clouds": [{"cover": "SCT", "base": 2000}], "ts": int(time.time() * 1000) - 1800000}
+    return json.dumps({"w": w, "place": "Phường Hội Phú, Pleiku", "ts": int(time.time() * 1000), "cons": cons, "obs": obs})
+
+def vn_points():
+    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app/src/main/java/vn/cuong/lichviet/WeatherPlus.java"), encoding="utf-8").read()
+    return [{"name": a, "prov": b, "reg": c, "lat": float(d), "lon": float(e)} for a, b, c, d, e in re.findall(r'\{"([^"]+)", "([^"]+)", "([^"]+)", ([\d.]+), ([\d.]+)\}', src)]
 
 errors = []
 def chrome():
@@ -34,7 +54,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome(), args=["--allow-file-access-from-files"])
     def page(dark=False, width=393, extra=None):
         ctx = b.new_context(viewport={"width": width, "height": 852}, device_scale_factor=2, is_mobile=True, has_touch=True)
-        m = {"dark": dark, "payload": weather_payload()}
+        m = {"dark": dark, "payload": weather_payload(), "vnpts": vn_points()}
         if extra: m.update(extra)
         ctx.add_init_script("window.__mock=" + json.dumps(m) + ";" + MOCK)
         pg = ctx.new_page(); tag = f"{'dark' if dark else 'light'}{width}"
@@ -488,7 +508,7 @@ with sync_playwright() as p:
     expect(pg.input_value("#remD") == "23" and pg.input_value("#remM") == "10", "Nhắc việc từ lịch không điền sẵn ngày âm")
     pg.go_back(); pg.wait_for_timeout(300)
     pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
-    expect(pg.locator("#tab-set .grp").count() == 6, "Cài đặt chưa chia nhóm")
+    expect(pg.locator("#tab-set .sgrp").count() == 7, "Cài đặt chưa chia nhóm")
     ctx.close()
 
     # ---- Gia lễ: mở từng công cụ ----
@@ -617,12 +637,54 @@ with sync_playwright() as p:
     expect(not pg.is_visible("#vkSheet"), "Back không đóng bảng văn khấn")
     ctx.close()
 
+    # thời tiết chi tiết
+    ctx, pg, tag = page()
+    pg.click('nav.bottom button[data-tab="tab-weather"]'); pg.wait_for_timeout(900)
+    s = pg.inner_text("#wxSumTx")
+    expect("Nhiệt độ" in s and ("14h–17h" in s or "khoảng 14h" in s or "Không mưa" in s or "Mưa" in s), "Nhận định thời tiết thiếu: " + s[:200])
+    if datetime.datetime.now().hour < 14: expect("3/4 mô hình" in s, "Nhận định không nêu độ đồng thuận mưa: " + s[:200])
+    expect("Sân bay Pleiku" in pg.inner_text("#wxObs"), "Không hiện số thực đo trạm gần nhất")
+    expect(pg.locator("#wxParts > div").count() == 4, "Thiếu bảng theo buổi")
+    expect(pg.locator("#wxDet > div").count() == 8, "Thiếu ô gió/nắng/không khí")
+    expect(pg.locator("#wxNear .near9 > div").count() == 9, "Thiếu lưới quanh bạn")
+    expect(pg.locator("#wxVnMap circle").count() >= 70 and pg.locator("#wxVnList details.vreg").count() == 8, "Bản đồ/danh sách khu vực thiếu")
+    expect("Hoàng Sa" in pg.inner_html("#wxVnMap") and "Trường Sa" in pg.inner_html("#wxVnMap"), "Bản đồ thiếu Hoàng Sa/Trường Sa")
+    pg.screenshot(path=f"{OUT}/wx_top.png")
+    pg.locator("#wxParts").scroll_into_view_if_needed(); pg.screenshot(path=f"{OUT}/wx_parts.png")
+    pg.locator("#wxNearCard").scroll_into_view_if_needed(); pg.screenshot(path=f"{OUT}/wx_near.png")
+    pg.click('#wxVnList details.vreg >> nth=6'); pg.locator("#wxVnCard").scroll_into_view_if_needed(); pg.wait_for_timeout(200); pg.screenshot(path=f"{OUT}/wx_vn.png", full_page=False)
+    pg.evaluate("document.getElementById('wxVnList').scrollIntoView()"); pg.wait_for_timeout(150); pg.screenshot(path=f"{OUT}/wx_vn_list.png")
+    pg.click('#wxVnDay .chp[data-v="1"]'); pg.wait_for_timeout(150)
+    check_overflow(pg, tag, "weather-plus")
+    ctx.close()
+
+    # cài đặt: nhóm đóng/mở
+    ctx = b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctx.add_init_script("window.__mock={};" + open(f"{ROOT}/tests/mock-bridge.js").read() + ";if(!sessionStorage.getItem('mockKV_setopen'))sessionStorage.setItem('mockKV_setopen','[]')")
+    pg = ctx.new_page(); pg.on("pageerror", lambda e: errors.append(f"[sgrp] {e}"))
+    pg.goto(f"file://{ASSETS}/index.html"); pg.wait_for_timeout(600)
+    pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
+    expect(pg.locator(".sgrp.open").count() == 0 and not pg.is_visible("#birth"), "Nhóm cài đặt không thu gọn mặc định")
+    pg.screenshot(path=f"{OUT}/set_groups.png")
+    pg.click('.sgrp[data-g="giaodien"] .sgh'); pg.wait_for_timeout(250)
+    expect(pg.is_visible("#fontCard") and not pg.is_visible("#birth"), "Mở nhóm Giao diện sai")
+    pg.screenshot(path=f"{OUT}/set_group_giaodien.png")
+    pg.reload(); pg.wait_for_timeout(600); pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
+    expect(pg.is_visible("#fontCard"), "Không nhớ nhóm đang mở")
+    pg.evaluate("LV.revealSetting('birth')"); pg.wait_for_timeout(300)
+    expect(pg.is_visible("#birth"), "Tìm tới cài đặt không tự mở nhóm")
+    pg.click("#sgAll"); pg.wait_for_timeout(200)
+    expect(pg.locator(".sgrp.open").count() == 7, "Nút Mở tất cả không chạy")
+    ctx.close()
+
     # phông chữ + đầu trang
     ctx, pg, tag = page()
     expect(pg.evaluate("document.getElementById('hDate').getBoundingClientRect().height") < 50, "Ngày lớn ở đầu trang bị xuống dòng")
     pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
     pg.locator("#fontCard").scroll_into_view_if_needed()
+    pg.evaluate("document.querySelectorAll('#fontCard details').forEach(d=>d.open=true)")
     pg.click('#fBody .fchip[data-v="bvp"]'); pg.click('#fDisp .fchip[data-v="playfair"]'); pg.wait_for_timeout(400)
+    expect(pg.inner_text("#fBodyCur") == "Be Vietnam Pro" and pg.locator("#fBody .fchip").count() >= 27, "Danh sách phông chữ thường thiếu")
     fam = pg.evaluate("getComputedStyle(document.getElementById('hDate')).fontFamily")
     expect("Playfair" in fam and "Be Vietnam" in pg.evaluate("getComputedStyle(document.body).fontFamily"), "Không áp phông đã chọn: " + fam)
     expect(pg.evaluate("document.fonts.check(\"700 20px 'LV Playfair'\", 'Ngày Âm lịch')"), "Phông Playfair (có dấu tiếng Việt) chưa nạp được")

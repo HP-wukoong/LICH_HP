@@ -174,7 +174,7 @@
     var t = tuoiInfo(), n = focusDate();
     if (!t) {
       $("ageCard").innerHTML = '<div class="age"><div class="av">?</div><div class="m"><b>Xem ngày tốt xấu theo tuổi</b><div class="s">Nhập ngày sinh một lần trong Cài đặt</div></div><button class="small">Nhập</button></div>';
-      $("ageCard").onclick = function () { openTab("tab-set"); setTimeout(function () { $("birth").focus(); }, 200); };
+      $("ageCard").onclick = function () { openTab("tab-set"); setTimeout(function () { if (LV.revealSetting) LV.revealSetting("birth"); $("birth").focus(); }, 200); };
       return;
     }
     var r = Lunar.danhGia(n.getDate(), n.getMonth() + 1, n.getFullYear(), t.chi);
@@ -318,7 +318,7 @@
     var n = focusDate(), r = Lunar.danhGia(n.getDate(), n.getMonth() + 1, n.getFullYear(), t.chi);
     $("ageProfile").innerHTML = '<div class="av">' + t.chiName + '</div><div class="m"><div class="s">Ngày sinh ' + t.birth + " · ÂL " + t.birthLunar +
       "</div><b>" + (t.name && t.name !== "Tôi" ? esc(t.name) + " · " : "") + "Tuổi " + t.canChi + '</b><div class="s">Mệnh ' + t.menh + '</div></div><button class="small" id="ageEdit">Sửa</button>';
-    $("ageEdit").onclick = function () { closeAge(); history.replaceState({ tab: "tab-set" }, ""); showTab("tab-set"); };
+    $("ageEdit").onclick = function () { closeAge(); history.replaceState({ tab: "tab-set" }, ""); showTab("tab-set"); setTimeout(function () { if (LV.revealSetting) LV.revealSetting("birth"); }, 120); };
     var L = r.L;
     $("ageHero").innerHTML = '<div class="s">' + dayLabel(n) + " · " + THU_N[n.getDay()] + " " + pad(n.getDate()) + "/" + pad(n.getMonth() + 1) + " · ÂL " + amText(L) +
       " · ngày " + r.canChiNgay + '</div><div class="m"><b>' + r.muc + "</b>" + dots(r.diem) + '</div><div class="g">Giờ tốt cho bạn: ' + r.gioTot.join(", ") + "</div>";
@@ -476,7 +476,10 @@
     if (payload) {
       try {
         var o = JSON.parse(payload);
-        if (o && o.w && o.w.current && o.w.daily && o.w.hourly) { renderWeather(o.w, o.place, o.ts); lastTs = o.ts || 0; }
+        if (o && o.w && o.w.current && o.w.daily && o.w.hourly) {
+          renderWeather(o.w, o.place, o.ts); lastTs = o.ts || 0;
+          try { if (LV.wxPlus) LV.wxPlus(o); } catch (e2) { if (window.console) console.error("wxPlus", e2); }
+        }
       } catch (e) { if (window.console) console.error("weather render", e); }
     }
     if (err) toast(err);

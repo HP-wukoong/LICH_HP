@@ -135,7 +135,11 @@ public final class Weather {
     }
 
     public static String buildUrl(String lat, String lon, String model) {
-        String u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7";
+        String u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
+            + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,is_day,precipitation"
+            + "&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,precipitation,is_day,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,relative_humidity_2m,visibility"
+            + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,precipitation_hours,sunrise,sunset,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunshine_duration"
+            + "&timezone=auto&forecast_days=7";
         return (model == null || model.isEmpty() || "best_match".equals(model)) ? u : u + "&models=" + model;
     }
 
@@ -161,6 +165,9 @@ public final class Weather {
                 placeKey = key;
             }
             p.edit().putString("w_json", body).putLong("w_ts", System.currentTimeMillis()).putString("place", place).putString("place_key", placeKey).apply();
+            // Bổ sung (không bắt buộc): đồng thuận nhiều mô hình + số thực đo trạm gần nhất
+            try { WeatherPlus.refreshConsensus(c, lat, lon); } catch (Throwable ignored) { }
+            try { WeatherPlus.refreshObs(c, Double.parseDouble(lat), Double.parseDouble(lon)); } catch (Throwable ignored) { }
             return true;
         } catch (Exception e) {
             return false;

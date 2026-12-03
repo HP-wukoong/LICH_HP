@@ -52,7 +52,7 @@
     }
     var sets = [["Sao lưu & khôi phục", "sao luu khoi phuc doi may", "bkNow"], ["Thông báo, nhắc việc", "thong bao nhac viec vivo pin", "nTest"], ["Thêm widget", "widget man hinh chinh tien ich", "addWidgets"],
       ["Cỡ chữ, chế độ người lớn tuổi", "co chu to nguoi lon tuoi", "zoom"], ["Châm ngôn của tôi", "cham ngon cau noi", "myQ"], ["Ngày sinh, gia đình", "ngay sinh gia dinh tuoi", "pplAdd"]];
-    sets.forEach(function (x) { a.push({ t: x[0], s: "Cài đặt", k: norm(x[0] + " " + x[1]), go: function () { LV.openTab("tab-set"); setTimeout(function () { var el = $(x[2]); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 250); } }); });
+    sets.forEach(function (x) { a.push({ t: x[0], s: "Cài đặt", k: norm(x[0] + " " + x[1]), go: function () { LV.openTab("tab-set"); setTimeout(function () { var el = $(x[2]); if (el && LV.revealSetting) LV.revealSetting(el); else if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 250); } }); });
     return a;
   }
   /* Hiểu câu ngày tháng: "20/11", "20/11/2027", "rằm tháng 7", "mùng 1 tháng giêng", "15/8 âm", "tuổi 1990" */

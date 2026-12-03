@@ -39,6 +39,8 @@ jobs:
           python -m pip install --quiet --upgrade pip
           python -m pip install --quiet playwright
           python tests/ui_test.py build/ui-shots
+      - name: Phông chữ (không mất dấu, cắt nét, chữ chồng chữ)
+        run: python tests/font_test.py build/ui-shots/fonts
       - name: Ảnh chụp giao diện
         if: always()
         uses: actions/upload-artifact@v4
