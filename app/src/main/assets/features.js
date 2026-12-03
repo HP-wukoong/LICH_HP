@@ -13,8 +13,8 @@
     var t = today(), r = Lunar.nextTet(t[0], t[1], t[2]), el = $("tet");
     if (!r || !r.date) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = "<i>🧧</i><span>Tết " + Lunar.canChiYear(r.lunarYear) + " · " + pad(r.date.day) + "/" + pad(r.date.month) + "/" + r.date.year +
-      "</span><b>" + r.days + "</b> ngày";
+    el.innerHTML = "<i>🧧</i><span>Tết " + Lunar.canChiYear(r.lunarYear) + "<small>" + LV.THU[new Date(r.date.year, r.date.month - 1, r.date.day).getDay()] + ", " + pad(r.date.day) + "/" + pad(r.date.month) + "/" + r.date.year +
+      "</small></span><b>" + r.days + "</b> ngày";
     el.onclick = function () { LV.gotoDate(r.date.day, r.date.month, r.date.year); };
   }
 

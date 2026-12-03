@@ -543,3 +543,25 @@ body.has-fdisp .head .b{line-height:1.3}
 #calSub span{display:block;line-height:1.5}
 /* Chữ/số lớn: chỉ cắt chiều ngang, KHÔNG BAO GIỜ cắt chiều dọc → dấu tiếng Việt & nét phông không thể bị xén, với mọi phông/trình duyệt */
 .tile .big,#tlDay,.tl-day,.tl-grid .tl-big,.tl-mid,.tl-right,.head .b,.hero .t,.wx .t,.dlbig,#hTemp,#wTemp{overflow:clip visible!important}
+
+/* ===== Bố cục chịu được cỡ chữ lớn (rà soát tự động ở 140%) ===== */
+/* Dải tháng của Tờ lịch: chữ một dòng tự co, nút "Về hôm nay" gọn, không bao giờ xuống dòng */
+.tl-band{gap:10px}
+#tlMonth{flex:1;min-width:0;white-space:nowrap;overflow:clip visible}
+.tl-today{flex:none;white-space:nowrap;padding:5px 12px;font-size:12px;line-height:1.2}
+/* Hàng nút: mỗi nút rộng theo chữ trên 1 dòng; không đủ chỗ thì xuống hàng cả nút (không bẻ chữ trong nút) */
+.row2>*{flex:1 1 max-content}
+/* Lưới chọn biểu tượng, widget: số cột theo cỡ chữ */
+.icopts{grid-template-columns:repeat(auto-fit,minmax(6.4em,1fr))}
+.icopt span{white-space:nowrap}
+.wgrid{grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr))}
+/* Mục chọn phông: nhãn ở trên, phông đang dùng ở dưới */
+.fdet summary>span{flex:1;min-width:0;display:block;font-size:13px;line-height:1.35}
+.fdet summary>span b{display:block;font-size:15px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Danh sách vùng thời tiết */
+.vreg summary b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vreg summary .rw{min-width:0}
+.tet span{min-width:0;font-weight:700;line-height:1.3}.tet span small{display:block;font-weight:500;font-size:12.5px;color:var(--tx2)}
+.tet b{flex:none}
+.dtact{grid-template-columns:repeat(auto-fit,minmax(7.2em,1fr))!important}
+.d7{grid-template-columns:minmax(74px,max-content) 26px 34px 1fr!important}

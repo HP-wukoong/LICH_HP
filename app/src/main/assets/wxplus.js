@@ -298,7 +298,7 @@
     var html = regs.map(function (g, gi) {
       var L = byReg[g], lo = Math.min.apply(null, L.map(function (o) { return o.lo; })), hi = Math.max.apply(null, L.map(function (o) { return o.hi; }));
       var wet = L.filter(function (o) { return o.rw || (o.mm >= 1 && (o.pp == null || o.pp >= 40)); }).length;
-      return '<details class="vreg"' + (gi === 0 && false ? " open" : "") + '><summary><b>' + esc(g) + '</b><span class="rng">' + R(lo) + "–" + R(hi) + '°</span><span class="rw">' + (wet ? "🌧 " + wet + "/" + L.length + " nơi mưa" : "☀️ khô ráo") + "</span></summary>" +
+      return '<details class="vreg"' + (gi === 0 && false ? " open" : "") + '><summary><b>' + esc(g) + '</b><span class="rng">' + R(lo) + "–" + R(hi) + '°</span><span class="rw">' + (wet ? "🌧 " + wet + "/" + L.length : "☀️ khô") + "</span></summary>" +
         L.map(function (o) {
           return '<div class="vrow"><div class="nm"><b>' + esc(o.p.name) + "</b><small>" + esc(o.p.prov) + "</small></div>" + ic(o.code, 1) +
             '<div class="tt">' + R(o.lo) + "–" + R(o.hi) + '°</div><div class="info">' + (o.rw ? "Mưa " + o.rw + (o.pp != null ? " (" + o.pp + "%)" : "") : o.mm >= 1 ? "Mưa rải rác" : "Không mưa") +

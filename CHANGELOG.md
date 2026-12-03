@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 3.13.4
+- Tờ lịch: nút "Về hôm nay" gọn một dòng, dải "THÁNG · NĂM · TUẦN" không còn bị đẩy xuống dòng; dòng chào tách 2 dòng (Chào buổi… / Thứ, ngày).
+- Bố cục chịu được cỡ chữ lớn (tới 140%) & máy nhỏ: hàng nút tự xuống hàng cả nút thay vì bẻ chữ; lưới widget, biểu tượng, nút chi tiết ngày tự đổi số cột; ô Tết, bảng 7 ngày, danh sách vùng thời tiết, mục chọn phông gọn gàng; rút gọn vài nhãn dài.
+- Thêm bài RÀ SOÁT BỐ CỤC TỰ ĐỘNG chạy mỗi lần phát hành: cả 2 kiểu trang chủ, 5 tab, 16 công cụ, mọi nhóm Cài đặt, ở khổ 360/411 px × cỡ chữ 100/140% – bắt chữ xuống dòng trong nút/nhãn, tràn ngang, chữ lòi khỏi thẻ, chữ đè chữ.
+
 ## 3.13.3
 - Sửa "Thực đo" không hiện (lỗi w obs: HTTP 204 – API JSON của aviationweather không trả dữ liệu sân bay VN): đổi sang đọc thẳng bản tin METAR của NOAA theo từng trạm (3 sân bay gần nhất trong 150 km), tự giải mã giờ đo, nhiệt độ, gió, mưa/dông, mây; tối đa 1 lần / 20 phút.
 - Thêm unit test giải mã METAR.

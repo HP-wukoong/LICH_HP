@@ -102,7 +102,7 @@
       <div class="secrow"><div class="sec">NHẮC VIỆC ÂM LỊCH</div><button class="small" id="remAdd">+ Thêm</button></div>
       <div id="remList"></div>
       <div class="muted" id="remHint" style="margin-top:6px;font-size:12px"></div>
-      <button class="link" id="remIcs">Thêm vào Google Lịch / lịch máy (.ics, 10 năm)</button>
+      <button class="link" id="remIcs">Xuất ra lịch máy (.ics)</button>
     </div>
     <button id="vkOpen" hidden></button>
     <div class="card" id="convCard">
@@ -138,7 +138,7 @@
     <div class="hint" id="hint2"></div>
     <div class="card" id="wxSum"><div class="sec">NHẬN ĐỊNH HÔM NAY</div><div class="wxsum" id="wxSumTx"></div></div>
     <div class="card"><div class="sec">HÔM NAY THEO BUỔI</div><div class="wxparts" id="wxParts"></div></div>
-    <div><div class="sec" style="padding-left:4px">24 GIỜ TỚI <span class="muted" style="font-weight:500;text-transform:none">· % khả năng mưa · số mô hình đồng ý · gió km/h</span></div><div class="h24" id="h24"></div></div>
+    <div><div class="sec" style="padding-left:4px">24 GIỜ TỚI</div><div class="muted" style="font-size:12px;margin:0 4px 4px">% khả năng mưa · số mô hình đồng ý · gió km/h</div><div class="h24" id="h24"></div></div>
     <div class="card"><div class="sec">GIÓ, NẮNG &amp; KHÔNG KHÍ</div><div class="wxdet" id="wxDet"></div></div>
     <div class="card"><div class="sec">7 NGÀY TỚI</div><div id="d7"></div></div>
     <div class="card" id="wxNearCard"><div class="sec">QUANH BẠN (~20 KM)</div><div id="wxNear"><div class="muted">Mở tab Thời tiết khi có mạng để tải.</div></div></div>
@@ -165,7 +165,7 @@
       <div class="muted" id="birthInfo" style="margin-top:8px"></div>
     </div>
     <div class="card">
-      <div class="secrow"><div class="sec">GIA ĐÌNH (XEM THEO TUỔI)</div><button class="small" id="pplAdd">+ Thêm người</button></div>
+      <div class="secrow"><div class="sec">GIA ĐÌNH</div><button class="small" id="pplAdd">+ Thêm người</button></div>
       <div id="pplList"></div>
       <div id="pplForm" hidden>
         <label class="field">Tên gọi<input type="text" id="pplName" maxlength="24" placeholder="VD: Bố, Mẹ, Vợ, Bé Na"></label>
@@ -224,10 +224,10 @@
     <div class="card" id="fontCard">
       <div class="sec">PHÔNG CHỮ</div>
       <div class="fprev" id="fPrev"><div class="fpd">Thứ Năm, 3 tháng 12</div><div class="fpb">Âm lịch 25/10 năm Bính Ngọ · Giờ hoàng đạo: Tý, Sửu, Thìn, Tỵ. Việc nên làm: cưới hỏi, khai trương, xuất hành.</div></div>
-      <details class="fdet"><summary>Chữ thường (toàn app): <b id="fBodyCur"></b></summary><div id="fBody"></div></details>
-      <details class="fdet"><summary>Ngày lớn, số lớn &amp; tiêu đề: <b id="fDispCur"></b></summary><div id="fDisp"></div></details>
+      <details class="fdet"><summary><span>Chữ thường (toàn app)<b id="fBodyCur"></b></span></summary><div id="fBody"></div></details>
+      <details class="fdet"><summary><span>Ngày lớn, số lớn &amp; tiêu đề<b id="fDispCur"></b></span></summary><div id="fDisp"></div></details>
       <div id="fMine"></div>
-      <div class="row2" style="margin-top:10px"><button class="small" id="fAdd">Thêm phông từ máy (.ttf, .otf)…</button></div>
+      <div class="row2" style="margin-top:10px"><button class="small" id="fAdd">Thêm phông (.ttf, .otf)…</button></div>
       <div class="note" style="text-align:left;margin-top:8px">Muốn dùng SVN-Sunflora, 1FTV Ranoya, Hatton, 1FTV Photograph Signature, Pecita, 1FTV VIP Blacksword…: tải file phông về máy rồi bấm “Thêm phông từ máy”. Phông kèm sẵn đều miễn phí (Google Fonts), hỗ trợ đủ dấu tiếng Việt.</div>
     </div>
     <div class="card">
@@ -262,10 +262,10 @@
       </div>
     </div>
     <div class="sgrp" data-g="widget">
-      <button class="sgh" aria-expanded="false"><span class="sgi">🧩</span><span class="sgt"><b>Widget màn hình chính</b><small>Thêm widget · widget đang dùng</small></span><i class="sgc">›</i></button>
+      <button class="sgh" aria-expanded="false"><span class="sgi">🧩</span><span class="sgt"><b>Widget</b><small>Thêm widget · widget đang dùng</small></span><i class="sgc">›</i></button>
       <div class="sgb">
     <div class="card">
-      <div class="sec">THÊM WIDGET RA MÀN HÌNH CHÍNH</div>
+      <div class="sec">THÊM WIDGET</div>
       <div class="wgrid" id="addWidgets"></div>
       <div class="muted" style="margin-top:10px">Hoặc giữ lâu màn hình chính → Tiện ích (Widget) → Lịch Việt.</div>
     </div>
@@ -286,7 +286,7 @@
     </div>
     <div class="card"><div class="sec">NGUỒN DỰ BÁO THỜI TIẾT</div><div id="models"></div></div>
     <div class="card">
-      <div class="sec">TỰ CẬP NHẬT THỜI TIẾT (APP &amp; WIDGET)</div>
+      <div class="sec">TỰ CẬP NHẬT THỜI TIẾT</div>
       <div class="chips" id="interval"></div>
     </div>
       </div>
@@ -301,7 +301,7 @@
       <div class="chips" id="bkFreq"><button class="chp" data-v="off">Tắt</button><button class="chp" data-v="day">Hằng ngày</button><button class="chp" data-v="week">Hằng tuần</button></div>
       <div class="muted" id="bkInfo" style="margin:8px 0 10px"></div>
       <div class="row2"><button class="small primary" id="bkNow">Sao lưu ngay</button><button class="small" id="bkPick">Khôi phục từ file…</button></div>
-      <div class="row2" style="margin-top:8px"><button class="small" id="bkExport">Gửi bản sao lưu (Zalo, Drive…)</button><button class="small" id="bkImport">Dán nội dung sao lưu</button></div>
+      <div class="row2" style="margin-top:8px"><button class="small" id="bkExport">Gửi bản sao lưu…</button><button class="small" id="bkImport">Dán nội dung sao lưu</button></div>
       <div id="bkBox" hidden><textarea id="bkText" rows="5" placeholder="Dán nội dung sao lưu vào đây" aria-label="Nội dung sao lưu"></textarea><button class="small" id="bkApply">Khôi phục</button></div>
     </div>
       </div>

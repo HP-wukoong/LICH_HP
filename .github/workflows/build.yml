@@ -41,6 +41,8 @@ jobs:
           python tests/ui_test.py build/ui-shots
       - name: Phông chữ (không mất dấu, cắt nét, chữ chồng chữ)
         run: python tests/font_test.py build/ui-shots/fonts
+      - name: Rà soát bố cục toàn bộ (360/411 px × cỡ chữ 100/140%)
+        run: python tests/layout_test.py build/ui-shots/layout
       - name: Ảnh chụp giao diện
         if: always()
         uses: actions/upload-artifact@v4

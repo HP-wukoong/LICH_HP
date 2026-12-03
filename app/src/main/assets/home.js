@@ -68,7 +68,8 @@
     setTx($("tlClock"), pad(now.getHours()) + ":" + pad(now.getMinutes()));
     if ($("tlClock").hidden !== (off !== 0)) $("tlClock").hidden = off !== 0;
     if ($("tlToday").hidden !== (off === 0)) $("tlToday").hidden = off === 0;
-    setTx($("hbSub"), greet(now.getHours()) + " · " + LV.THU[now.getDay()]);
+    var sub = "<b>" + greet(now.getHours()) + "</b><span>" + LV.THU[now.getDay()] + ", " + now.getDate() + "/" + (now.getMonth() + 1) + "</span>";
+    if ($("hbSub").innerHTML !== sub) $("hbSub").innerHTML = sub;
     var key = d + "/" + m + "/" + y;
     if (key === lastDay) return;
     lastDay = key;
