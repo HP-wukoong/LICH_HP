@@ -8,7 +8,7 @@
   try { if (NB && NB.isPowerSave && NB.isPowerSave()) document.body.classList.add("lite"); } catch (e) {}
   var THU = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
   var THU_N = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
-  var THANG_AM = ["", "Giêng", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "Tám", "Chín", "Mười", "Một", "Chạp"];
+  var THANG_AM = ["", "Giêng", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "Tám", "Chín", "Mười", "Mười Một", "Chạp"];
   var pad = function (n) { return (n < 10 ? "0" : "") + n; };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 
@@ -192,7 +192,7 @@
     var La = Lunar.solar2Lunar(1, viewM, viewY), Lb = Lunar.solar2Lunar(last, viewM, viewY);
     $("calTitle").textContent = "Tháng " + viewM + ", " + viewY;
     var w1 = Lunar.isoWeek(1, viewM, viewY), w2 = Lunar.isoWeek(last, viewM, viewY);
-    $("calSub").textContent = "Tuần " + w1 + " – " + w2 + " · ÂL " + (La.month === Lb.month ? thangAm(La) : "tháng " + THANG_AM[La.month] + " – " + THANG_AM[Lb.month]) + " " + Lunar.canChiYear(Lb.year);
+    $("calSub").innerHTML = "<span>Tuần " + w1 + "–" + w2 + " · năm " + Lunar.canChiYear(Lb.year) + "</span><span>Âm lịch " + esc(La.month === Lb.month ? thangAm(La) : "tháng " + THANG_AM[La.month] + (La.leap ? " nhuận" : "") + " – " + THANG_AM[Lb.month] + (Lb.leap ? " nhuận" : "")) + "</span>";
     var tw = Lunar.isoWeek(t.getDate(), t.getMonth() + 1, t.getFullYear());
     for (var i = 0; i < 42; i++) {
       var dt = new Date(viewY, viewM - 1, 1 - start + i), d = dt.getDate(), m = dt.getMonth() + 1, y = dt.getFullYear();
@@ -235,7 +235,7 @@
     var s = NCT.saoTu(d, m, y), h = NCT.huong(L.jd), ky = NCT.ngayKy(L.day, L.month, (L.jd + 1) % 12), xh = NCT.xuatHanh(L.day, L.month);
     var html = '<div class="sec">CHI TIẾT NGÀY</div>' +
       '<div class="dtl"><span>Sao (28 tú)</span><b class="' + (s.tot ? "ok" : "bad") + '">' + s.day + " – " + (s.tot ? "tốt" : "xấu") + "</b></div><div class=\"dtn\">" + esc(s.y) + "</div>" +
-      '<div class="dtl"><span>Hướng xuất hành</span><b>Hỷ thần ' + h.hy + " · Tài thần " + h.tai + "</b></div>" +
+      '<div class="dtl"><span>Hướng xuất hành</span><b>Hỷ thần: ' + h.hy + "<br>Tài thần: " + h.tai + "</b></div>" +
       (ky.length ? ky.map(function (k) { return '<div class="dtl"><span>Ngày kỵ</span><b class="bad">' + k.ten + '</b></div><div class="dtn">' + k.y + "</div>"; }).join("") : '<div class="dtl"><span>Ngày kỵ</span><b class="ok">Không phạm Tam Nương, Nguyệt Kỵ, Dương Công, Thụ Tử, Sát Chủ</b></div>') +
       (function () {
         var tk = Lunar.tietKhiInfo ? Lunar.tietKhiInfo(L.jd) : null; if (!tk) return "";
@@ -253,7 +253,7 @@
       '<details class="dtx"><summary>Giờ xuất hành (Lý Thuần Phong)</summary>' + xh.map(function (x) {
         return '<div class="dtl"><span>' + x.gio + "<small>" + x.khung + '</small></span><b class="' + (x.tot ? "ok" : "bad") + '">' + x.ten + "<small>" + x.y + "</small></b></div>";
       }).join("") + "</details>" +
-      '<div class="row2 dtact"><button class="small" data-a="rem">＋ Nhắc việc</button><button class="small" data-a="gio">🕯️ Ghi ngày giỗ</button><button class="small" data-a="vk">🙏 Văn khấn</button></div>';
+      '<div class="row2 dtact"><button class="small" data-a="rem">＋ Nhắc việc</button><button class="small" data-a="gio">🕯️ Ghi giỗ</button><button class="small" data-a="vk">🙏 Văn khấn</button></div>';
     $("selDetail").innerHTML = html;
     $("selDetail").querySelector(".dtact").onclick = function (e) {
       var b = e.target.closest("[data-a]"); if (!b) return; var a = b.getAttribute("data-a");
@@ -269,7 +269,9 @@
   function renderEvents() {
     var dev = deviceEvents();
     if (dev) {
-      var t0 = new Date(), html = dev.slice(0, 5).map(function (e) {
+      var t0 = new Date(), d0 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());
+      dev = dev.filter(function (e) { return new Date(e.y, e.m - 1, e.d) >= d0; });   // bỏ sự kiện đã qua (danh sách cũ sau nửa đêm…)
+      var html = dev.slice(0, 5).map(function (e) {
         var dt = new Date(e.y, e.m - 1, e.d), today = e.y === t0.getFullYear() && e.m === t0.getMonth() + 1 && e.d === t0.getDate();
         var col = e.kind === 1 ? "var(--red)" : e.kind === 2 ? "var(--orange)" : "var(--acc)";
         return '<div class="ev"><span><i style="display:inline-block;width:7px;height:7px;border-radius:4px;background:' + col + ';margin-right:8px"></i>' +

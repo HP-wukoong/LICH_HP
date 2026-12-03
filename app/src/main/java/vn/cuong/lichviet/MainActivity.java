@@ -39,8 +39,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FONT = 107;
     private final Handler main = new Handler(Looper.getMainLooper());
     private WebView printView; // giữ tham chiếu khi đang in
-    private android.speech.tts.TextToSpeech tts;
-    private int ttsState = 0; // 0 chưa mở, 1 đang mở, 2 sẵn sàng, -1 không có tiếng Việt
+    private ViTts vi;
     private WebView web;
     private volatile boolean updating = false;
 
@@ -51,6 +50,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        vi = new ViTts(this);
         Intent in0 = getIntent();
         if (in0 != null && (in0.getStringExtra("lv_export_widgets") != null || in0.getStringExtra("lv_pin_test") != null)) {
             // chế độ kiểm thử trên máy ảo: không dựng WebView (nhẹ cho máy ảo CI)
@@ -423,29 +423,31 @@ public class MainActivity extends Activity {
                 return false;
             }
         }
-        /** Đọc thành tiếng bằng giọng tiếng Việt của máy. Trả "ok", "loading" hoặc "novi" (máy chưa có giọng Việt). */
+        /** Đọc thành tiếng bằng giọng tiếng Việt THẬT của máy (dò bộ đọc có giọng Việt). Trả "ok", "loading" hoặc "novi". */
         @JavascriptInterface public String speak(final String text) {
             if (text == null || text.trim().isEmpty()) return "ok";
             final String s = text.length() > 3900 ? text.substring(0, 3900) : text;
-            if (ttsState == -1) return "novi";
-            main.post(() -> {
-                if (tts == null) {
-                    ttsState = 1;
-                    tts = new android.speech.tts.TextToSpeech(MainActivity.this, st -> {
-                        if (st != android.speech.tts.TextToSpeech.SUCCESS) { ttsState = -1; return; }
-                        int r = tts.setLanguage(new java.util.Locale("vi", "VN"));
-                        if (r == android.speech.tts.TextToSpeech.LANG_MISSING_DATA || r == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) { ttsState = -1; js("window.LV && LV.toast && LV.toast('Máy chưa có giọng đọc tiếng Việt – vào Cài đặt › Chuyển văn bản thành giọng nói để tải')"); return; }
-                        tts.setSpeechRate(0.92f);
-                        ttsState = 2;
-                        tts.speak(s, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "lv");
-                    });
-                } else if (ttsState == 2) {
-                    tts.speak(s, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "lv");
-                }
-            });
-            return ttsState == 2 ? "ok" : "loading";
+            if (vi.state().equals("novi")) return "novi";
+            final String st0 = vi.state();
+            main.post(() -> vi.speak(s, r -> { if ("novi".equals(r)) js("window.LV && LV.onNoViVoice && LV.onNoViVoice()"); }));
+            return "ok".equals(st0) ? "ok" : "loading";
         }
-        @JavascriptInterface public void stopSpeak() { main.post(() -> { if (tts != null) tts.stop(); }); }
+        /** Mở chỗ cài giọng đọc: 1 = Google Text-to-Speech trên CH Play, 2 = cài dữ liệu giọng, 3 = cài đặt giọng nói của máy. */
+        @JavascriptInterface public void openTtsSetup(final int what) {
+            main.post(() -> {
+                try {
+                    Intent i;
+                    if (what == 1) i = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.tts"));
+                    else if (what == 2) i = new Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage("com.google.android.tts");
+                    else i = new Intent("com.android.settings.TTS_SETTINGS");
+                    startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception e) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.tts")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
+                }
+                vi.reset();   // lần đọc sau dò lại (sau khi người dùng cài giọng)
+            });
+        }
+        @JavascriptInterface public void stopSpeak() { main.post(vi::stop); }
 
         /** In / lưu PDF khổ A4 qua dịch vụ in của Android (có sẵn "Lưu dưới dạng PDF"). */
         @JavascriptInterface public boolean printHtml(final String title, final String html) {
@@ -784,7 +786,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (tts != null) { try { tts.shutdown(); } catch (Exception ignored) { } tts = null; }
+        if (vi != null) vi.shutdown();
         super.onDestroy();
     }
 

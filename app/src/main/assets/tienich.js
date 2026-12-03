@@ -7,10 +7,40 @@
   function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d"); }
 
   /* =================== Đọc thành tiếng =================== */
+  /** Chuẩn hóa chữ cho giọng đọc tiếng Việt: ngày tháng, ký hiệu, viết tắt → lời nói. */
+  var THU_R = { T2: "thứ Hai", T3: "thứ Ba", T4: "thứ Tư", T5: "thứ Năm", T6: "thứ Sáu", T7: "thứ Bảy", CN: "Chủ nhật" };
+  function viText(s) {
+    return String(s)
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
+      .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, "ngày $1 tháng $2 năm $3")
+      .replace(/\b(\d{1,2})\/(\d{1,2})\b/g, "$1 tháng $2")
+      .replace(/(^|[^\p{L}])ÂL(?!\p{L})/gu, "$1âm lịch").replace(/(^|[^\p{L}])DL(?!\p{L})/gu, "$1dương lịch")
+      .replace(/TP\.?\s?HCM/g, "Thành phố Hồ Chí Minh").replace(/(^|[^\p{L}])QĐND(?!\p{L})/gu, "$1Quân đội Nhân dân").replace(/(^|[^\p{L}])VN(?!\p{L})/gu, "$1Việt Nam")
+      .replace(/\b(T[2-7]|CN)\b/g, function (m) { return THU_R[m]; })
+      .replace(/(\d+)\s*h\s*[–-]\s*(\d+)\s*h\b/g, "$1 giờ đến $2 giờ").replace(/(\d+)h(\d{2})\b/g, "$1 giờ $2").replace(/(\d+)\s*h\b/g, "$1 giờ")
+      .replace(/(\d+(?:[.,]\d+)?)\s*°C?/g, "$1 độ").replace(/(\d+(?:[.,]\d+)?)\s*%/g, "$1 phần trăm")
+      .replace(/(\d+(?:[.,]\d+)?)\s*km\/h/g, "$1 ki lô mét một giờ").replace(/(\d+(?:[.,]\d+)?)\s*mm\b/g, "$1 mi li mét").replace(/(\d+(?:[.,]\d+)?)\s*km\b/g, "$1 ki lô mét")
+      .replace(/(\d+),(\d+)/g, "$1 phẩy $2").replace(/(\d+)\.(\d+)/g, "$1 phẩy $2")
+      .replace(/\s*[·•|]\s*/g, ", ").replace(/\s+[–—-]\s+/g, ", ").replace(/\s{2,}/g, " ").trim();
+  }
+  LV.viText = viText;
   LV.speak = function (text) {
-    if (NB && NB.speak) { var r = call("speak", "novi", text); if (r === "novi") toast("Máy chưa có giọng đọc tiếng Việt (Cài đặt › Chuyển văn bản thành giọng nói)"); else if (r === "loading") toast("Đang mở giọng đọc…"); return; }
+    text = viText(text);
+    if (NB && NB.speak) { var r = call("speak", "novi", text); if (r === "novi") LV.onNoViVoice(); else if (r === "loading") toast("Đang chọn giọng đọc tiếng Việt…"); return; }
     try { var u = new SpeechSynthesisUtterance(text); u.lang = "vi-VN"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { toast("Không đọc được trên thiết bị này"); }
   };
+  LV.onNoViVoice = function () {
+    var s = $("viSheet"); if (!s) { toast("Máy chưa có giọng đọc tiếng Việt"); return; }
+    s.hidden = false; history.pushState({ sheet: 1, vi: 1 }, "");
+  };
+  if ($("viSheet")) {
+    var closeVi = function () { if (history.state && history.state.vi) history.back(); else $("viSheet").hidden = true; };
+    $("viClose").onclick = closeVi;
+    $("viGoogle").onclick = function () { call("openTtsSetup", null, 1); };
+    $("viData").onclick = function () { call("openTtsSetup", null, 2); };
+    $("viSet").onclick = function () { call("openTtsSetup", null, 3); };
+    window.addEventListener("popstate", function (e) { if (!e.state || !e.state.vi) $("viSheet").hidden = true; });
+  }
   function todayText() {
     var n = LV.homeDate ? LV.homeDate() : new Date(), d = n.getDate(), m = n.getMonth() + 1, y = n.getFullYear(), L = Lunar.solar2Lunar(d, m, y);
     var hol = (LV.holidays ? LV.holidays(d, m, y, L) : []);

@@ -525,3 +525,19 @@ body.has-fdisp .head .b{line-height:1.3}
 .vrow{display:grid;grid-template-columns:minmax(0,1.3fr) 28px 58px minmax(0,1.4fr);gap:8px;align-items:center;padding:6px 2px;border-top:1px dashed var(--line);font-size:13px}
 .vrow .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vrow .nm small{color:var(--tx3);font-size:11px}
 .vrow .ic{display:block;width:26px;height:26px}.vrow .tt{font-weight:750;text-align:center}.vrow .info{font-size:11.5px;color:var(--tx2);line-height:1.35}
+
+/* Chi tiết ngày: nhãn cột trái cố định, giá trị canh trái & giãn dòng đủ cho dấu – không còn vỡ "Tây / Nam", dòng dồn */
+.dtl{display:grid;grid-template-columns:minmax(96px,32%) minmax(0,1fr);gap:4px 12px;align-items:start;padding:9px 0}
+.dtl>span{max-width:none;line-height:1.45}
+.dtl>b{text-align:left;line-height:1.45;overflow-wrap:anywhere}
+.dtl small{line-height:1.45;margin-top:2px}
+.dtn{text-align:left;padding:2px 0 10px;margin-top:0}
+/* Thẻ dài nhiều dòng: nền mờ đặc, không dùng kính mờ (tránh vệt nền lệch khi GPU vẽ theo ô trên một số máy) */
+#selDetail,#remCard{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--surf,#fff) 82%,transparent)}
+#calSub{line-height:1.35}
+.dtl:has(+ .dtn){border-bottom:0;padding-bottom:2px}
+.dtn{margin-left:calc(max(96px,32%) + 12px);border-bottom:1px solid var(--line)}
+/* 3 nút thao tác: luôn một dòng, chữ tự gọn */
+.dtact{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dtact .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:6px;font-size:13.5px;min-width:0}
+#calSub span{display:block;line-height:1.5}

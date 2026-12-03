@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 3.13.2
+- Giọng đọc tiếng Việt chuẩn: tự dò bộ đọc có giọng Việt thật (ưu tiên Google), không còn đọc giọng Trung trên máy vivo/OPPO/Xiaomi; máy chưa có giọng Việt thì hiện hướng dẫn cài (CH Play, tải giọng Việt).
+- Đọc tự nhiên hơn: 03/12/2026 → "ngày 3 tháng 12 năm 2026", ÂL → âm lịch, 14h–17h → "14 giờ đến 17 giờ", °, %, km/h, mm, T2…CN, QĐND, TP.HCM…
+- Màn Lịch: tiêu đề phụ 2 dòng rõ ràng (không còn "tháng Mười – Một" khó hiểu; thống nhất tên "tháng Mười Một"); chi tiết ngày thẳng cột, canh trái, giãn dòng đủ cho dấu; Hỷ thần / Tài thần mỗi thứ một dòng; 3 nút thao tác luôn một dòng.
+- "Sắp tới" không còn hiện sự kiện đã qua.
+- Thẻ chi tiết ngày dùng nền mờ đặc thay kính mờ (tránh vệt nền lệch trên một số máy).
+
 ## 3.13.1
 - Sửa theo ảnh thử máy thật: mưa phùn kéo dài không còn bị báo "khả năng thấp" (tính mưa từ 0,1 mm và tin mô hình chính khi khả năng ≥70%); nhận định ghi "Đang mưa phùn, kéo dài tới hết ngày / tạnh khoảng …h".
 - Sửa lỗi phần thời tiết chi tiết bị vẽ đè bằng bản cũ (mất gió & số mô hình ở 24 giờ, gợi ý mưa và dòng nguồn cũ).
