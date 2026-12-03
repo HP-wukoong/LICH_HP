@@ -1,0 +1,4 @@
+--------- beginning of main
+12-03 11:31:28.382  4177  5007 W LichVietLog: pin test tolich: ok
+12-03 11:31:51.253  4177  5768 W LichVietLog: pin test gio: ok
+12-03 11:32:16.010  4177  7009 W LichVietLog: pin test clock: ok
