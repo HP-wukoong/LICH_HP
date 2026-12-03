@@ -541,3 +541,5 @@ body.has-fdisp .head .b{line-height:1.3}
 .dtact{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .dtact .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:6px;font-size:13.5px;min-width:0}
 #calSub span{display:block;line-height:1.5}
+/* Chữ/số lớn: chỉ cắt chiều ngang, KHÔNG BAO GIỜ cắt chiều dọc → dấu tiếng Việt & nét phông không thể bị xén, với mọi phông/trình duyệt */
+.tile .big,#tlDay,.tl-day,.tl-grid .tl-big,.tl-mid,.tl-right,.head .b,.hero .t,.wx .t,.dlbig,#hTemp,#wTemp{overflow:clip visible!important}
