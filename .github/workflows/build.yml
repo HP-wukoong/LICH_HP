@@ -37,7 +37,7 @@ jobs:
       - name: Giao diện (Chrome headless + bridge giả lập)
         run: |
           python -m pip install --quiet --upgrade pip
-          python -m pip install --quiet playwright
+          python -m pip install --quiet playwright pillow
           python tests/ui_test.py build/ui-shots
       - name: Phông chữ (không mất dấu, cắt nét, chữ chồng chữ)
         run: python tests/font_test.py build/ui-shots/fonts
