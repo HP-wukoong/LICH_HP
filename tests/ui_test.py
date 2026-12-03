@@ -617,6 +617,21 @@ with sync_playwright() as p:
     expect(not pg.is_visible("#vkSheet"), "Back không đóng bảng văn khấn")
     ctx.close()
 
+    # phông chữ + đầu trang
+    ctx, pg, tag = page()
+    expect(pg.evaluate("document.getElementById('hDate').getBoundingClientRect().height") < 50, "Ngày lớn ở đầu trang bị xuống dòng")
+    pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(300)
+    pg.locator("#fontCard").scroll_into_view_if_needed()
+    pg.click('#fBody .fchip[data-v="bvp"]'); pg.click('#fDisp .fchip[data-v="playfair"]'); pg.wait_for_timeout(400)
+    fam = pg.evaluate("getComputedStyle(document.getElementById('hDate')).fontFamily")
+    expect("Playfair" in fam and "Be Vietnam" in pg.evaluate("getComputedStyle(document.body).fontFamily"), "Không áp phông đã chọn: " + fam)
+    expect(pg.evaluate("document.fonts.check(\"700 20px 'LV Playfair'\", 'Ngày Âm lịch')"), "Phông Playfair (có dấu tiếng Việt) chưa nạp được")
+    pg.screenshot(path=f"{OUT}/set_font.png")
+    pg.click('nav.bottom button[data-tab="tab-today"]'); pg.wait_for_timeout(500); pg.screenshot(path=f"{OUT}/today_font.png")
+    pg.reload(); pg.wait_for_timeout(800)
+    expect("Playfair" in pg.evaluate("getComputedStyle(document.getElementById('hDate')).fontFamily"), "Phông không giữ sau khi mở lại app")
+    ctx.close()
+
     # biểu tượng app + lượt tải + hòm thư góp ý
     ctx, pg, tag = page()
     pg.click('nav.bottom button[data-tab="tab-set"]'); pg.wait_for_timeout(400)

@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIF = 104;
     private static final int REQ_PICK = 105;
     private static final int REQ_ICON = 106;
+    private static final int REQ_FONT = 107;
     private final Handler main = new Handler(Looper.getMainLooper());
     private WebView printView; // giữ tham chiếu khi đang in
     private android.speech.tts.TextToSpeech tts;
@@ -371,6 +372,15 @@ public class MainActivity extends Activity {
                 } catch (Exception e) { js("window.LV && LV.onIconPicked && LV.onIconPicked('')"); }
             });
         }
+        @JavascriptInterface public void pickFont() {
+            main.post(() -> {
+                try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_FONT); }
+                catch (Exception e) { js("window.LV && LV.onFontPicked && LV.onFontPicked({})"); }
+            });
+        }
+        @JavascriptInterface public String listFonts() { return CongDong.listFonts(MainActivity.this); }
+        @JavascriptInterface public String fontData(String id) { return CongDong.fontData(MainActivity.this, id); }
+        @JavascriptInterface public boolean deleteFont(String id) { return CongDong.deleteFont(MainActivity.this, id); }
         @JavascriptInterface public String pinIcon(String kind, String label) { return CongDong.pinIcon(MainActivity.this, kind, label); }
         @JavascriptInterface public void pickBackup() {
             main.post(() -> {
@@ -774,6 +784,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_FONT) {
+            final Uri u = res == RESULT_OK && data != null ? data.getData() : null;
+            if (u == null) { js("window.LV && LV.onFontPicked && LV.onFontPicked({})"); return; }
+            new Thread(() -> { String s = CongDong.importFont(MainActivity.this, u); js("window.LV && LV.onFontPicked && LV.onFontPicked(" + s + ")"); }, "font-pick").start();
+            return;
+        }
         if (req == REQ_ICON) {
             final Uri u = res == RESULT_OK && data != null ? data.getData() : null;
             if (u == null) { js("window.LV && LV.onIconPicked && LV.onIconPicked('')"); return; }

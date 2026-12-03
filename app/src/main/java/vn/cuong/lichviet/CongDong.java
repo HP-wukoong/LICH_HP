@@ -209,4 +209,70 @@ final class CongDong {
             return "error: " + e.getMessage();
         }
     }
+
+    /* ===================== phông chữ của người dùng ===================== */
+
+    static File fontDir(Context c) { File d = new File(c.getFilesDir(), "fonts"); if (!d.exists()) d.mkdirs(); return d; }
+
+    /** Chép file .ttf/.otf người dùng chọn vào bộ nhớ app. Trả {id,name} hoặc {err}. */
+    static String importFont(Context c, Uri uri) {
+        try {
+            String name = "Phông";
+            try (android.database.Cursor cu = c.getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                if (cu != null && cu.moveToFirst()) name = cu.getString(0);
+            } catch (Exception ignored) { }
+            String low = name.toLowerCase(java.util.Locale.ROOT);
+            String ext = low.endsWith(".otf") ? ".otf" : low.endsWith(".woff2") ? ".woff2" : low.endsWith(".woff") ? ".woff" : ".ttf";
+            String base = name.replaceFirst("\\.[A-Za-z0-9]+$", "");
+            String id = base.replaceAll("[^A-Za-z0-9_-]+", "_");
+            if (id.isEmpty()) id = "font";
+            if (id.length() > 40) id = id.substring(0, 40);
+            File out = new File(fontDir(c), id + ext);
+            byte[] head = new byte[4];
+            long total = 0;
+            try (InputStream in = c.getContentResolver().openInputStream(uri); FileOutputStream f = new FileOutputStream(out)) {
+                byte[] buf = new byte[16384];
+                int n, first = 0;
+                while (in != null && (n = in.read(buf)) > 0) {
+                    if (first < 4) { int k = Math.min(4 - first, n); System.arraycopy(buf, 0, head, first, k); first += k; }
+                    total += n;
+                    if (total > 15_000_000) throw new Exception("File quá lớn (tối đa 15 MB)");
+                    f.write(buf, 0, n);
+                }
+            }
+            String sig = new String(head, java.nio.charset.StandardCharsets.ISO_8859_1);
+            boolean ok = sig.equals("OTTO") || sig.equals("true") || sig.equals("wOFF") || sig.equals("wOF2") || (head[0] == 0 && head[1] == 1 && head[2] == 0 && head[3] == 0);
+            if (!ok) { out.delete(); return new JSONObject().put("err", "Không phải file phông chữ (.ttf, .otf)").toString(); }
+            String label = base.replace('_', ' ').replace('-', ' ').trim();
+            return new JSONObject().put("id", out.getName()).put("name", label).toString();
+        } catch (Exception e) {
+            try { return new JSONObject().put("err", String.valueOf(e.getMessage())).toString(); } catch (Exception x) { return "{}"; }
+        }
+    }
+
+    static String listFonts(Context c) {
+        JSONArray a = new JSONArray();
+        File[] fs = fontDir(c).listFiles();
+        if (fs != null) {
+            java.util.Arrays.sort(fs);
+            for (File f : fs) {
+                try {
+                    String label = f.getName().replaceFirst("\\.[A-Za-z0-9]+$", "").replace('_', ' ').replace('-', ' ').trim();
+                    a.put(new JSONObject().put("id", f.getName()).put("name", label).put("kb", f.length() / 1024));
+                } catch (Exception ignored) { }
+            }
+        }
+        return a.toString();
+    }
+
+    static String fontData(Context c, String id) {
+        try {
+            File f = new File(fontDir(c), new File(id).getName());   // chặn đường dẫn ra ngoài thư mục
+            if (!f.exists()) return "";
+            byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
+            return Base64.encodeToString(b, Base64.NO_WRAP);
+        } catch (Exception e) { return ""; }
+    }
+
+    static boolean deleteFont(Context c, String id) { return new File(fontDir(c), new File(id).getName()).delete(); }
 }

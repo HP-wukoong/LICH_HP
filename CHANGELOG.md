@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 3.12.0
+- Icon Vạn Niên làm lại từ bản tách nền gốc (nét hơn, viền sạch).
+- Đầu trang Hôm nay sắp xếp lại: hàng trên là thứ + tuần và các nút gọn, hàng dưới là ngày lớn trọn một dòng (không còn vỡ 3 dòng khi chữ to).
+- Phông chữ (Cài đặt › Giao diện): chọn phông chữ thường (Hệ thống, Roboto, Be Vietnam Pro) và phông trang trí cho ngày lớn, số lớn, tiêu đề (Playfair, Dancing Script, Great Vibes, Pacifico, Lobster, Charm…), đủ dấu tiếng Việt.
+- Thêm phông từ máy (.ttf/.otf): dùng được SVN-Sunflora, 1FTV, Hatton, Pecita… mà bạn có.
+
 ## 3.11.0
 - Icon mới “Vạn Niên”: cuộn thư pháp trên nền đỏ son, có bản đơn sắc cho giao diện icon theo chủ đề (Android 13+).
 - Biểu tượng app (Cài đặt › Giao diện): chọn mẫu Vạn Niên / Cổ điển hoặc ảnh của bạn (tự cắt vuông, xoay đúng chiều), đặt tên tùy ý rồi đặt ra màn hình chính.

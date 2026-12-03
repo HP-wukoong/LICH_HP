@@ -131,8 +131,9 @@
     if (key === lastKey) return;
     lastKey = key;
     var L = Lunar.solar2Lunar(d, m, y);
-    $("hWeek").textContent = THU[n.getDay()] + " · Tuần " + Lunar.isoWeek(d, m, y);
-    $("hDate").textContent = d + " tháng " + m + ", " + y;
+    $("hWeek").innerHTML = "<b>" + THU[n.getDay()] + "</b><span>Tuần " + Lunar.isoWeek(d, m, y) + "</span>";
+    var hd = d + " tháng " + m + ", " + y;
+    if ($("hDate").textContent !== hd) { $("hDate").textContent = hd; setTimeout(function () { if (window.LV && LV.fitText) LV.fitText(); }, 0); }
     $("gioCC").textContent = "Giờ " + Lunar.canChiHour(L.jd, n.getHours());
     $("lunarBig").innerHTML = L.day + "<small>/" + L.month + (L.leap ? "N" : "") + "</small>";
     $("lunarYear").textContent = "Năm " + Lunar.canChiYear(L.year);
@@ -594,7 +595,7 @@
   [150, 600, 1500].forEach(function (ms) { setTimeout(function () { if (window.applyInsets) window.applyInsets(); }, ms); });
 
   /* Tự co chữ các số lớn khi không đủ chỗ (cỡ chữ hệ thống/app lớn, màn hẹp) */
-  var FIT = ["#clock", "#lunarBig", "#tlDay", "#wTemp", "#hTemp", ".tl-big", ".tl-mid", ".tl-right"];
+  var FIT = ["#hDate", "#clock", "#lunarBig", "#tlDay", "#wTemp", "#hTemp", ".tl-big", ".tl-mid", ".tl-right"];
   function fitSig(el) { var b = el.parentElement; return el.textContent + "|" + el.clientWidth + "|" + el.scrollWidth + "|" + (b ? b.clientWidth + "/" + b.scrollWidth : ""); }
   function fitText() {
     FIT.forEach(function (sel) {

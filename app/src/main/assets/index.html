@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Lịch Việt</title>
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <script>
   // Áp sáng/tối ngay khi mở để không bị nháy
@@ -237,6 +238,16 @@
     </div>
     <div class="card"><div class="sec">WIDGET ĐANG DÙNG</div><div id="myWidgets"></div></div>
     <div class="card"><div class="sec">LỊCH CỦA MÁY</div><div id="calPerm"></div></div>
+    <div class="card" id="fontCard">
+      <div class="sec">PHÔNG CHỮ</div>
+      <div class="muted">Chữ thường (toàn app)</div>
+      <div class="chips fchips" id="fBody"></div>
+      <div class="muted" style="margin-top:10px">Ngày lớn, số lớn &amp; tiêu đề</div>
+      <div class="chips fchips" id="fDisp"></div>
+      <div id="fMine"></div>
+      <div class="row2" style="margin-top:10px"><button class="small" id="fAdd">Thêm phông từ máy (.ttf, .otf)…</button></div>
+      <div class="note" style="text-align:left;margin-top:8px">Muốn dùng SVN-Sunflora, 1FTV Ranoya, Hatton, 1FTV Photograph Signature, Pecita, 1FTV VIP Blacksword…: tải file phông về máy rồi bấm “Thêm phông từ máy”. Phông kèm sẵn đều miễn phí (Google Fonts), hỗ trợ đủ dấu tiếng Việt.</div>
+    </div>
     <div class="card" id="icCard">
       <div class="sec">BIỂU TƯỢNG APP</div>
       <div class="icopts">
@@ -451,6 +462,7 @@
 <script src="wx.js"></script>
 <script src="lunar.js"></script>
 <script src="viec.js"></script>
+<script src="fontsel.js"></script>
 <script src="app.js"></script>
 <script src="features.js"></script>
 <script src="home.js"></script>
