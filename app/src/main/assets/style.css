@@ -503,7 +503,7 @@ body.has-fdisp .head .b{line-height:1.3}
 .h24>div.rain{background:color-mix(in srgb,var(--rain) 16%,var(--g-fill));border-color:color-mix(in srgb,var(--rain) 45%,transparent)}
 .h24 .ag{font-size:9.5px;color:var(--rain);opacity:.85}.h24 .wd{font-size:10px;color:var(--tx3);margin-top:2px}
 .h24 .ic,.h24 i.ic{display:block}
-.warr{display:inline-block;width:.9em;height:.9em;line-height:.9em;text-align:center;font-size:.85em;vertical-align:-.05em;font-style:normal;font-weight:800;color:var(--tx2);overflow:hidden}
+.warr{display:inline-block;width:.9em;height:.9em;line-height:.9em;text-align:center;font-size:.85em;vertical-align:-.05em;font-style:normal;font-weight:800;color:var(--tx2)}
 .wxdet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
 .wxdet>div{background:var(--g-fill2);border:1px solid var(--g-brd);border-radius:16px;padding:8px 12px;min-width:0}
 .wxdet span{display:block;font-size:11.5px;color:var(--tx2)}.wxdet b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

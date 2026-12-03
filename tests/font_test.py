@@ -48,6 +48,8 @@ def run():
             name = body if kind == "body" else "disp-" + disp
             for tab in tabs:
                 pg.evaluate(f"document.querySelector('nav.bottom button[data-tab=\"{tab}\"]').click()"); pg.wait_for_timeout(350)
+                # ẩn lớp trang trí (ánh kính ::before/::after của thẻ) ở cả 2 lần chụp – chỉ so chữ
+                pg.add_style_tag(content="#toast{display:none!important}.card::before,.card::after,.tile::before,.tile::after,.hero::before,.hero::after,.hint::before,.selday::before,.wx::before,.ehero::before,.sgrp::before{display:none!important}")
                 settle = "document.fonts.ready.then(() => { if (window.LV && LV.fitText) LV.fitText(); return 1; })"
                 pg.evaluate(settle); pg.wait_for_timeout(250); pg.evaluate(settle); pg.wait_for_timeout(150)   # phông nạp xong + chữ đã tự co xong
                 items = pg.evaluate(FIND)
@@ -61,16 +63,23 @@ def run():
                     full1 = Image.open(io.BytesIO(pg.screenshot()))
                     if ImageChops.difference(full1.convert("L"), Image.open(io.BytesIO(pg.screenshot())).convert("L")).getbbox():   # màn còn đang đổi → chờ thêm
                         pg.wait_for_timeout(600); pg.evaluate(settle); full1 = Image.open(io.BytesIO(pg.screenshot()))
-                    pg.add_style_tag(content="[data-ftclip]{overflow:visible!important;text-overflow:clip!important}")
+                    pg.add_style_tag(content="[data-ftclip]{overflow:visible!important}")
                     pg.wait_for_timeout(120)
                     full2 = Image.open(io.BytesIO(pg.screenshot()))
-                    for it in cand:
+                    # vị trí sau khi mở khung – phần tử nào bị xê dịch (do bố cục đổi) thì so ảnh vô nghĩa → bỏ qua
+                    moved = pg.evaluate("(idx)=>{const e=[...document.querySelectorAll('.tab.active *')];return idx.map(([i,y,h])=>{const r=e[i]&&e[i].getBoundingClientRect();return !r||Math.abs(r.top-y)>1||Math.abs(r.height-h)>1})}",
+                                        [[it["i"], it["oy"], it["oh"]] for it in cand])
+                    for it, mv in zip(cand, moved):
+                        if mv: continue
                         pad = max(4, it["fs"] * 0.6)
                         for (x0, y0, x1, y1, side) in ((it["x"], it["y"] - pad, it["x"] + it["w"], it["y"] + 1, "trên"), (it["x"], it["y"] + it["h"] - 1, it["x"] + it["w"], it["y"] + it["h"] + pad, "dưới")):
                             box = tuple(int(v * 2) for v in (max(0, x0), max(0, y0), min(393, x1), min(852, y1)))
                             if box[2] - box[0] < 2 or box[3] - box[1] < 2: continue
                             d = ImageChops.difference(full1.crop(box).convert("L"), full2.crop(box).convert("L")).point(lambda v: 255 if v > 60 else 0)
                             n = sum(d.histogram()[255:])
+                            if n > 25 and os.environ.get("DUMP"):
+                                bx = (box[0], max(0, box[1] - 60), box[2], min(full1.height, box[3] + 60))
+                                o = Image.new("RGB", ((bx[2] - bx[0]) * 2 + 10, bx[3] - bx[1]), "red"); o.paste(full1.crop(bx), (0, 0)); o.paste(full2.crop(bx), (bx[2] - bx[0] + 10, 0)); o.save(f"{OUT}/dump_{name}_{tab}_{it['i']}_{side}.png")
                             if n > 25:
                                 errs.append(f"[{name}/{tab}] nét chữ bị cắt phía {side}: “{it['t']}” ({n} px) @ {it['p']}")
                     pg.reload(); pg.wait_for_timeout(700)
