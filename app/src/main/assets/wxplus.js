@@ -27,7 +27,7 @@
       models.forEach(function (md) {
         var arr = h["precipitation_" + md];
         if (!arr || arr[i] == null) return;
-        tot++; mm.push(arr[i]); if (arr[i] >= 0.3) yes++;
+        tot++; mm.push(arr[i]); if (arr[i] >= 0.1) yes++;   // ≥0,1 mm: tính cả mưa phùn
       });
       if (tot) m[t.slice(0, 13)] = { yes: yes, tot: tot, mm: mm.sort(function (a, b) { return a - b; })[Math.floor(mm.length / 2)] };
     });
@@ -41,6 +41,7 @@
     if (c) {
       var r = c.yes / c.tot;
       if (r >= 0.5 && (mm >= 0.1 || (p != null && p >= 30) || r >= 0.75)) lvl = 2;
+      else if (p != null && p >= 70 && (mm >= 0.1 || code >= 51)) lvl = 2;   // mô hình chính rất chắc chắn (mưa phùn, mưa nhỏ)
       else if (c.yes >= 1 || (p != null && p >= 50) || mm >= 0.5) lvl = 1;
     } else {
       if ((p != null && p >= 60) || mm >= 0.5) lvl = 2; else if ((p != null && p >= 35) || mm >= 0.1) lvl = 1;
@@ -55,12 +56,13 @@
     var w = [], cur = null;
     idx.forEach(function (i) {
       var r = rainAt(h, i, ci);
-      if (r.lvl >= min) { if (cur && cur.end === hr(h.time[i])) { cur.end++; cur.mm += r.mm; cur.max = Math.max(cur.max, r.lvl); cur.ag = r.agree || cur.ag; } else { cur = { start: hr(h.time[i]), end: hr(h.time[i]) + 1, mm: r.mm, max: r.lvl, ag: r.agree }; w.push(cur); } }
+      if (r.lvl >= min) { if (cur && cur.end === hr(h.time[i])) { cur.end++; cur.mm += r.mm; cur.max = Math.max(cur.max, r.lvl); cur.ag = r.agree || cur.ag; cur.p = Math.max(cur.p, n(r.p, 0)); } else { cur = { start: hr(h.time[i]), end: hr(h.time[i]) + 1, mm: r.mm, max: r.lvl, ag: r.agree, p: n(r.p, 0) }; w.push(cur); } }
       else cur = null;
     });
     return w;
   }
-  function winText(w) { return w.map(function (x) { return x.end - x.start <= 1 ? "khoảng " + x.start + "h" : x.start + "h–" + x.end + "h"; }).join(", "); }
+  function winText(w) { return w.map(function (x) { return x.end - x.start <= 1 ? "khoảng " + x.start + "h" : x.end >= 24 ? "từ " + x.start + "h tới hết ngày" : x.start + "h–" + x.end + "h"; }).join(", "); }
+  function rainKind(code, mm) { return code >= 95 ? "dông" : code >= 51 && code <= 57 ? "mưa phùn" : mm >= 4 ? "mưa to" : mm >= 1 ? "mưa vừa" : "mưa nhỏ"; }
 
   /* ---------- METAR: mô tả hiện tượng ---------- */
   function wxDecode(s) {
@@ -98,6 +100,8 @@
         (wxs ? " · " + wxs : (cw ? " · " + cw : " · không mưa")) + (ob.wspd != null ? " · gió " + (dirName(ob.wdir) ? dirName(ob.wdir) + " " : "") + ob.wspd + " km/h" : "") +
         (ob.wgst ? ", giật " + ob.wgst : "") + (Math.abs(diff) >= 3 ? '<br><span class="muted">Dự báo đang lệch ' + (diff > 0 ? "thấp" : "cao") + " " + Math.abs(diff) + "° so với trạm đo – nhiệt độ thực có thể " + (diff > 0 ? "cao" : "thấp") + " hơn.</span>" : "") + "</div>";
     }
+    if (!obHtml && ob && ob.none) obHtml = '<div class="obs muted">Không có trạm đo (sân bay) nào trong vòng ' + (ob.r || 150) + " km báo số liệu gần đây.</div>";
+    else if (ob && ob.km > 90 && obHtml) obHtml = obHtml.replace("</div>", '<br><span class="muted">Trạm khá xa – chỉ để tham khảo.</span></div>');
     $("wxObs").innerHTML = obHtml; $("wxObs").hidden = !obHtml;
 
     // nhận định hôm nay
@@ -114,11 +118,20 @@
       if (h.visibility && x >= 4 && x <= 10 && n(h.visibility[i], 1e9) < visMin) { visMin = n(h.visibility[i], 1e9); visH = x; }
     });
     var wins = windows(h, rest, ci, 2), weak = windows(h, rest, ci, 1).filter(function (x) { return x.max === 1; });
+    var obsRain = ob && ob.ts && Date.now() - ob.ts < 2 * 3600e3 && /RA|DZ|TS/.test(ob.wx || "") && !/^VC/.test(ob.wx || "");
+    var nowRain = n(c.weather_code, 0) >= 51 || n(c.precipitation, 0) >= 0.1 || obsRain;
     var lines = [];
     lines.push("🌡 Nhiệt độ " + R(tmin) + "–" + R(tmax) + "°C, nóng nhất khoảng " + tmaxH + "h" + (appMax > tmax + 2 ? " (cảm giác tới " + R(appMax) + "°)" : "") + ".");
-    if (wins.length) {
+    if (wins.length || nowRain) {
       var mm = wins.reduce(function (s, x) { return s + x.mm; }, 0), big = wins.some(function (x) { return x.max === 3; });
-      lines.push("🌧 " + (big ? "Mưa to/dông " : "Có mưa ") + winText(wins) + (wins[0].ag ? " – " + wins[0].ag + " mô hình cùng cho mưa" : "") + (mm >= 0.5 ? ", tổng khoảng " + (mm >= 10 ? R(mm) : mm.toFixed(1)) + " mm" : "") + ".");
+      var kind = big ? "mưa to/dông" : rainKind(n(c.weather_code, 0) >= 51 ? n(c.weather_code, 0) : (rest.length ? n(h.weather_code[rest[0]], 0) : 0), wins.length ? mm / Math.max(1, wins.reduce(function (s, x) { return s + x.end - x.start; }, 0)) : 0);
+      var nowH = rest.length ? hr(h.time[rest[0]]) : 0, w0 = wins[0];
+      var when = !wins.length ? "" : nowRain && w0.start <= nowH + 1
+        ? (w0.end >= 24 ? "kéo dài tới hết ngày" : "tạnh khoảng " + w0.end + "h") + (wins.length > 1 ? ", sau đó mưa lại " + winText(wins.slice(1)) : "")
+        : winText(wins);
+      var sure = !w0 ? "" : (function () { var f = (w0.ag || "").split("/"); return f.length === 2 && +f[0] * 2 >= +f[1] ? " – " + w0.ag + " mô hình cùng cho mưa" : w0.p ? " – khả năng " + w0.p + "%" : ""; })();
+      lines.push("🌧 " + (nowRain ? "Đang " + kind + (obsRain ? " (trạm đo xác nhận)" : "") + (wins.length ? ", " : ".") : kind.charAt(0).toUpperCase() + kind.slice(1) + " ") +
+        (wins.length ? when + sure + (mm >= 0.5 ? ", tổng khoảng " + (mm >= 10 ? R(mm) : mm.toFixed(1)) + " mm" : ", lượng mưa nhỏ") + "." : ""));
     } else if (weak.length) {
       lines.push("🌦 Chỉ một nguồn báo mưa nhỏ " + winText(weak) + " – khả năng thấp, chưa chắc có mưa.");
     } else if (rest.length) {
@@ -131,7 +144,7 @@
     // gợi ý mưa 12 giờ tới theo cùng quy tắc đồng thuận
     var next12 = []; for (var q = i0; q < Math.min(i0 + 12, h.time.length); q++) next12.push(q);
     var w12 = windows(h, next12, ci, 2), wk12 = windows(h, next12, ci, 1).filter(function (x) { return x.max === 1; });
-    var hintTx = w12.length ? (w12.some(function (x) { return x.max === 3; }) ? "Mưa to/dông " : "Có mưa ") + winText(w12) + (w12[0].ag ? " · " + w12[0].ag + " mô hình đồng ý" : "")
+    var hintTx = nowRain ? "Đang mưa" + (w12.length && w12[0].start <= hr(h.time[i0]) + 1 ? (w12[0].end >= 24 || w12[0].end - w12[0].start >= 10 ? " · kéo dài nhiều giờ" : " · tạnh khoảng " + w12[0].end + "h") : "") : w12.length ? (w12.some(function (x) { return x.max === 3; }) ? "Mưa to/dông " : "Có mưa ") + winText(w12) + (w12[0].ag ? " · " + w12[0].ag + " mô hình đồng ý" : "")
       : wk12.length ? "Ít khả năng mưa (chỉ 1 nguồn báo " + winText(wk12) + ")" : "Không mưa trong 12 giờ tới";
     var hintHtml = '<div class="ic">' + ((window.WX_ICONS || {}).umbrella || "") + "</div><span>" + esc(hintTx) + "</span>";
     var oldHint = $("hint2").innerHTML;
@@ -156,8 +169,8 @@
       var past = idx[idx.length - 1] < i0;
       ph += '<div class="' + (past ? "past" : "") + (worst >= 2 ? " rain" : "") + '"><b>' + P[0] + "</b>" + ic(code, P[0] === "Tối" ? 0 : dayf) +
         '<div class="t">' + R(lo) + (R(hi) !== R(lo) ? "–" + R(hi) : "") + '°</div><div class="r">' +
-        (worst >= 2 ? "Mưa " + (rr && rr.p != null ? rr.p + "%" : "") + (rr && rr.agree ? " · " + rr.agree : "") : worst === 1 ? "Ít khả năng mưa" : "Không mưa") +
-        '</div><div class="s">' + (worst >= 2 ? "" : skyWord(cc).split(",")[0]) + '</div><div class="s">' + arrow(wd) + " " + windWord(wm) + " " + R(wm) + "</div></div>";
+        (worst >= 2 ? "Mưa" + (rr && rr.p != null ? " " + rr.p + "%" : "") : worst === 1 ? "Ít mưa" : (cc < 50 ? "Nắng" : cc < 80 ? "Râm mát" : "Âm u")) +
+        '</div><div class="s">' + arrow(wd) + " " + R(wm) + " km/h</div></div>";
     });
     $("wxParts").innerHTML = ph;
 
@@ -173,14 +186,19 @@
     $("h24").innerHTML = hh24;
 
     // gió, nắng, không khí (hiện tại)
-    var sunH = d.sunshine_duration ? n(d.sunshine_duration[0], 0) / 3600 : null;
+    // giờ nắng tự tính từ mây & mưa từng giờ (ban ngày, mây < 40%, không mưa) – tránh số liệu mâu thuẫn
+    var sunH = 0, hasCC = !!h.cloud_cover;
+    today.forEach(function (i) { if (h.is_day[i] && hasCC && n(h.cloud_cover[i], 100) < 40 && rainAt(h, i, ci).lvl === 0) sunH++; });
+    if (!hasCC) sunH = null;
+    var uvToday = d.uv_index_max && d.uv_index_max[0] != null ? n(d.uv_index_max[0], null) : (uvmax > 0 ? uvmax : null);
+    var rainHrs = today.filter(function (i) { return rainAt(h, i, ci).lvl >= 2; }).length;
     var cells = [
       ["Gió", (c.wind_speed_10m != null ? R(c.wind_speed_10m) + " km/h" : "–"), (dirName(c.wind_direction_10m) ? "hướng " + dirName(c.wind_direction_10m) : "")],
       ["Gió giật", c.wind_gusts_10m != null ? R(c.wind_gusts_10m) + " km/h" : "–", d.wind_gusts_10m_max ? "max hôm nay " + R(d.wind_gusts_10m_max[0]) : ""],
       ["Mây", c.cloud_cover != null ? R(c.cloud_cover) + "%" : "–", c.cloud_cover != null ? skyWord(c.cloud_cover).split(",")[0] : ""],
       ["Độ ẩm", c.relative_humidity_2m + "%", c.relative_humidity_2m >= 85 ? "oi, ẩm" : c.relative_humidity_2m <= 45 ? "hanh khô" : "dễ chịu"],
-      ["UV max", d.uv_index_max ? R(d.uv_index_max[0]) : "–", d.uv_index_max ? uvWord(d.uv_index_max[0]) : ""],
-      ["Giờ nắng", sunH != null ? sunH.toFixed(1) + " giờ" : "–", d.precipitation_hours ? R(d.precipitation_hours[0]) + " giờ có mưa" : ""],
+      ["UV max", uvToday != null ? R(uvToday) : "–", uvToday != null ? uvWord(uvToday) : "không có số liệu"],
+      ["Giờ nắng", sunH != null ? "≈ " + sunH + " giờ" : "–", rainHrs ? rainHrs + " giờ có mưa" : "không mưa"],
       ["Tầm nhìn", h.visibility && h.visibility[i0] != null ? (h.visibility[i0] >= 10000 ? "≥10 km" : (h.visibility[i0] / 1000).toFixed(1) + " km") : "–", ""],
       ["Mọc / lặn", ((d.sunrise && d.sunrise[0]) || "").slice(11) + " / " + ((d.sunset && d.sunset[0]) || "").slice(11), ""]
     ];

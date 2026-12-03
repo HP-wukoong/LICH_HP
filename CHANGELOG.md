@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 3.13.1
+- Sửa theo ảnh thử máy thật: mưa phùn kéo dài không còn bị báo "khả năng thấp" (tính mưa từ 0,1 mm và tin mô hình chính khi khả năng ≥70%); nhận định ghi "Đang mưa phùn, kéo dài tới hết ngày / tạnh khoảng …h".
+- Sửa lỗi phần thời tiết chi tiết bị vẽ đè bằng bản cũ (mất gió & số mô hình ở 24 giờ, gợi ý mưa và dòng nguồn cũ).
+- Giờ nắng tự tính từ mây & mưa từng giờ; UV ghi "không có số liệu" khi nguồn không có (không hiện 0).
+- Thực đo: thêm cách tìm dự phòng theo danh sách sân bay VN, bán kính 150 km; báo rõ khi không có trạm nào gần.
+- Bảng theo buổi gọn hơn (Mưa %, Ít mưa, Nắng/Râm mát/Âm u + gió); mũi tên hướng gió không còn lấn chữ.
+
 ## 3.13.0
 - Phông chữ: 27 phông chữ thường chia nhóm (Không chân, Hiện đại, Tròn thân thiện, Có chân) + 14 phông trang trí, đều đủ dấu tiếng Việt; xem trước ngay trong Cài đặt.
 - Sửa mất dấu/cắt nét ở chữ lớn (tiêu đề, giờ, ngày âm) khi đổi phông; tự co chữ lại sau khi phông nạp xong. Có bài kiểm tra tự động cho mọi phông (không mất dấu, không cắt nét, không chữ chồng chữ).

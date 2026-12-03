@@ -9,7 +9,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build/ui-shots")
 os.makedirs(OUT, exist_ok=True)
 MOCK = open(os.path.join(ROOT, "tests/mock-bridge.js"), encoding="utf-8").read()
 
-def weather_payload():
+def weather_payload(drizzle=False):
     now = datetime.datetime.now().replace(minute=0, second=0, microsecond=0)
     H = [now + datetime.timedelta(hours=i - now.hour) for i in range(168)]
     codes = [0, 1, 2, 3, 61, 80, 95, 2, 1, 0, 3, 63]
@@ -38,6 +38,13 @@ def weather_payload():
         ch["temperature_2m_" + m] = w["hourly"]["temperature_2m"][:72]
     cons = {"hourly": ch, "models": models}
     obs = {"id": "VVPK", "name": "Sân bay Pleiku", "km": 6, "t": 27.0, "wdir": 70, "wspd": 13, "wgst": None, "wx": "", "clouds": [{"cover": "SCT", "base": 2000}], "ts": int(time.time() * 1000) - 1800000}
+    if drizzle:  # tình huống thật 03/12: mưa phùn cả chiều, ECMWF 75–100%, mô hình khác chỉ 0,1–0,2 mm
+        w["current"].update({"weather_code": 53, "precipitation": 0.1, "is_day": 1})
+        n = len(w["hourly"]["time"])
+        w["hourly"]["weather_code"] = [53] * n; w["hourly"]["precipitation_probability"] = [78] * n; w["hourly"]["precipitation"] = [0.1] * n
+        w["daily"]["uv_index_max"][0] = None; w["hourly"]["cloud_cover"] = [95] * n; w["hourly"]["uv_index"] = [None] * n
+        for k, m in enumerate(models): ch["precipitation_" + m] = [0.2 if k == 0 else 0.05 for i in range(72)]
+        obs = {"none": True, "r": 150}
     return json.dumps({"w": w, "place": "Phường Hội Phú, Pleiku", "ts": int(time.time() * 1000), "cons": cons, "obs": obs})
 
 def vn_points():
@@ -658,6 +665,23 @@ with sync_playwright() as p:
     check_overflow(pg, tag, "weather-plus")
     ctx.close()
 
+    # mưa phùn kéo dài (ảnh thật của người dùng): không được báo "khả năng thấp"
+    ctx = b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2, is_mobile=True)
+    ctx.add_init_script("window.__mock=" + json.dumps({"payload": weather_payload(True), "vnpts": vn_points()}) + ";" + open(f"{ROOT}/tests/mock-bridge.js").read())
+    pg = ctx.new_page(); pg.on("pageerror", lambda e: errors.append(f"[drizzle] {e}"))
+    pg.goto(f"file://{ASSETS}/index.html"); pg.wait_for_timeout(600)
+    pg.click('nav.bottom button[data-tab="tab-weather"]'); pg.wait_for_timeout(500)
+    s = pg.inner_text("#wxSumTx")
+    expect("Đang mưa phùn" in s and "khả năng thấp" not in s, "Mưa phùn kéo dài bị báo sai: " + s[:220])
+    expect("Đang mưa" in pg.inner_text("#hint2"), "Gợi ý mưa sai khi đang mưa: " + pg.inner_text("#hint2"))
+    expect("Không có trạm đo" in pg.inner_text("#wxObs"), "Không báo khi thiếu trạm đo")
+    det = pg.inner_text("#wxDet")
+    expect("≈ 0 giờ" in det and "không có số liệu" in det, "Giờ nắng/UV mâu thuẫn khi mưa cả ngày: " + det.replace("\n", " ")[:200])
+    pg.evaluate("LV.renderAll()"); pg.wait_for_timeout(200)
+    expect("Đối chiếu 4 mô hình" in pg.inner_text("#src") and pg.locator("#h24 .wd").count() > 0, "Vẽ lại làm mất phần thời tiết chi tiết")
+    pg.screenshot(path=f"{OUT}/wx_drizzle.png")
+    ctx.close()
+
     # cài đặt: nhóm đóng/mở
     ctx = b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2, is_mobile=True, has_touch=True)
     ctx.add_init_script("window.__mock={};" + open(f"{ROOT}/tests/mock-bridge.js").read() + ";if(!sessionStorage.getItem('mockKV_setopen'))sessionStorage.setItem('mockKV_setopen','[]')")
@@ -687,6 +711,7 @@ with sync_playwright() as p:
     expect(pg.inner_text("#fBodyCur") == "Be Vietnam Pro" and pg.locator("#fBody .fchip").count() >= 27, "Danh sách phông chữ thường thiếu")
     fam = pg.evaluate("getComputedStyle(document.getElementById('hDate')).fontFamily")
     expect("Playfair" in fam and "Be Vietnam" in pg.evaluate("getComputedStyle(document.body).fontFamily"), "Không áp phông đã chọn: " + fam)
+    pg.evaluate("document.fonts.load(\"700 20px 'LV Playfair'\", 'Ngày Âm lịch')"); pg.wait_for_timeout(300)
     expect(pg.evaluate("document.fonts.check(\"700 20px 'LV Playfair'\", 'Ngày Âm lịch')"), "Phông Playfair (có dấu tiếng Việt) chưa nạp được")
     pg.screenshot(path=f"{OUT}/set_font.png")
     pg.click('nav.bottom button[data-tab="tab-today"]'); pg.wait_for_timeout(500); pg.screenshot(path=f"{OUT}/today_font.png")

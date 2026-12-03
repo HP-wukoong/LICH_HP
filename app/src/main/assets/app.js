@@ -467,7 +467,10 @@
     $("d7").innerHTML = dd;
     var mdl = (WX.MODELS.filter(function (x) { return x.id === currentModel(); })[0] || {}).name || "";
     $("src").textContent = "Nguồn: Open-Meteo · " + mdl;
+    // phần chi tiết (đa mô hình, thực đo, theo buổi…) luôn vẽ lại sau phần cơ bản
+    try { if (LV.wxPlus && lastFull) LV.wxPlus(lastFull); } catch (e2) { if (window.console) console.error("wxPlus", e2); }
   }
+  var lastFull = null;
 
   function setSpin(on) { document.querySelectorAll(".btnRefresh").forEach(function (b) { b.classList.toggle("spin", on); }); }
   var lastTs = 0;
@@ -477,8 +480,7 @@
       try {
         var o = JSON.parse(payload);
         if (o && o.w && o.w.current && o.w.daily && o.w.hourly) {
-          renderWeather(o.w, o.place, o.ts); lastTs = o.ts || 0;
-          try { if (LV.wxPlus) LV.wxPlus(o); } catch (e2) { if (window.console) console.error("wxPlus", e2); }
+          lastFull = o; renderWeather(o.w, o.place, o.ts); lastTs = o.ts || 0;
         }
       } catch (e) { if (window.console) console.error("weather render", e); }
     }

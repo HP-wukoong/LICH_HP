@@ -40,29 +40,47 @@ final class WeatherPlus {
 
     /* ===================== 2) số thực đo trạm gần nhất ===================== */
 
+    static final String VN_AIRPORTS = "VVNB,VVTS,VVDN,VVCR,VVPQ,VVCT,VVPB,VVVH,VVCI,VVDL,VVPK,VVBM,VVTH,VVPC,VVCA,VVDH,VVRG,VVCM,VVCS,VVTX,VVDB,VVVD,VVVT";
+
     static void refreshObs(Context c, double lat, double lon) {
-        try {
-            String bbox = String.format(Locale.US, "%.2f,%.2f,%.2f,%.2f", lat - 1.2, lon - 1.2, lat + 1.2, lon + 1.2);
-            String body = Weather.httpGet("https://aviationweather.gov/api/data/metar?format=json&hours=3&bbox=" + bbox);
-            JSONArray a = new JSONArray(body);
-            JSONObject best = null;
-            double bestD = 1e9;
-            for (int i = 0; i < a.length(); i++) {
-                JSONObject o = a.getJSONObject(i);
-                if (!o.has("lat") || o.isNull("temp")) continue;
-                double d = km(lat, lon, o.getDouble("lat"), o.getDouble("lon"));
-                long obs = o.optLong("obsTime", 0);
-                // ưu tiên trạm gần; cùng trạm lấy bản tin mới nhất
-                if (d < bestD - 0.5 || (Math.abs(d - bestD) <= 0.5 && best != null && obs > best.optLong("obsTime", 0))) { best = o; bestD = d; }
+        JSONObject best = null;
+        double bestD = 1e9;
+        String why = "";
+        String[] urls = {
+            "https://aviationweather.gov/api/data/metar?format=json&hours=3&bbox="
+                + String.format(Locale.US, "%.2f,%.2f,%.2f,%.2f", lat - 1.4, lon - 1.4, lat + 1.4, lon + 1.4),
+            "https://aviationweather.gov/api/data/metar?format=json&hours=3&ids=" + VN_AIRPORTS   // dự phòng: hỏi thẳng các sân bay VN
+        };
+        for (String u : urls) {
+            try {
+                String body = Weather.httpGet(u).trim();
+                if (body.isEmpty() || !body.startsWith("[")) { why = "trống"; continue; }
+                JSONArray a = new JSONArray(body);
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    if (!o.has("lat") || o.isNull("temp")) continue;
+                    double d = km(lat, lon, o.getDouble("lat"), o.getDouble("lon"));
+                    long obs = o.optLong("obsTime", 0);
+                    if (d < bestD - 0.5 || (Math.abs(d - bestD) <= 0.5 && best != null && obs > best.optLong("obsTime", 0))) { best = o; bestD = d; }
+                }
+                if (best != null && bestD <= 150) break;
+            } catch (Exception ex) {
+                why = String.valueOf(ex.getMessage());
             }
-            SharedPreferences.Editor e = Weather.prefs(c).edit();
-            if (best == null || bestD > 90) { e.remove("w_obs").apply(); return; }
+        }
+        SharedPreferences.Editor e = Weather.prefs(c).edit();
+        try {
+            if (best == null || bestD > 150) {
+                if (!why.isEmpty()) CrashLog.note("w obs: " + why);
+                e.putString("w_obs", new JSONObject().put("none", true).put("r", 150).toString()).apply();
+                return;
+            }
             JSONObject out = new JSONObject()
                 .put("id", best.optString("icaoId")).put("name", stationName(best.optString("icaoId"), best.optString("name")))
                 .put("km", Math.round(bestD)).put("t", best.optDouble("temp")).put("dew", best.optDouble("dewp", Double.NaN))
                 .put("wdir", best.opt("wdir")).put("wspd", Math.round(best.optDouble("wspd", 0) * 1.852))
                 .put("wgst", best.isNull("wgst") ? JSONObject.NULL : Math.round(best.optDouble("wgst", 0) * 1.852))
-                .put("vis", best.opt("visib")).put("wx", best.optString("wxString", ""))
+                .put("vis", best.opt("visib")).put("wx", best.isNull("wxString") ? "" : best.optString("wxString", ""))
                 .put("clouds", best.optJSONArray("clouds") == null ? new JSONArray() : best.optJSONArray("clouds"))
                 .put("ts", best.optLong("obsTime", 0) * 1000L).put("raw", best.optString("rawOb", ""));
             e.putString("w_obs", out.toString()).apply();
